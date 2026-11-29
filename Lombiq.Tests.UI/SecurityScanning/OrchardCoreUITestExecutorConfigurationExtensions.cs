@@ -71,7 +71,7 @@ public static class OrchardCoreUITestExecutorConfigurationExtensions
     {
         var permitted = _permittedErrorLinePatterns.Concat(additionalPermittedErrorLinePatterns).ToList();
 
-        return app => app.SupportsLogs
+        return app => app.Supports.Logs
             ? app.LogsShouldNotContainAsync(
                 logEntry =>
                     logEntry.Level >= LogLevel.Error &&

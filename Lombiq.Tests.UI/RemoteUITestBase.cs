@@ -22,7 +22,7 @@ public abstract partial class RemoteUITestBase : UITestBase
     protected RemoteUITestBase(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
     {
-        InstanceFactory = (configuration, _) => new RemoteInstance(BaseUri, configuration);
+        InstanceFactory = (_, _) => new RemoteInstance(BaseUri);
         AddTest(context => context.GoToAbsoluteUrlAsync(BaseUri));
     }
 

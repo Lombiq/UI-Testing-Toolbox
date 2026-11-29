@@ -44,13 +44,13 @@ public class OrchardCoreUITestExecutorConfiguration
     public LogLevel MinimumLogLevel { get; set; } = LogLevel.Warning;
 
     public static readonly Func<IWebApplicationInstance, Task> AssertAppLogsAreEmptyAsync =
-        app => app.SupportsLogs ? app.LogsShouldBeEmptyAsync(TestContext.Current.CancellationToken) : Task.CompletedTask;
+        app => app.Supports.Logs ? app.LogsShouldBeEmptyAsync(TestContext.Current.CancellationToken) : Task.CompletedTask;
 
     [Obsolete(
         $"Use {nameof(CreateAssertAppLogsAsyncFromConfiguration)} instead. The \"Skipping feature\" warning is " +
         $"skipped by a default application log filter in {nameof(AppLogFilters)}.")]
     public static readonly Func<IWebApplicationInstance, Task> AssertAppLogsCanContainFeatureSkipAsync =
-        app => app.SupportsLogs
+        app => app.Supports.Logs
             ? app.LogsShouldNotContainAsync(
                 entry =>
                     entry.Level >= LogLevel.Warning &&
@@ -326,7 +326,7 @@ public class OrchardCoreUITestExecutorConfiguration
 
     public static Func<IWebApplicationInstance, Task> CreateAssertAppLogsAsyncFromConfiguration(
         OrchardCoreUITestExecutorConfiguration configuration) =>
-        app => app.SupportsLogs
+        app => app.Supports.Logs
             ? app.LogsShouldNotContainAsync(
                 entry => entry.Level >= configuration.MinimumLogLevel,
                 TestContext.Current.CancellationToken)

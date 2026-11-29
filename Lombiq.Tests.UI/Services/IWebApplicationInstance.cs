@@ -1,3 +1,4 @@
+using Lombiq.Tests.UI.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -11,22 +12,9 @@ namespace Lombiq.Tests.UI.Services;
 public interface IWebApplicationInstance : IAsyncDisposable
 {
     /// <summary>
-    /// Gets a value indicating whether the application instance supports access to the service provider. If <see
-    /// langword="true"/>, <see cref="Services"/> can be used.
+    /// Gets the record describing which features are supported by this implementation.
     /// </summary>
-    bool SupportsServices { get; }
-
-    /// <summary>
-    /// Gets a value indicating whether the application instance can be paused and resumed. If <see langword="true"/>,
-    /// <see cref="PauseAsync"/>, <see cref="ResumeAsync"/> and <see cref="TakeSnapshotAsync"/> can be used.
-    /// </summary>
-    bool SupportsLifecycleOperations { get; }
-
-    /// <summary>
-    /// Gets a value indicating whether the application instance supports access to the logs. If <see langword="true"/>,
-    /// <see cref="GetLogsAsync"/> can be used (otherwise it should always return an empty collection).
-    /// </summary>
-    bool SupportsLogs { get; }
+    WebApplicationInstanceSupports Supports { get; }
 
     /// <summary>
     /// Gets the <see cref="IServiceProvider"/> created by the server associated with this

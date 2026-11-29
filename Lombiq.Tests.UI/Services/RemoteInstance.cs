@@ -1,3 +1,4 @@
+using Lombiq.Tests.UI.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -9,9 +10,10 @@ namespace Lombiq.Tests.UI.Services;
 
 public sealed class RemoteInstance : IWebApplicationInstance
 {
-    public bool SupportsServices => false;
-    public bool SupportsLifecycleOperations => false;
-    public bool SupportsLogs => false;
+    public WebApplicationInstanceSupports Supports { get; } = new(
+        Services: false,
+        LifecycleOperations: false,
+        Logs: false);
 
     public IServiceProvider Services { get; }
 
