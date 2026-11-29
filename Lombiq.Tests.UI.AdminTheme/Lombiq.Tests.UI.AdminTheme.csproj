@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <Import Condition="'$(NuGetBuild)' != 'true'" Project="../../../src/Utilities/Lombiq.MSBuild.Targets/Lombiq.MSBuild.OrchardCore.Theme.Sdk/Sdk/Import.props" />
-  <Import Condition="'$(NuGetBuild)' == 'true'" Project="Sdk.props" Sdk="Lombiq.MSBuild.OrchardCore.Theme.Sdk" Version="2.1.1" />
+  <Import Condition="'$(NuGetBuild)' == 'true'" Project="Sdk.props" Sdk="Lombiq.MSBuild.OrchardCore.Theme.Sdk" Version="2.1.2-alpha.1.osoe-1319" />
 
   <PropertyGroup>
     <Title>Lombiq UI Testing Toolbox - Admin Theme</Title>
@@ -16,13 +16,6 @@
     <PackageProjectUrl>https://github.com/Lombiq/UI-Testing-Toolbox/tree/dev/Lombiq.Tests.UI.AdminTheme</PackageProjectUrl>
   </PropertyGroup>
 
-  <!-- Security Updates for Orchard Core - make sure to check if these are still necessary -->
-  <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' != 'true'">
-    <!-- Published Lombiq dependencies require at least MySqlConnector 2.6.2. -->
-    <PackageReference Include="MySqlConnector" Version="2.6.2" NoWarn="NU1510" />
-    <PackageReference Include="HtmlSanitizer" Version="9.2.1039" NoWarn="NU1510" />
-  </ItemGroup>
-
   <Import Condition="'$(NuGetBuild)' != 'true'" Project="../../../src/Utilities/Lombiq.MSBuild.Targets/Lombiq.MSBuild.OrchardCore.Theme.Sdk/Sdk/Import.targets" />
-  <Import Condition="'$(NuGetBuild)' == 'true'" Project="Sdk.targets" Sdk="Lombiq.MSBuild.OrchardCore.Theme.Sdk" Version="2.1.1" />
+  <Import Condition="'$(NuGetBuild)' == 'true'" Project="Sdk.targets" Sdk="Lombiq.MSBuild.OrchardCore.Theme.Sdk" Version="2.1.2-alpha.1.osoe-1319" />
 </Project>
