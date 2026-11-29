@@ -20,7 +20,7 @@ public interface IWebApplicationInstance : IAsyncDisposable
     /// Gets a value indicating whether the application instance can be paused and resumed. If <see langword="true"/>,
     /// <see cref="PauseAsync"/>, <see cref="ResumeAsync"/> and <see cref="TakeSnapshotAsync"/> can be used.
     /// </summary>
-    bool SupportsPausing { get; }
+    bool SupportsLifecycleOperations { get; }
 
     /// <summary>
     /// Gets a value indicating whether the application instance supports access to the logs. If <see langword="true"/>,

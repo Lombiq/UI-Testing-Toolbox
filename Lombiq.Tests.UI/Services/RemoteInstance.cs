@@ -10,7 +10,7 @@ namespace Lombiq.Tests.UI.Services;
 public sealed class RemoteInstance : IWebApplicationInstance
 {
     public bool SupportsServices => false;
-    public bool SupportsPausing => false;
+    public bool SupportsLifecycleOperations => false;
     public bool SupportsLogs => false;
 
     public IServiceProvider Services { get; }

@@ -66,7 +66,7 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
     private TestReverseProxy _reverseProxy;
 
     public bool SupportsServices => true;
-    public bool SupportsPausing => true;
+    public bool SupportsLifecycleOperations => true;
     public bool SupportsLogs => true;
 
     public IServiceProvider Services => _orchardApplication?.Services;
