@@ -13,14 +13,12 @@ public sealed class RemoteInstance : IWebApplicationInstance
     public bool SupportsPausing => false;
     public bool SupportsLogs => false;
 
-    public OrchardCoreUITestExecutorConfiguration Configuration { get; }
     public IServiceProvider Services { get; }
 
     private readonly Uri _baseUri;
 
-    public RemoteInstance(Uri baseUri, OrchardCoreUITestExecutorConfiguration configuration)
+    public RemoteInstance(Uri baseUri)
     {
-        Configuration = configuration;
         Services = new ServiceCollection().BuildServiceProvider();
         _baseUri = baseUri;
     }
