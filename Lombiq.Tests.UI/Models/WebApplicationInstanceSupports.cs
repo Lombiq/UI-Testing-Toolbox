@@ -3,7 +3,7 @@ using Lombiq.Tests.UI.Services;
 namespace Lombiq.Tests.UI.Models;
 
 /// <summary>
-/// Information about the supported features of an <see cref="IWebApplicationInstance"/> imentation.
+/// Information about the supported features of an <see cref="IWebApplicationInstance"/> implementation.
 /// </summary>
 /// <param name="Services">
 /// Indicates whether the application instance supports access to the service provider. If <see langword="true"/>, <see
