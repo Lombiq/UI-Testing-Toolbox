@@ -1,3 +1,4 @@
+using Lombiq.Tests.UI.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -10,6 +11,11 @@ namespace Lombiq.Tests.UI.Services;
 /// </summary>
 public interface IWebApplicationInstance : IAsyncDisposable
 {
+    /// <summary>
+    /// Gets the record describing which features are supported by this implementation.
+    /// </summary>
+    WebApplicationInstanceSupports Supports { get; }
+
     /// <summary>
     /// Gets the <see cref="IServiceProvider"/> created by the server associated with this
     /// <see cref="IWebApplicationInstance"/>.
@@ -44,4 +50,9 @@ public interface IWebApplicationInstance : IAsyncDisposable
     /// </summary>
     /// <returns>The collection of log names and their contents.</returns>
     Task<IEnumerable<IApplicationLog>> GetLogsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Empties out the logs, if there are any.
+    /// </summary>
+    Task ClearLogsAsync(CancellationToken cancellationToken = default);
 }

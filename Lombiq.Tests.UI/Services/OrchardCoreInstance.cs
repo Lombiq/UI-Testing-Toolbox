@@ -55,7 +55,7 @@ internal static class OrchardCoreInstanceCounter
 public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
     where TEntryPoint : class
 {
-    private readonly OrchardCoreUITestExecutorConfiguration _configuration;
+    public readonly OrchardCoreUITestExecutorConfiguration _configuration;
     private readonly string _contextId;
     private readonly CancellationTokenSource _cancellationTokenSource = new();
 
@@ -64,6 +64,11 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
     private OrchardApplicationFactory<TEntryPoint> _orchardApplication;
     private Uri _url;
     private TestReverseProxy _reverseProxy;
+
+    public WebApplicationInstanceSupports Supports { get; } = new(
+        Services: true,
+        LifecycleOperations: true,
+        Logs: true);
 
     public IServiceProvider Services => _orchardApplication?.Services;
     public OrchardCoreConfiguration OrchardCoreConfiguration => _configuration.OrchardCoreConfiguration;
@@ -118,21 +123,30 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
         return TakeSnapshotInnerAsync(snapshotDirectoryPath);
     }
 
-    public Task<IEnumerable<IApplicationLog>> GetLogsAsync(CancellationToken cancellationToken = default)
-    {
-        if (Services.GetService<FakeLogCollector>() is { } logCollector)
-        {
-            return Task.FromResult(
-                new IApplicationLog[]
-                {
-                    new FakeLoggerLogApplicationLog
-                    {
-                        LogCollector = logCollector,
-                    },
-                }.AsEnumerable());
-        }
+    public Task<IEnumerable<IApplicationLog>> GetLogsAsync(CancellationToken cancellationToken = default) =>
+        GetLogsAsync(ignoreFilters: false);
 
-        return Task.FromResult(Enumerable.Empty<IApplicationLog>());
+    public async Task ClearLogsAsync(CancellationToken cancellationToken = default)
+    {
+        foreach (var log in await GetLogsAsync(ignoreFilters: true))
+        {
+            await log.RemoveAsync();
+        }
+    }
+
+    private async Task<IEnumerable<IApplicationLog>> GetLogsAsync(bool ignoreFilters)
+    {
+        if (Services.GetService<FakeLogCollector>() is not { } logCollector) return [];
+
+        var logs = new IApplicationLog[]
+        {
+            new FakeLoggerLogApplicationLog
+            {
+                LogCollector = logCollector,
+            },
+        };
+
+        return ignoreFilters ? logs : await _configuration.FilterAppLogsAsync(logs);
     }
 
     public async ValueTask DisposeAsync()
