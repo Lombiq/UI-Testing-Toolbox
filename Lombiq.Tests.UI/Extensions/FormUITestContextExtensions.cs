@@ -188,8 +188,9 @@ public static class FormUITestContextExtensions
                     return Task.FromResult(
                         element.TagName == "input" &&
                         element.GetAttribute("type") == "number" &&
-                        decimal.TryParse(text, out var expectedNumber)
-                            ? decimal.TryParse(value, out var actualNumber) && expectedNumber == actualNumber
+                        decimal.TryParse(text, CultureInfo.InvariantCulture, out var expectedNumber)
+                            ? decimal.TryParse(value, CultureInfo.InvariantCulture, out var actualNumber) &&
+                                expectedNumber == actualNumber
                             : value == text);
                 },
                 timeout,
