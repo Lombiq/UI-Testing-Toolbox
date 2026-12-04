@@ -1,5 +1,17 @@
-<h2>@T["Whole Number"]</h2>
-<input id="test-whole-number" type="number" min="0" step="1" value="0" />
+<div id="numeric-fields">
+    <h2>@T["Whole Number"]</h2>
+    <input id="test-whole-number" type="number" min="0" step="1" value="0" />
 
-<h2>@T["Fraction"]</h2>
-<input id="test-fraction" type="number" min="0" step="0.01" value="0" />
+    <h2>@T["Fraction"]</h2>
+    <input id="test-fraction" type="number" min="0" step="0.01" value="0" />
+</div>
+
+<script>
+    document.querySelectorAll('#numeric-fields input[type="number"]').forEach(element =>
+        element.addEventListener('change', () => {
+            // Simulate behavior when the input is bound to a numeric property, e.g. in Vue.
+            if (Number.parseFloat(element.value).toString() !== element.value) {
+                element.value = Number.parseFloat(element.value);
+            }
+        }));
+</script>

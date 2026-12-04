@@ -1,6 +1,7 @@
 using Atata;
 using Lombiq.HelpfulLibraries.OrchardCore.Mvc;
 using Lombiq.Tests.UI.Extensions;
+using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Shortcuts.Controllers;
 using OpenQA.Selenium;
 using Shouldly;
@@ -22,16 +23,22 @@ public static class InputTestCases
     public static Task FillingNumericFieldShouldWorkAsync(UITestBase fixture) => fixture
         .AddTest(async context =>
         {
+            async Task SetAndValidateAsync(By by, IConvertible number)
+            {
+                var value = number.ToTechnicalString()!;
+                await context.ClickAndFillInWithRetriesAsync(by, value);
+
+                context.DoWithRetriesOrFail(() => context.Get(by).GetValue() == value);
+            }
+
             await context.GoToAsync<InputTestController>(controller => controller.NumericFields());
 
             var wholeNumbers = new[] { 0, 4, 8, 15, 16, 23, 42, 100 };
             var byWholeNumber = By.Id("test-whole-number");
 
-            foreach (var wholeNumber in wholeNumbers)
+            foreach (var number in wholeNumbers)
             {
-                var value = wholeNumber.ToTechnicalString();
-                await context.ClickAndFillInWithRetriesAsync(byWholeNumber, value);
-                context.Get(byWholeNumber).GetValue().ShouldBe(value);
+                await SetAndValidateAsync(byWholeNumber, number);
             }
 
             var fractions = new[] { 0.1, 0.01, 0.99, 1.41, 2.71, 3.14, 10.01, 99.99 };
@@ -39,9 +46,7 @@ public static class InputTestCases
 
             foreach (var number in fractions.Concat(wholeNumbers.Select(number => 1.0 * number)))
             {
-                var value = number.ToTechnicalString();
-                await context.ClickAndFillInWithRetriesAsync(byFraction, value);
-                context.Get(byFraction).GetValue().ShouldBe(value);
+                await SetAndValidateAsync(byFraction, number);
             }
         })
         .RunAsync();
