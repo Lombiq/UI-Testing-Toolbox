@@ -14,8 +14,9 @@ public static class InputTestCases
 {
     /// <summary>
     /// Tests correct behavior when interacting with <c>&lt;input type="number"&gt;</c> fields. This test requires
-    /// <c>Lombiq.Tests.UI.Shortcuts</c> to be enabled. This is related to OSOE-1168, where it was established, that
-    /// inputting fraction values into a numeric field under Chrome can break.
+    /// <c>Lombiq.Tests.UI.Shortcuts</c> to be enabled. This is related to <see
+    /// href="https://github.com/Lombiq/UI-Testing-Toolbox/issues/628"/>, where it was established, that inputting
+    /// fraction values into a numeric field under Chrome can break.
     /// </summary>
     [SuppressMessage("Performance", "CA1861:Avoid constant arrays as arguments", Justification = "Not applicable in a UI test.")]
     public static Task FillingNumericFieldShouldWorkAsync(UITestBase fixture) => fixture
