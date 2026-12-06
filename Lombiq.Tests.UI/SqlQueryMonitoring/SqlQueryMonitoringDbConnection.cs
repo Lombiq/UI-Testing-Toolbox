@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using System.Data;
 using System.Data.Common;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -22,11 +23,12 @@ public sealed class SqlQueryMonitoringDbConnection : DbConnection
 
     // If the connection is already wrapped by SQL monitoring, return the original inner connection.
     // This prevents double-wrapping and keeps provider operations working with the real connection type.
-    internal static DbConnection Unwrap(DbConnection dbConnection) =>
+    internal static DbConnection? Unwrap(DbConnection? dbConnection) =>
         dbConnection is SqlQueryMonitoringDbConnection monitoringDbConnection
             ? monitoringDbConnection._innerDbConnection
             : dbConnection;
 
+    [AllowNull]
     public override string ConnectionString
     {
         get => _innerDbConnection.ConnectionString;

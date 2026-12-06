@@ -24,7 +24,7 @@ public sealed class SqlQueryMonitoringDbTransaction : DbTransaction
 
     // If the transaction is already wrapped by SQL monitoring, return the original inner transaction.
     // This prevents double-wrapping and keeps provider transaction handling compatible.
-    internal static DbTransaction Unwrap(DbTransaction dbTransaction) =>
+    internal static DbTransaction? Unwrap(DbTransaction? dbTransaction) =>
         dbTransaction is SqlQueryMonitoringDbTransaction monitoringDbTransaction
             ? monitoringDbTransaction._innerDbTransaction
             : dbTransaction;

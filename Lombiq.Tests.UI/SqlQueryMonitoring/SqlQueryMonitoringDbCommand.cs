@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Data;
 using System.Data.Common;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -22,6 +23,7 @@ public sealed class SqlQueryMonitoringDbCommand : DbCommand
         _httpContextAccessor = httpContextAccessor;
     }
 
+    [AllowNull]
     public override string CommandText
     {
         get => _dbCommand.CommandText;
@@ -56,13 +58,13 @@ public sealed class SqlQueryMonitoringDbCommand : DbCommand
         set => _dbCommand.UpdatedRowSource = value;
     }
 
-    protected override DbConnection DbConnection
+    protected override DbConnection? DbConnection
     {
         get => _dbCommand.Connection;
         set => _dbCommand.Connection = SqlQueryMonitoringDbConnection.Unwrap(value);
     }
 
-    protected override DbTransaction DbTransaction
+    protected override DbTransaction? DbTransaction
     {
         get => _dbCommand.Transaction;
         set => _dbCommand.Transaction = SqlQueryMonitoringDbTransaction.Unwrap(value);
@@ -75,13 +77,13 @@ public sealed class SqlQueryMonitoringDbCommand : DbCommand
     public override int ExecuteNonQuery() =>
         ExecuteAndRecord(_dbCommand.ExecuteNonQuery);
 
-    public override object ExecuteScalar() =>
+    public override object? ExecuteScalar() =>
         ExecuteAndRecord(_dbCommand.ExecuteScalar);
 
     public override Task<int> ExecuteNonQueryAsync(CancellationToken cancellationToken) =>
         ExecuteAndRecordAsync(() => _dbCommand.ExecuteNonQueryAsync(cancellationToken));
 
-    public override Task<object> ExecuteScalarAsync(CancellationToken cancellationToken) =>
+    public override Task<object?> ExecuteScalarAsync(CancellationToken cancellationToken) =>
         ExecuteAndRecordAsync(() => _dbCommand.ExecuteScalarAsync(cancellationToken));
 
     protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior)
@@ -116,8 +118,10 @@ public sealed class SqlQueryMonitoringDbCommand : DbCommand
         monitor.RecordExecution(SqlQueryExecutionEntry.FromCommand(_dbCommand, rowCount));
     }
 
-    private T ExecuteAndRecord<T>(Func<T> execute)
+    private T? ExecuteAndRecord<T>(Func<T>? execute)
     {
+        if (execute == null) return default;
+
         var result = execute();
         RecordExecution(rowCount: null);
         return result;
