@@ -19,7 +19,7 @@ public static class MonkeyTestingUITestContextExtensions
     /// <param name="startingRelativeUrl">The relative URL to start monkey testing from. Defaults to <c>"/"</c>.</param>
     public static Task TestFrontendAnonymouslyAsMonkeyRecursivelyAsync(
         this UITestContext context,
-        MonkeyTestingOptions options = null,
+        MonkeyTestingOptions? options = null,
         string startingRelativeUrl = "/") =>
         TestFrontendAuthenticatedAsMonkeyRecursivelyAsync(context, options, signInDirectlyWithUserName: null, startingRelativeUrl);
 
@@ -33,7 +33,7 @@ public static class MonkeyTestingUITestContextExtensions
     /// <param name="startingRelativeUrl">The relative URL to start monkey testing from. Defaults to <c>"/"</c>.</param>
     public static async Task TestFrontendAuthenticatedAsMonkeyRecursivelyAsync(
         this UITestContext context,
-        MonkeyTestingOptions options = null,
+        MonkeyTestingOptions? options = null,
         string signInDirectlyWithUserName = DefaultUser.UserName,
         string startingRelativeUrl = "/")
     {
@@ -57,9 +57,9 @@ public static class MonkeyTestingUITestContextExtensions
     /// </param>
     public static async Task TestAdminAsMonkeyRecursivelyAsync(
         this UITestContext context,
-        MonkeyTestingOptions options = null,
+        MonkeyTestingOptions? options = null,
         string signInDirectlyWithUserName = DefaultUser.UserName,
-        string startingRelativeUrl = null)
+        string? startingRelativeUrl = null)
     {
         if (!string.IsNullOrEmpty(signInDirectlyWithUserName)) await context.SignInDirectlyAsync(signInDirectlyWithUserName);
 
@@ -79,7 +79,7 @@ public static class MonkeyTestingUITestContextExtensions
     /// <param name="randomSeed">The random seed that is used by the Gremlins.js script.</param>
     public static Task TestCurrentPageAsMonkeyAsync(
         this UITestContext context,
-        MonkeyTestingOptions options = null,
+        MonkeyTestingOptions? options = null,
         int? randomSeed = null) =>
         new MonkeyTester(context, options).TestOnePageAsync(randomSeed);
 
@@ -91,7 +91,7 @@ public static class MonkeyTestingUITestContextExtensions
     /// <param name="options">The <see cref="MonkeyTestingOptions"/> instance to configure monkey testing.</param>
     public static Task TestCurrentPageAsMonkeyRecursivelyAsync(
         this UITestContext context,
-        MonkeyTestingOptions options = null) =>
+        MonkeyTestingOptions? options = null) =>
         new MonkeyTester(context, options).TestRecursivelyAsync();
 
     /// <summary>
@@ -104,7 +104,7 @@ public static class MonkeyTestingUITestContextExtensions
     /// <param name="startingRelativeUrl">The relative URL to start monkey testing from. Defaults to <c>"/"</c>.</param>
     public static async Task TestFrontendAuthenticatedAndAnonymouslyAsMonkeyRecursivelyAsync(
         this UITestContext context,
-        MonkeyTestingOptions options = null,
+        MonkeyTestingOptions? options = null,
         string signInDirectlyWithUserName = DefaultUser.UserName,
         string startingRelativeUrl = "/")
     {

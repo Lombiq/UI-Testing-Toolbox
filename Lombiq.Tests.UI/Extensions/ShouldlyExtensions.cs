@@ -15,7 +15,7 @@ public static class ShouldlyExtensions
     /// they are <see langword="null"/>) and checks if they are the same.
     /// </summary>
     [SuppressMessage("Code Smell", "S4225:Extension methods should not extend \"object\"", Justification = "This is what Shouldly does.")]
-    public static void ShouldBeAsString(this object actual, object expected, string customMessage = null)
+    public static void ShouldBeAsString(this object actual, object expected, string? customMessage = null)
     {
         // We need this variable because the null-forgiving operator is shortcutting. This way the ShouldBe is called
         // even if actual is null.
@@ -38,7 +38,7 @@ public static class ShouldlyExtensions
     public static void ShouldBeEmptyWhen<TItem>(
         this IEnumerable<TItem> enumerable,
         Func<TItem, bool> condition,
-        JsonSerializerOptions jsonSerializerOptions = null) =>
+        JsonSerializerOptions? jsonSerializerOptions = null) =>
         enumerable.ShouldBeEmptyWhen<TItem, TItem>(condition, messageTransform: null, jsonSerializerOptions);
 
     /// <inheritdoc cref="ShouldBeEmptyWhen{TItem}"/>
@@ -50,7 +50,7 @@ public static class ShouldlyExtensions
         this IEnumerable<TItem> enumerable,
         Func<TItem, bool> condition,
         Func<TItem, TMessage> messageTransform,
-        JsonSerializerOptions jsonSerializerOptions = null)
+        JsonSerializerOptions? jsonSerializerOptions = null)
     {
         var results = enumerable.Where(condition).ToList();
         if (results.Count == 0) return;

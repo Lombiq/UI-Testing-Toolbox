@@ -24,8 +24,8 @@ public static class AccessibilityCheckingOrchardCoreUITestExecutorConfigurationE
     /// </param>
     public static void SetUpAccessibilityCheckingAssertionOnPageChange(
         this OrchardCoreUITestExecutorConfiguration configuration,
-        Action<AxeBuilder> axeBuilderConfigurator = null,
-        Action<AccessibilityCheckingResult> assertAxeResult = null)
+        Action<AxeBuilder>? axeBuilderConfigurator = null,
+        Action<AccessibilityCheckingResult>? assertAxeResult = null)
     {
         if (!configuration.CustomConfiguration.TryAdd("AccessibilityCheckingAssertionOnPageChangeWasSetUp", value: true)) return;
 

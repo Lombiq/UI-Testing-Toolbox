@@ -10,7 +10,7 @@ public class VisualVerificationBaselineImageNotFoundException : Exception
     public VisualVerificationBaselineImageNotFoundException(
         string path,
         bool isFinalTry,
-        Exception innerException = null)
+        Exception? innerException = null)
         : base(GetExceptionMessage(path, isFinalTry), innerException)
     {
     }

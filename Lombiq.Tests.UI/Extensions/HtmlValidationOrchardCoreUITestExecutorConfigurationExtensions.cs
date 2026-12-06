@@ -22,8 +22,8 @@ public static class HtmlValidationOrchardCoreUITestExecutorConfigurationExtensio
     /// </param>
     public static void SetUpHtmlValidationAssertionOnPageChange(
         this OrchardCoreUITestExecutorConfiguration configuration,
-        Action<HtmlValidationOptions> htmlValidationOptionsAdjuster = null,
-        Func<IList<HtmlValidationError>, Task> assertHtmlValidationResultAsync = null)
+        Action<HtmlValidationOptions>? htmlValidationOptionsAdjuster = null,
+        Func<IList<HtmlValidationError>, Task>? assertHtmlValidationResultAsync = null)
     {
         if (!configuration.CustomConfiguration.TryAdd("HtmlValidationAssertionOnPageChangeWasSetUp", value: true)) return;
 

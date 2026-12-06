@@ -51,7 +51,7 @@ public class OrchardCoreSetupParameters
         set => _userLoginParameters = value;
     }
 
-    public OrchardCoreSetupParameters(UITestContext context = null, string recipeId = null)
+    public OrchardCoreSetupParameters(UITestContext? context = null, string? recipeId = null)
     {
         if (context != null)
         {

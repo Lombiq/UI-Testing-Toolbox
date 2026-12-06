@@ -26,8 +26,8 @@ public static class HtmlValidationUITestContextExtensions
     /// </param>
     public static async Task AssertHtmlValidityAsync(
         this UITestContext context,
-        Action<HtmlValidationOptions> htmlValidationOptionsAdjuster = null,
-        Func<IList<HtmlValidationError>, Task> assertHtmlValidationResultAsync = null)
+        Action<HtmlValidationOptions>? htmlValidationOptionsAdjuster = null,
+        Func<IList<HtmlValidationError>, Task>? assertHtmlValidationResultAsync = null)
     {
         var validationConfiguration = context.Configuration.HtmlValidationConfiguration;
         var validationResult = await context.ValidateHtmlAsync(htmlValidationOptionsAdjuster);
@@ -73,7 +73,7 @@ public static class HtmlValidationUITestContextExtensions
     /// </param>
     public static async Task<HtmlValidationResult> ValidateHtmlAsync(
         this UITestContext context,
-        Action<HtmlValidationOptions> htmlValidationOptionsAdjuster = null)
+        Action<HtmlValidationOptions>? htmlValidationOptionsAdjuster = null)
     {
         var options = context.Configuration.HtmlValidationConfiguration.HtmlValidationOptions.Clone();
         htmlValidationOptionsAdjuster?.Invoke(options);

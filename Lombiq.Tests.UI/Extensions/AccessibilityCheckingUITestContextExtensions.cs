@@ -28,8 +28,8 @@ public static class AccessibilityCheckingUITestContextExtensions
     /// </param>
     public static void AssertAccessibility(
         this UITestContext context,
-        Action<AxeBuilder> axeBuilderConfigurator = null,
-        Action<AccessibilityCheckingResult> assertAxeResult = null)
+        Action<AxeBuilder>? axeBuilderConfigurator = null,
+        Action<AccessibilityCheckingResult>? assertAxeResult = null)
     {
         var axeResult = context.AnalyzeAccessibility(axeBuilderConfigurator);
         var result = (AccessibilityCheckingResult)axeResult;
@@ -93,7 +93,7 @@ public static class AccessibilityCheckingUITestContextExtensions
     /// </param>
     public static AxeResult AnalyzeAccessibility(
         this UITestContext context,
-        Action<AxeBuilder> axeBuilderConfigurator = null)
+        Action<AxeBuilder>? axeBuilderConfigurator = null)
     {
         var axeBuilder = new AxeBuilder(context.Scope.Driver);
         context.Configuration.AccessibilityCheckingConfiguration.AxeBuilderConfigurator?.Invoke(axeBuilder);

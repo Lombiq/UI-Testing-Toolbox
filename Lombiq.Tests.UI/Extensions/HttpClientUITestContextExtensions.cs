@@ -44,9 +44,9 @@ public static class HttpClientUITestContextExtensions
         string grantType = "client_credentials",
         string clientId = "UITest",
         string clientSecret = "Password",
-        string userName = null,
-        string password = null,
-        Action<HttpClient> configureClient = null)
+        string? userName = null,
+        string? password = null,
+        Action<HttpClient>? configureClient = null)
     {
         var parameters = new List<KeyValuePair<string, string>>
         {

@@ -13,8 +13,8 @@ public class TestDumpItemGeneric<TContent> : ITestDumpItem
 
     public TestDumpItemGeneric(
         TContent content,
-        Func<TContent, Task<Stream>> getStream = null,
-        Action<TContent> dispose = null)
+        Func<TContent, Task<Stream>>? getStream = null,
+        Action<TContent>? dispose = null)
     {
         if (content is not Stream && getStream == null)
         {

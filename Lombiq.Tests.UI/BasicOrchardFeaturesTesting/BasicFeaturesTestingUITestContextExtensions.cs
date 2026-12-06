@@ -28,7 +28,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
     public static Task TestBasicOrchardFeaturesAsync(
         this UITestContext context,
         string setupRecipeId,
-        Func<UITestContext, Task> customPageHeaderCheckAsync = null) =>
+        Func<UITestContext, Task>? customPageHeaderCheckAsync = null) =>
         context.TestBasicOrchardFeaturesAsync(
             new OrchardCoreSetupParameters(context, setupRecipeId),
             customPageHeaderCheckAsync);
@@ -45,8 +45,8 @@ public static class BasicFeaturesTestingUITestContextExtensions
     /// <remarks><para>The test method assumes that the site is not set up.</para></remarks>
     public static async Task TestBasicOrchardFeaturesAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters setupParameters = null,
-        Func<UITestContext, Task> customPageHeaderCheckAsync = null)
+        OrchardCoreSetupParameters? setupParameters = null,
+        Func<UITestContext, Task>? customPageHeaderCheckAsync = null)
     {
         setupParameters ??= new(context);
 
@@ -70,7 +70,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
     /// </summary>
     public static async Task TestBasicOrchardRegistrationAsync(
         this UITestContext context,
-        UserRegistrationParameters parameters = null)
+        UserRegistrationParameters? parameters = null)
     {
         await context.TestRegistrationWithInvalidDataAsync(parameters);
         await context.TestRegistrationAsync(parameters);
@@ -79,8 +79,8 @@ public static class BasicFeaturesTestingUITestContextExtensions
 
     public static async Task TestBasicOrchardFeaturesExceptSetupAndRegistrationAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters setupParameters = null,
-        Func<UITestContext, Task> customPageHeaderCheckAsync = null)
+        OrchardCoreSetupParameters? setupParameters = null,
+        Func<UITestContext, Task>? customPageHeaderCheckAsync = null)
     {
         setupParameters ??= new(context);
         var login = setupParameters.UserLoginParameters;
@@ -107,7 +107,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
     /// <remarks><para>The test method assumes that the site is not set up.</para></remarks>
     public static async Task TestSetupWithInvalidAndValidDataAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters setupParameters = null)
+        OrchardCoreSetupParameters? setupParameters = null)
     {
         await context.TestSetupWithInvalidDataAsync();
         await context.TestSetupAsync(setupParameters);
@@ -145,7 +145,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
     /// value.
     /// </summary>
     /// <remarks><para>The test method assumes that the site is not set up.</para></remarks>
-    public static Task TestSetupAsync(this UITestContext context, OrchardCoreSetupParameters setupParameters = null) =>
+    public static Task TestSetupAsync(this UITestContext context, OrchardCoreSetupParameters? setupParameters = null) =>
         context.TestSetupAsync(setupParameters, "Test setup", shouldBeSuccess: true);
 
     /// <summary>
@@ -163,7 +163,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
     /// <remarks><para>The test method assumes that the site is not set up.</para></remarks>
     public static Task TestSetupWithInvalidDataAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters setupParameters = null)
+        OrchardCoreSetupParameters? setupParameters = null)
     {
         setupParameters ??= new OrchardCoreSetupParameters(context);
         setupParameters.SiteName = string.Empty;
@@ -282,7 +282,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
     /// </para>
     /// </summary>
     /// <param name="parameters">The user registration parameters.</param>
-    public static Task TestRegistrationAsync(this UITestContext context, UserRegistrationParameters parameters = null)
+    public static Task TestRegistrationAsync(this UITestContext context, UserRegistrationParameters? parameters = null)
     {
         parameters ??= UserRegistrationParameters.CreateTest();
 
@@ -317,7 +317,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
     /// </summary>
     /// <param name="parameters">The user registration parameters.</param>
     public static Task TestRegistrationWithInvalidDataAsync(
-        this UITestContext context, UserRegistrationParameters parameters = null)
+        this UITestContext context, UserRegistrationParameters? parameters = null)
     {
         parameters = (parameters ?? UserRegistrationParameters.CreateTest()) with
         {
@@ -351,7 +351,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
     /// <param name="parameters">The user registration parameters.</param>
     public static Task TestRegistrationWithAlreadyRegisteredEmailAsync(
         this UITestContext context,
-        UserRegistrationParameters parameters = null)
+        UserRegistrationParameters? parameters = null)
     {
         parameters ??= UserRegistrationParameters.CreateTest();
 
@@ -396,7 +396,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
         this UITestContext context,
         bool dontCheckFrontend = false,
         string pageTitle = "Test page",
-        Func<UITestContext, Task> customPageHeaderCheckAsync = null) =>
+        Func<UITestContext, Task>? customPageHeaderCheckAsync = null) =>
         context.ExecuteTestAsync(
             "Test content operations",
             async () =>

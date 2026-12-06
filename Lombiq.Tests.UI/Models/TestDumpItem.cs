@@ -12,7 +12,7 @@ public class TestDumpItem : ITestDumpItem
 
     public TestDumpItem(
         Func<Task<Stream>> getStream,
-        Action dispose = null)
+        Action? dispose = null)
     {
         _getStream = getStream ?? throw new ArgumentNullException(nameof(getStream));
         _dispose = dispose;

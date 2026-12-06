@@ -153,7 +153,7 @@ public class SafeWaitAsync<T> : IWait<T>
 
 internal static class CheckExtensions
 {
-    internal static T CheckNotNull<T>(this T value, string argumentName, string errorMessage = null)
+    internal static T CheckNotNull<T>(this T value, string argumentName, string? errorMessage = null)
     {
         if (Equals(value, default(T)))
             throw new ArgumentNullException(argumentName, errorMessage);

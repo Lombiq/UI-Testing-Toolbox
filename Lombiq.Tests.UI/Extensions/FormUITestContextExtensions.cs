@@ -52,7 +52,7 @@ public static class FormUITestContextExtensions
         this UITestContext context,
         By by,
         string text,
-        string expectedHtml = null,
+        string? expectedHtml = null,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
@@ -364,7 +364,7 @@ public static class FormUITestContextExtensions
     /// Opens the dropdown belonging to the "Add New" button. If <paramref name="byLocalMenuItem"/> is not <see
     /// langword="null"/> it will click on that element within the dropdown context as well.
     /// </summary>
-    public static Task SelectAddNewDropdownAsync(this UITestContext context, By byLocalMenuItem = null) =>
+    public static Task SelectAddNewDropdownAsync(this UITestContext context, By? byLocalMenuItem = null) =>
         context.SelectFromBootstrapDropdownReliablyAsync(GetAddNewButton(context), byLocalMenuItem);
 
     private static IWebElement TryFillElement(UITestContext context, By by, string text)

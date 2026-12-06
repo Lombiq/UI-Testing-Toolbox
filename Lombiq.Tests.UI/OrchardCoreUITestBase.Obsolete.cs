@@ -16,14 +16,14 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     [Obsolete($"Use {nameof(AddMultiSizeTest)} and {nameof(RunAsync)} instead.")]
     protected virtual Task ExecuteMultiSizeTestAfterSetupAsync(
         MultiSizeTest standardAndMobileBrowserSizeTest,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteMultiSizeTestAfterSetupAsync(standardAndMobileBrowserSizeTest, default(Browser), changeConfiguration);
 
     [Obsolete($"Use {nameof(AddMultiSizeTest)} and {nameof(RunAsync)} instead.")]
     protected virtual Task ExecuteMultiSizeTestAfterSetupAsync(
         MultiSizeTest standardAndMobileBrowserSizeTest,
         Browser browser,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteMultiSizeTestAfterSetupAsync(
             standardAndMobileBrowserSizeTest, browser, changeConfiguration.AsCompletedTask());
 
@@ -38,14 +38,14 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     [Obsolete($"Use {nameof(AddMultiSizeTest)} and {nameof(RunAsync)} instead.")]
     protected virtual Task ExecuteMultiSizeTestAfterSetupAsync(
         MultiSizeTestAsync standardAndMobileBrowserSizeTestAsync,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteMultiSizeTestAfterSetupAsync(standardAndMobileBrowserSizeTestAsync, default(Browser), changeConfiguration);
 
     [Obsolete($"Use {nameof(AddMultiSizeTest)} and {nameof(RunAsync)} instead.")]
     protected virtual Task ExecuteMultiSizeTestAfterSetupAsync(
         MultiSizeTestAsync standardAndMobileBrowserSizeTestAsync,
         Browser browser,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteMultiSizeTestAfterSetupAsync(
             standardAndMobileBrowserSizeTestAsync, browser, changeConfiguration.AsCompletedTask());
 
@@ -64,7 +64,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteMultiSizeTestAfterSetupAsync(
         MultiSizeTest standardBrowserSizeTest,
         MultiSizeTest mobileBrowserSizeTest,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteMultiSizeTestAfterSetupAsync(standardBrowserSizeTest, mobileBrowserSizeTest, default, changeConfiguration);
 
     [Obsolete($"Use {nameof(AddMultiSizeTest)} and {nameof(RunAsync)} instead.")]
@@ -72,7 +72,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
         MultiSizeTest standardBrowserSizeTest,
         MultiSizeTest mobileBrowserSizeTest,
         Browser browser,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteMultiSizeTestAfterSetupAsync(
             standardBrowserSizeTest, mobileBrowserSizeTest, browser, changeConfiguration.AsCompletedTask());
 
@@ -92,7 +92,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteMultiSizeTestAfterSetupAsync(
         MultiSizeTestAsync standardBrowserSizeTestAsync,
         MultiSizeTestAsync mobileBrowserSizeTestAsync,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteMultiSizeTestAfterSetupAsync(standardBrowserSizeTestAsync, mobileBrowserSizeTestAsync, default, changeConfiguration);
 
     [Obsolete($"Use {nameof(AddMultiSizeTest)} and {nameof(RunAsync)} instead.")]
@@ -100,7 +100,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
         MultiSizeTestAsync standardBrowserSizeTestAsync,
         MultiSizeTestAsync mobileBrowserSizeTestAsync,
         Browser browser,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteMultiSizeTestAfterSetupAsync(
             standardBrowserSizeTestAsync,
             mobileBrowserSizeTestAsync,
@@ -127,7 +127,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     [Obsolete($"Use {nameof(WithoutBrowser)} instead.")]
     protected virtual Task ExecuteTestAfterBrowserSetupWithoutBrowserAsync(
         Func<UITestContext, Task> testAsync,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAfterBrowserSetupWithoutBrowserAsync(testAsync, default, changeConfiguration);
 
     [Obsolete($"Use {nameof(WithoutBrowser)} instead.")]
@@ -140,7 +140,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteTestAfterBrowserSetupWithoutBrowserAsync(
         Func<UITestContext, Task> testAsync,
         Browser browser,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAfterBrowserSetupWithoutBrowserAsync(testAsync, changeConfiguration.AsCompletedTask());
 
     [Obsolete($"Use {nameof(WithoutBrowser)} instead.")]
@@ -168,7 +168,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     [Obsolete($"Use {nameof(WithoutBrowser)} instead.")]
     protected virtual Task ExecuteTestAfterSetupWithoutBrowserAsync(
         Func<UITestContext, Task> testAsync,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAfterSetupWithoutBrowserAsync(testAsync, changeConfiguration.AsCompletedTask());
 
     // If you change this, then also change the corresponding delegate above.
@@ -184,7 +184,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     [Obsolete($"Use {nameof(UseExistingDatabaseAndRunAsync)} instead.")]
     protected virtual Task ExecuteTestFromExistingDBAsync(
         Func<UITestContext, Task> testAsync,
-        Func<OrchardCoreUITestExecutorConfiguration, Task> changeConfigurationAsync = null) =>
+        Func<OrchardCoreUITestExecutorConfiguration, Task>? changeConfigurationAsync = null) =>
         ExecuteTestFromExistingDBAsync(testAsync, default(Browser), changeConfigurationAsync);
 
     /// <summary>
@@ -194,7 +194,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteTestFromExistingDBAsync(
         Func<UITestContext, Task> testAsync,
         Browser browser,
-        Func<OrchardCoreUITestExecutorConfiguration, Task> changeConfigurationAsync = null) =>
+        Func<OrchardCoreUITestExecutorConfiguration, Task>? changeConfigurationAsync = null) =>
         ExecuteTestFromExistingDBAsync(testAsync, browser, customSnapshotFolderPath: null, changeConfigurationAsync);
 
     /// <summary>
@@ -204,8 +204,8 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     [Obsolete($"Use {nameof(UseExistingDatabaseAndRunAsync)} instead.")]
     protected virtual Task ExecuteTestFromExistingDBAsync(
         Func<UITestContext, Task> testAsync,
-        string customSnapshotFolderPath = null,
-        Func<OrchardCoreUITestExecutorConfiguration, Task> changeConfigurationAsync = null) =>
+        string? customSnapshotFolderPath = null,
+        Func<OrchardCoreUITestExecutorConfiguration, Task>? changeConfigurationAsync = null) =>
         ExecuteTestFromExistingDBAsync(testAsync, default, customSnapshotFolderPath, changeConfigurationAsync);
 
     /// <summary>
@@ -216,8 +216,8 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual async Task ExecuteTestFromExistingDBAsync(
         Func<UITestContext, Task> testAsync,
         Browser browser,
-        string customSnapshotFolderPath = null,
-        Func<OrchardCoreUITestExecutorConfiguration, Task> changeConfigurationAsync = null)
+        string? customSnapshotFolderPath = null,
+        Func<OrchardCoreUITestExecutorConfiguration, Task>? changeConfigurationAsync = null)
     {
         await OrchardCoreUITestBaseCounter.SnapshotCopySemaphoreSlim.WaitAsync(TestContext.Current.CancellationToken);
 
@@ -258,8 +258,8 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     [Obsolete($"Use {nameof(UseSetup)}, {nameof(AddConfiguration)} and {nameof(RunAsync)} instead.")]
     protected virtual Task ExecuteTestAsync(
         Action<UITestContext> test,
-        Func<UITestContext, Task<Uri>> setupOperation = null,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Func<UITestContext, Task<Uri>>? setupOperation = null,
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAsync(test, default, setupOperation, changeConfiguration);
 
     /// <summary>
@@ -269,8 +269,8 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteTestAsync(
         Action<UITestContext> test,
         Browser browser,
-        Func<UITestContext, Task<Uri>> setupOperation = null,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Func<UITestContext, Task<Uri>>? setupOperation = null,
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAsync(test, browser, setupOperation, changeConfiguration.AsCompletedTask());
 
     /// <summary>
@@ -307,7 +307,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteTestAsync(
         Func<UITestContext, Task> testAsync,
         Func<UITestContext, Task<Uri>> setupOperation,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAsync(testAsync, default, setupOperation, changeConfiguration);
 
     /// <summary>
@@ -317,8 +317,8 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteTestAsync(
         Func<UITestContext, Task> testAsync,
         Browser browser,
-        Func<UITestContext, Task<Uri>> setupOperation = null,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Func<UITestContext, Task<Uri>>? setupOperation = null,
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAsync(testAsync, browser, setupOperation, changeConfiguration.AsCompletedTask());
 
     /// <summary>
@@ -376,14 +376,14 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     [Obsolete($"Use {nameof(UseSetup)}, {nameof(AddConfiguration)} and {nameof(RunAsync)} instead.")]
     protected virtual Task ExecuteTestAfterSetupAsync(
         Action<UITestContext> test,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAfterSetupAsync(test, default, changeConfiguration);
 
     [Obsolete($"Use {nameof(Browser)}, {nameof(UseSetup)}, {nameof(AddConfiguration)} and {nameof(RunAsync)} instead.")]
     protected virtual Task ExecuteTestAfterSetupAsync(
         Action<UITestContext> test,
         Browser browser,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAfterSetupAsync(test.AsCompletedTask(), browser, changeConfiguration);
 
     [Obsolete($"Use {nameof(UseSetup)}, {nameof(AddConfiguration)} and {nameof(RunAsync)} instead.")]
@@ -400,7 +400,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteTestAfterSetupAsync(
         Func<UITestContext, Task> testAsync,
         Browser browser,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAfterSetupAsync(testAsync, browser, changeConfiguration.AsCompletedTask());
 
     [Obsolete($"Use {nameof(UseSetup)}, {nameof(AddAsyncConfiguration)} and {nameof(RunAsync)} instead.")]
@@ -415,9 +415,9 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     /// </summary>
     [Obsolete("This method is no longer used.")]
     protected Task OpenSandboxAfterSetupAsync(
-        Func<UITestContext, Task> testAsync = null,
+        Func<UITestContext, Task>? testAsync = null,
         Browser browser = default,
-        Func<OrchardCoreUITestExecutorConfiguration, Task> changeConfigurationAsync = null)
+        Func<OrchardCoreUITestExecutorConfiguration, Task>? changeConfigurationAsync = null)
     {
         // This "test" will wait indefinitely, so it's important to skip it in CI.
         if (GitHubHelper.IsGitHubEnvironment) return Task.CompletedTask;

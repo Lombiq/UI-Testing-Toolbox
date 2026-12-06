@@ -25,7 +25,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
     /// </param>
     public static async Task AssertSqlQueryMonitoringAsync(
         this UITestContext context,
-        Func<SqlQueryMonitoringSummary, Task> assertSummaryAsync = null)
+        Func<SqlQueryMonitoringSummary, Task>? assertSummaryAsync = null)
     {
         var summary = await context.GetCurrentRequestSqlQueryMonitoringSummaryAsync();
         await AssertSqlQueryMonitoringSummaryAsync(context, summary, assertSummaryAsync);
@@ -37,7 +37,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
     /// </summary>
     public static async Task AssertSqlQueryMonitoringIncludingFollowUpRequestsAsync(
         this UITestContext context,
-        Func<SqlQueryMonitoringSummary, Task> assertSummaryAsync = null)
+        Func<SqlQueryMonitoringSummary, Task>? assertSummaryAsync = null)
     {
         var summary = await context.GetLatestSqlQueryMonitoringSummaryAsync();
         var store = await context.GetSqlQueryMonitoringStoreAsync()
@@ -68,8 +68,8 @@ public static class SqlQueryMonitoringUITestContextExtensions
     public static async Task AssertSqlQueryMonitoringForRequestAsync(
         this UITestContext context,
         string requestPathOrUrl,
-        string requestMethod = null,
-        Func<SqlQueryMonitoringSummary, Task> assertSummaryAsync = null)
+        string? requestMethod = null,
+        Func<SqlQueryMonitoringSummary, Task>? assertSummaryAsync = null)
     {
         var (expectedPathAndQuery, expectedPath) = ParseExpectedRequestPath(requestPathOrUrl);
         var summary = await context.GetLatestSqlQueryMonitoringSummaryAsync(

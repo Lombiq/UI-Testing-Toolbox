@@ -72,7 +72,7 @@ public sealed class ZapManager : IAsyncDisposable
     public async Task<SecurityScanResult> RunSecurityScanAsync(
         UITestContext context,
         string automationFrameworkYamlPath,
-        Func<YamlDocument, Task> modifyPlan = null)
+        Func<YamlDocument, Task>? modifyPlan = null)
     {
         await EnsureInitializedAsync();
 

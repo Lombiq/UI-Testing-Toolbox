@@ -109,8 +109,8 @@ public sealed class SqlServerManager : IAsyncDisposable
     /// </param>
     public async Task TakeSnapshotAsync(
         string snapshotDirectoryPathRemote,
-        string snapshotDirectoryPathLocal = null,
-        string containerName = null,
+        string? snapshotDirectoryPathLocal = null,
+        string? containerName = null,
         bool useCompressionIfAvailable = false)
     {
         DebugHelper.WriteLineTimestamped("Entering SqlServerManager semaphore in TakeSnapshotAsync().");

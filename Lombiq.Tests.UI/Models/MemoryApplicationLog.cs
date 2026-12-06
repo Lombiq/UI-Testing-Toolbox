@@ -24,7 +24,7 @@ public record MemoryApplicationLog(string Name, IList<IApplicationLogEntry> Entr
     /// </summary>
     public static Task<MemoryApplicationLog> FromLogAsync(
         IApplicationLog log,
-        Func<IApplicationLogEntry, bool> predicate = null) =>
+        Func<IApplicationLogEntry, bool>? predicate = null) =>
         FromLogAsync(log, predicate == null ? [] : [predicate]);
 
     public static Task<MemoryApplicationLog> FromLogAsync(

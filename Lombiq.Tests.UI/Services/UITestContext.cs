@@ -342,7 +342,7 @@ public sealed class UITestContext : IAsyncDisposable
     private static Action<TEntry> CreateLoggingHandler<TEntry, TLog>(
         IDictionary<string, Func<TEntry, bool>> filters,
         ConcurrentQueue<TLog> logs,
-        Func<TEntry, TLog> select = null)
+        Func<TEntry, TLog>? select = null)
         where TLog : class =>
         entry =>
         {

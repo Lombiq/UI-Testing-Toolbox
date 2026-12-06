@@ -133,7 +133,7 @@ public static class ShortcutsUITestContextExtensions
         string userName = TestUser.UserName,
         string password = TestUser.Password,
         string email = TestUser.Email,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true)
     {
         IUser user = null;
@@ -179,7 +179,7 @@ public static class ShortcutsUITestContextExtensions
         this UITestContext context,
         string userName,
         string roleName,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -213,7 +213,7 @@ public static class ShortcutsUITestContextExtensions
         this UITestContext context,
         string permissionName,
         string roleName,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -250,7 +250,7 @@ public static class ShortcutsUITestContextExtensions
     public static Task EnableFeatureDirectlyAsync(
         this UITestContext context,
         string featureId,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -280,7 +280,7 @@ public static class ShortcutsUITestContextExtensions
     public static Task DisableFeatureDirectlyAsync(
         this UITestContext context,
         string featureId,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -303,7 +303,7 @@ public static class ShortcutsUITestContextExtensions
         this UITestContext context,
         string themeId,
         bool isAdmin = false,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true)
     {
         await context.EnableFeatureDirectlyAsync(themeId, tenant, activateShell);
@@ -375,7 +375,7 @@ public static class ShortcutsUITestContextExtensions
     public static Task ExecuteRecipeDirectlyAsync(
         this UITestContext context,
         string recipeName,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -465,7 +465,7 @@ public static class ShortcutsUITestContextExtensions
     public static Task SetThemeDirectlyAsync(
         this UITestContext context,
         string id,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -507,7 +507,7 @@ public static class ShortcutsUITestContextExtensions
         string name,
         string urlPrefix,
         OrchardCoreSetupParameters setupParameters,
-        string featureProfile = null,
+        string? featureProfile = null,
         bool enableTenantsFeature = true)
     {
         if (enableTenantsFeature)
@@ -589,7 +589,7 @@ public static class ShortcutsUITestContextExtensions
         string workflowTypeId,
         string activityId,
         int tokenLifeSpan = 0,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true)
     {
         string eventUrl = null;
@@ -622,7 +622,7 @@ public static class ShortcutsUITestContextExtensions
     /// </summary>
     public static async Task<IOptions<T>> GetTenantOptionsAsync<T>(
         this UITestContext context,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true)
         where T : class
     {
@@ -648,7 +648,7 @@ public static class ShortcutsUITestContextExtensions
     /// If not <see langword="null"/> or empty, an additional information notification is displayed with the provided
     /// HTML content.
     /// </param>
-    public static async Task SwitchToInteractiveAsync(this UITestContext context, string notificationHtml = null)
+    public static async Task SwitchToInteractiveAsync(this UITestContext context, string? notificationHtml = null)
     {
         context.EnsureValidOrchardCoreTenantScope();
 

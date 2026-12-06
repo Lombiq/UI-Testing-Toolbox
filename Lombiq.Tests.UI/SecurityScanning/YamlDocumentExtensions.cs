@@ -251,7 +251,7 @@ public static class YamlDocumentExtensions
         string urlRegexPattern,
         int ruleId,
         string ruleName,
-        Action<YamlMappingNode> configureFilter = null)
+        Action<YamlMappingNode>? configureFilter = null)
     {
         var alertFilter = new YamlMappingNode
         {
@@ -279,7 +279,7 @@ public static class YamlDocumentExtensions
         int ruleId,
         string ruleName,
         string justification,
-        Action<YamlMappingNode> configureFilter = null) =>
+        Action<YamlMappingNode>? configureFilter = null) =>
         yamlDocument.AddDisableRuleFilter(
             urlRegexPattern,
             ruleId,

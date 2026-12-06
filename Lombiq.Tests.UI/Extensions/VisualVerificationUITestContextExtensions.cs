@@ -67,7 +67,7 @@ to customize the name of the dump item.";
         IEnumerable<Size> sizes,
         Func<Size, By> getSelector,
         double pixelErrorPercentageThreshold = 0,
-        ConfigureVisualVerification configurator = null,
+        ConfigureVisualVerification? configurator = null,
         TimeSpan? resolutionChangeDelay = null)
     {
         var exceptions = new List<Exception>();
@@ -138,7 +138,7 @@ to customize the name of the dump item.";
         IEnumerable<Size> sizes,
         Func<Size, By> getSelector,
         double pixelErrorPercentageThreshold = 0,
-        ConfigureVisualVerification configurator = null,
+        ConfigureVisualVerification? configurator = null,
         TimeSpan? resolutionChangeDelay = null) =>
         context.AssertVisualVerificationOnAllResolutionsAsync(
             sizes,
@@ -163,7 +163,7 @@ to customize the name of the dump item.";
         this UITestContext context,
         double pixelErrorPercentageThreshold,
         Rectangle? regionOfInterest = null,
-        ConfigureVisualVerification configurator = null) =>
+        ConfigureVisualVerification? configurator = null) =>
         context.AssertVisualVerificationApproved(By.TagName("body"), pixelErrorPercentageThreshold, regionOfInterest, configurator);
 
     /// <summary>
@@ -187,7 +187,7 @@ to customize the name of the dump item.";
         By elementSelector,
         double pixelErrorPercentageThreshold,
         Rectangle? regionOfInterest = null,
-        ConfigureVisualVerification configurator = null) =>
+        ConfigureVisualVerification? configurator = null) =>
         context.AssertVisualVerificationApproved(
             elementSelector,
             (approvedContext, diff) =>
@@ -235,7 +235,7 @@ to customize the name of the dump item.";
         IWebElement element,
         double pixelErrorPercentageThreshold,
         Rectangle? regionOfInterest = null,
-        ConfigureVisualVerification configurator = null) =>
+        ConfigureVisualVerification? configurator = null) =>
         context.AssertVisualVerificationApproved(
             element,
             (approvedContext, diff) =>
@@ -263,7 +263,7 @@ to customize the name of the dump item.";
         Image baseline,
         double pixelErrorPercentageThreshold,
         Rectangle? regionOfInterest = null,
-        Action<VisualMatchConfiguration> configurator = null) =>
+        Action<VisualMatchConfiguration>? configurator = null) =>
         context.AssertVisualVerification(
             By.TagName("body"),
             baseline,
@@ -287,7 +287,7 @@ to customize the name of the dump item.";
         Image baseline,
         double pixelErrorPercentageThreshold,
         Rectangle? regionOfInterest = null,
-        Action<VisualMatchConfiguration> configurator = null) =>
+        Action<VisualMatchConfiguration>? configurator = null) =>
         context.AssertVisualVerification(
             elementSelector,
             baseline,
@@ -335,7 +335,7 @@ to customize the name of the dump item.";
         Image baseline,
         double pixelErrorPercentageThreshold,
         Rectangle? regionOfInterest = null,
-        Action<VisualMatchConfiguration> configurator = null) =>
+        Action<VisualMatchConfiguration>? configurator = null) =>
         context.AssertVisualVerification(
             element,
             baseline,
@@ -355,7 +355,7 @@ to customize the name of the dump item.";
         By elementSelector,
         Action<VisualVerificationMatchApprovedContext, ICompareResult> comparator,
         Rectangle? regionOfInterest = null,
-        ConfigureVisualVerification configurator = null)
+        ConfigureVisualVerification? configurator = null)
     {
         context.ScrollTo(elementSelector);
         context.HideScrollbar();
@@ -384,7 +384,7 @@ to customize the name of the dump item.";
         IWebElement element,
         Action<VisualVerificationMatchApprovedContext, ICompareResult> comparator,
         Rectangle? regionOfInterest = null,
-        ConfigureVisualVerification configurator = null)
+        ConfigureVisualVerification? configurator = null)
     {
         context.ThrowIfCantTakeScreenshots();
 
@@ -505,7 +505,7 @@ to customize the name of the dump item.";
         Image baseline,
         Action<ICompareResult> comparator,
         Rectangle? regionOfInterest = null,
-        Action<VisualMatchConfiguration> configurator = null) =>
+        Action<VisualMatchConfiguration>? configurator = null) =>
         context.AssertVisualVerification(
             context.Get(elementSelector),
             baseline,
@@ -519,7 +519,7 @@ to customize the name of the dump item.";
         Image baseline,
         Action<ICompareResult> comparator,
         Rectangle? regionOfInterest = null,
-        Action<VisualMatchConfiguration> configurator = null)
+        Action<VisualMatchConfiguration>? configurator = null)
     {
         context.ThrowIfCantTakeScreenshots();
 

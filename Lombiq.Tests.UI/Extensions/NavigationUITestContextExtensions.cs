@@ -29,7 +29,7 @@ public static class NavigationUITestContextExtensions
 
     public static Task GoToAdminRelativeUrlAsync(
         this UITestContext context,
-        string urlWithoutAdminPrefix = null,
+        string? urlWithoutAdminPrefix = null,
         bool onlyIfNotAlreadyThere = true)
     {
         urlWithoutAdminPrefix ??= string.Empty;
@@ -39,7 +39,7 @@ public static class NavigationUITestContextExtensions
 
     public static async Task SignInDirectlyAndGoToAdminRelativeUrlAsync(
         this UITestContext context,
-        string urlWithoutAdminPrefix = null,
+        string? urlWithoutAdminPrefix = null,
         bool onlyIfNotAlreadyThere = true,
         string email = DefaultUser.UserName)
     {
@@ -144,7 +144,7 @@ public static class NavigationUITestContextExtensions
 
     public static async Task<Uri> GoToSetupAndSetupOrchardCoreAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters parameters = null,
+        OrchardCoreSetupParameters? parameters = null,
         bool shouldBeSuccess = true)
     {
         if (context.Configuration.SetupConfiguration.SetupWithHttpClient &&
@@ -168,7 +168,7 @@ public static class NavigationUITestContextExtensions
 
     public static async Task<Uri> SetupOrchardCoreWithHttpClientAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters parameters = null,
+        OrchardCoreSetupParameters? parameters = null,
         bool shouldBeSuccess = true)
     {
         static async Task<IElement> GetElementAsync(HttpResponseMessage response, string query, CancellationToken token)
@@ -485,7 +485,7 @@ public static class NavigationUITestContextExtensions
     /// enters <paramref name="inputText"/> as keystrokes if it's not <see langword="null"/>, accepts the alert/prompt
     /// box, and switches control back to main document or first frame.
     /// </summary>
-    public static void ClickAndAcceptPrompt(this UITestContext context, By by, string inputText = null)
+    public static void ClickAndAcceptPrompt(this UITestContext context, By by, string? inputText = null)
     {
         // Using FindElement() here because ClickReliablyOnAsync() would throw an "Unexpected Alert Open" exception.
         context.Driver.FindElement(by).Click();

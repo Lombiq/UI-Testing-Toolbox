@@ -23,8 +23,8 @@ public static class SecurityScanningUITestContextExtensions
     /// </param>
     public static Task RunAndAssertBaselineSecurityScanAsync(
         this UITestContext context,
-        Action<SecurityScanConfiguration> configure = null,
-        Action<SarifLog> assertSecurityScanResult = null) =>
+        Action<SecurityScanConfiguration>? configure = null,
+        Action<SarifLog>? assertSecurityScanResult = null) =>
         context.RunAndAssertSecurityScanAsync(
             AutomationFrameworkPlanPaths.BaselinePlanPath,
             configure,
@@ -42,8 +42,8 @@ public static class SecurityScanningUITestContextExtensions
     /// </param>
     public static Task RunAndAssertFullSecurityScanAsync(
         this UITestContext context,
-        Action<SecurityScanConfiguration> configure = null,
-        Action<SarifLog> assertSecurityScanResult = null) =>
+        Action<SecurityScanConfiguration>? configure = null,
+        Action<SarifLog>? assertSecurityScanResult = null) =>
         context.RunAndAssertSecurityScanAsync(
             AutomationFrameworkPlanPaths.FullScanPlanPath,
             configure,
@@ -63,12 +63,12 @@ public static class SecurityScanningUITestContextExtensions
     /// </para></remarks>
     public static Task RunAndConfigureAndAssertFullSecurityScanForContinuousIntegrationAsync(
         this UITestContext context,
-        Action<SecurityScanConfiguration> additionalConfiguration = null,
-        Action<SarifLog> assertSecurityScanResult = null,
+        Action<SecurityScanConfiguration>? additionalConfiguration = null,
+        Action<SarifLog>? assertSecurityScanResult = null,
         bool doSignIn = true,
         int maxActiveScanDurationInMinutes = 10,
         int maxRuleDurationInMinutes = 2,
-        string[] additionalPermittedErrorLinePatterns = null)
+        string[]? additionalPermittedErrorLinePatterns = null)
     {
         // Ignore some validation errors that only happen during security tests.
         context.Configuration.UseAssertAppLogsForSecurityScan(additionalPermittedErrorLinePatterns ?? []);
@@ -103,8 +103,8 @@ public static class SecurityScanningUITestContextExtensions
     /// </param>
     public static Task RunAndAssertGraphQLSecurityScanAsync(
         this UITestContext context,
-        Action<SecurityScanConfiguration> configure = null,
-        Action<SarifLog> assertSecurityScanResult = null) =>
+        Action<SecurityScanConfiguration>? configure = null,
+        Action<SarifLog>? assertSecurityScanResult = null) =>
         context.RunAndAssertSecurityScanAsync(
             AutomationFrameworkPlanPaths.GraphQLPlanPath,
             configuration =>
@@ -131,9 +131,9 @@ public static class SecurityScanningUITestContextExtensions
     /// </param>
     public static async Task RunAndAssertOpenApiSecurityScanAsync(
         this UITestContext context,
-        Uri apiDefinitionUri = null,
-        Action<SecurityScanConfiguration> configure = null,
-        Action<SarifLog> assertSecurityScanResult = null)
+        Uri? apiDefinitionUri = null,
+        Action<SecurityScanConfiguration>? configure = null,
+        Action<SarifLog>? assertSecurityScanResult = null)
     {
         if (apiDefinitionUri == null)
         {
@@ -183,8 +183,8 @@ public static class SecurityScanningUITestContextExtensions
     public static async Task RunAndAssertSecurityScanAsync(
         this UITestContext context,
         string automationFrameworkYamlPath,
-        Action<SecurityScanConfiguration> configure = null,
-        Action<SarifLog> assertSecurityScanResult = null)
+        Action<SecurityScanConfiguration>? configure = null,
+        Action<SarifLog>? assertSecurityScanResult = null)
     {
         var configuration = context.Configuration.SecurityScanningConfiguration ?? new SecurityScanningConfiguration();
 
@@ -230,7 +230,7 @@ public static class SecurityScanningUITestContextExtensions
     public static Task<SecurityScanResult> RunSecurityScanAsync(
         this UITestContext context,
         string automationFrameworkYamlPath,
-        Action<SecurityScanConfiguration> configure = null)
+        Action<SecurityScanConfiguration>? configure = null)
     {
         var configuration = new SecurityScanConfiguration()
             .StartAtUri(context.IsBrowserRunning ? context.GetCurrentUri() : context.TestStartUri);

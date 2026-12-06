@@ -19,7 +19,7 @@ internal sealed class MonkeyTester
 
     private ILogManager Log => _context.Scope.AtataContext.Log;
 
-    internal MonkeyTester(UITestContext context, MonkeyTestingOptions options = null)
+    internal MonkeyTester(UITestContext context, MonkeyTestingOptions? options = null)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _options = options ?? new MonkeyTestingOptions();

@@ -19,7 +19,7 @@ public static class TestDumpUITestContextExtensions
     public static void AppendDirectoryToTestDump(
         this UITestContext context,
         string directoryPath,
-        string messageIfExists = null) =>
+        string? messageIfExists = null) =>
         RecursivelyAppendFolderContent(context, directoryPath, string.Empty, messageIfExists);
 
     /// <summary>
@@ -30,7 +30,7 @@ public static class TestDumpUITestContextExtensions
     public static void AppendTestDump(
         this UITestContext context,
         string filePath,
-        string messageIfExists = null) =>
+        string? messageIfExists = null) =>
         context.AppendTestDump(
             Path.GetFileName(filePath),
             context => Task.FromResult((Stream)File.OpenRead(filePath)),
@@ -46,7 +46,7 @@ public static class TestDumpUITestContextExtensions
         this UITestContext context,
         string fileName,
         Func<UITestContext, Task<Stream>> action,
-        string messageIfExists = null) =>
+        string? messageIfExists = null) =>
         context.AppendTestDumpInternal(
             fileName,
             new TestDumpItem(() => action(context)),
@@ -62,7 +62,7 @@ public static class TestDumpUITestContextExtensions
         this UITestContext context,
         string fileName,
         string content,
-        string messageIfExists = null) =>
+        string? messageIfExists = null) =>
         context.AppendTestDumpInternal(
             fileName,
             new TestDumpItem(
@@ -84,8 +84,8 @@ public static class TestDumpUITestContextExtensions
         string fileName,
         TContent content,
         Func<TContent, Task<Stream>> getStream,
-        Action<TContent> dispose = null,
-        string messageIfExists = null) =>
+        Action<TContent>? dispose = null,
+        string? messageIfExists = null) =>
         context.AppendTestDumpInternal(
             fileName,
             new TestDumpItemGeneric<TContent>(content, getStream, dispose),
@@ -101,7 +101,7 @@ public static class TestDumpUITestContextExtensions
         this UITestContext context,
         string fileName,
         Image image,
-        string messageIfExists = null) => context
+        string? messageIfExists = null) => context
         .AppendTestDump(
             fileName,
             image,
@@ -164,7 +164,7 @@ public static class TestDumpUITestContextExtensions
         string fileName,
         TContent content,
         Func<TContent, Task<Stream>> getStream,
-        Action<TContent> dispose = null) =>
+        Action<TContent>? dispose = null) =>
         context.AppendTestDumpKeepingDuplicatesInternal(
             fileName,
             new TestDumpItemGeneric<TContent>(content, getStream, dispose));
@@ -207,7 +207,7 @@ public static class TestDumpUITestContextExtensions
         this UITestContext context,
         string fileName,
         ITestDumpItem item,
-        string messageIfExists = null)
+        string? messageIfExists = null)
     {
         if (context.TestDumpContainer.ContainsKey(fileName))
         {
@@ -221,7 +221,7 @@ public static class TestDumpUITestContextExtensions
         UITestContext context,
         string directoryPath,
         string testDumpDirectoryPath,
-        string messageIfExists = null)
+        string? messageIfExists = null)
     {
         foreach (var filePath in Directory.GetFiles(directoryPath))
         {
