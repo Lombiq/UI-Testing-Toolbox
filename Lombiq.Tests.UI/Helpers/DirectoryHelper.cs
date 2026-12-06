@@ -1,3 +1,4 @@
+using Microsoft.VisualBasic.FileIO;
 using System;
 using System.IO;
 using System.Threading;
@@ -7,9 +8,9 @@ namespace Lombiq.Tests.UI.Helpers;
 
 internal static class DirectoryHelper
 {
-    public static async Task SafelyDeleteDirectoryIfExistsAsync(string path, CancellationToken cancellationToken, int maxTryCount = 10)
+    public static async Task SafelyDeleteDirectoryIfExistsAsync(string? path, CancellationToken cancellationToken, int maxTryCount = 10)
     {
-        if (!Directory.Exists(path)) return;
+        if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) return;
 
         var tryCount = 0;
 
@@ -43,6 +44,14 @@ internal static class DirectoryHelper
                 }
             }
         }
+    }
+
+    internal static void SafelyCopyDirectoryIfExists(string? fromPath, string? toPath, bool overwrite = true)
+    {
+        if (string.IsNullOrEmpty(fromPath)) return;
+        if (string.IsNullOrEmpty(toPath)) return;
+
+        FileSystem.CopyDirectory(fromPath, toPath, overwrite);
     }
 
     /// <summary>

@@ -18,7 +18,6 @@ internal static class OrchardCoreUITestBaseCounter
     public static SemaphoreSlim SnapshotCopySemaphoreSlim = new(1, 1);
     public static bool AppFolderCreated { get; set; }
 }
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
 public abstract partial class OrchardCoreUITestBase<TEntryPoint> : UITestBase
      where TEntryPoint : class
