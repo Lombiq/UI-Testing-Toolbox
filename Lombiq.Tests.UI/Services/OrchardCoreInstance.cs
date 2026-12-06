@@ -87,11 +87,7 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
 
         CreateContentRootFolder();
 
-        if (!string.IsNullOrEmpty(OrchardCoreConfiguration.SnapshotDirectoryPath) && Directory.Exists(OrchardCoreConfiguration.SnapshotDirectoryPath))
-        {
-            FileSystem.CopyDirectory(OrchardCoreConfiguration.SnapshotDirectoryPath, _contentRootPath!, overwrite: true);
-        }
-        else
+        if (!DirectoryHelper.CopyDirectoryIfExists(OrchardCoreConfiguration.SnapshotDirectoryPath, _contentRootPath))
         {
             // Copying the config files from the assembly path, i.e. the build output path so only those are included
             // that actually matter.
@@ -257,7 +253,7 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
         await OrchardCoreConfiguration.BeforeTakeSnapshot
             .InvokeAsync<BeforeTakeSnapshotHandler>(handler => handler(CreateAppStartContext(), snapshotDirectoryPath));
 
-        DirectoryHelper.SafelyCopyDirectoryIfExists(_contentRootPath, snapshotDirectoryPath);
+        DirectoryHelper.CopyDirectoryIfExists(_contentRootPath, snapshotDirectoryPath);
 
         await ResumeAsync();
     }

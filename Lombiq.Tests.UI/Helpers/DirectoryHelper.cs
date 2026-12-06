@@ -46,12 +46,12 @@ internal static class DirectoryHelper
         }
     }
 
-    internal static void SafelyCopyDirectoryIfExists(string? fromPath, string? toPath, bool overwrite = true)
+    internal static bool CopyDirectoryIfExists(string? fromPath, string? toPath, bool overwrite = true)
     {
-        if (string.IsNullOrEmpty(fromPath)) return;
-        if (string.IsNullOrEmpty(toPath)) return;
+        if (string.IsNullOrEmpty(fromPath) || !Directory.Exists(fromPath) || string.IsNullOrEmpty(toPath)) return false;
 
         FileSystem.CopyDirectory(fromPath, toPath, overwrite);
+        return true;
     }
 
     /// <summary>

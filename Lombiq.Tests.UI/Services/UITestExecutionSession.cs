@@ -938,9 +938,9 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             await CreateScreenshotsDumpAsync(debugInformationPath);
         }
 
-        if (_dumpConfiguration.CaptureDownloads && Directory.Exists(_context!.DownloadsDirectoryPath))
+        if (_dumpConfiguration.CaptureDownloads)
         {
-            FileSystem.CopyDirectory(
+            DirectoryHelper.CopyDirectoryIfExists(
                 _context.DownloadsDirectoryPath,
                 Path.Combine(debugInformationPath, DirectoryPaths.Downloads));
         }
@@ -1040,7 +1040,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         if (Directory.Exists(screenshotsSourcePath))
         {
             var screenshotsDestinationPath = Path.Combine(debugInformationPath, DirectoryPaths.Screenshots);
-            FileSystem.CopyDirectory(screenshotsSourcePath, screenshotsDestinationPath);
+            DirectoryHelper.CopyDirectoryIfExists(screenshotsSourcePath, screenshotsDestinationPath);
 
             if (_configuration.ReportTeamCityMetadata)
             {
