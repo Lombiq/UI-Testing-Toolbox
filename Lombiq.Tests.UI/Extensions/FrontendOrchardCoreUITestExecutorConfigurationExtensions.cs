@@ -28,7 +28,7 @@ public static class FrontendOrchardCoreUITestExecutorConfigurationExtensions
     public static void SetFrontendAndBackendUris(
         this OrchardCoreUITestExecutorConfiguration configuration,
         string frontendUrl,
-        string backendUrl)
+        string? backendUrl)
     {
         if (frontendUrl != null) configuration.CustomConfiguration[FrontendUri] = new Uri(frontendUrl);
         if (backendUrl != null) configuration.CustomConfiguration[BackendUri] = new Uri(backendUrl);

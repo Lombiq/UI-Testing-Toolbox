@@ -49,7 +49,7 @@ public static class ShouldlyExtensions
     public static void ShouldBeEmptyWhen<TItem, TMessage>(
         this IEnumerable<TItem> enumerable,
         Func<TItem, bool> condition,
-        Func<TItem, TMessage> messageTransform,
+        Func<TItem, TMessage>? messageTransform,
         JsonSerializerOptions? jsonSerializerOptions = null)
     {
         var results = enumerable.Where(condition).ToList();
