@@ -27,11 +27,11 @@ public delegate Task BeforeTakeSnapshotHandler(OrchardCoreAppStartContext contex
 
 public class OrchardCoreConfiguration
 {
-    public string SnapshotDirectoryPath { get; set; }
-    public BeforeAppStartHandler BeforeAppStart { get; set; }
-    public AfterFakeLoggingConfigurationHandler AfterFakeLoggingConfiguration { get; set; }
-    public AfterAppStopHandler AfterAppStop { get; set; }
-    public BeforeTakeSnapshotHandler BeforeTakeSnapshot { get; set; }
+    public string? SnapshotDirectoryPath { get; set; }
+    public BeforeAppStartHandler BeforeAppStart { get; set; } = (_, _) => Task.CompletedTask;
+    public AfterFakeLoggingConfigurationHandler AfterFakeLoggingConfiguration { get; set; } = (_, _) => { };
+    public AfterAppStopHandler AfterAppStop { get; set; } = _ => Task.CompletedTask;
+    public BeforeTakeSnapshotHandler BeforeTakeSnapshot { get; set; } = (_, _) => Task.CompletedTask;
     public int StartCount { get; internal set; }
 }
 
@@ -59,18 +59,18 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
     private readonly string _contextId;
     private readonly CancellationTokenSource _cancellationTokenSource = new();
 
-    private string _contentRootPath;
+    private string? _contentRootPath;
     private bool _isDisposed;
-    private OrchardApplicationFactory<TEntryPoint> _orchardApplication;
-    private Uri _url;
-    private TestReverseProxy _reverseProxy;
+    private OrchardApplicationFactory<TEntryPoint>? _orchardApplication;
+    private Uri? _url;
+    private TestReverseProxy? _reverseProxy;
 
     public WebApplicationInstanceSupports Supports { get; } = new(
         Services: true,
         LifecycleOperations: true,
         Logs: true);
 
-    public IServiceProvider Services => _orchardApplication?.Services;
+    public IServiceProvider? Services => _orchardApplication?.Services;
     public OrchardCoreConfiguration OrchardCoreConfiguration => _configuration.OrchardCoreConfiguration;
     public ITestOutputHelper TestOutputHelper => _configuration.TestOutputHelper;
 
@@ -89,7 +89,7 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
 
         if (!string.IsNullOrEmpty(OrchardCoreConfiguration.SnapshotDirectoryPath) && Directory.Exists(OrchardCoreConfiguration.SnapshotDirectoryPath))
         {
-            FileSystem.CopyDirectory(OrchardCoreConfiguration.SnapshotDirectoryPath, _contentRootPath, overwrite: true);
+            FileSystem.CopyDirectory(OrchardCoreConfiguration.SnapshotDirectoryPath, _contentRootPath!, overwrite: true);
         }
         else
         {
@@ -97,8 +97,9 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
             // that actually matter.
             OrchardCoreDirectoryHelper
                 .CopyAppConfigFiles(
-                    Path.GetDirectoryName(typeof(TEntryPoint).Assembly.Location),
-                    _contentRootPath,
+                    Path.GetDirectoryName(typeof(TEntryPoint).Assembly.Location) ??
+                        throw new InvalidOperationException($"Couldn't find the assembly location for {typeof(TEntryPoint).FullName}'s assembly."),
+                    _contentRootPath!,
                     _cancellationTokenSource.Token);
         }
 
@@ -136,7 +137,7 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
 
     private async Task<IEnumerable<IApplicationLog>> GetLogsAsync(bool ignoreFilters)
     {
-        if (Services.GetService<FakeLogCollector>() is not { } logCollector) return [];
+        if (Services?.GetService<FakeLogCollector>() is not { } logCollector) return [];
 
         var logs = new IApplicationLog[]
         {
@@ -181,32 +182,43 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
             .InvokeAsync<BeforeAppStartHandler>(handler => handler(CreateAppStartContext(), arguments));
 
         // This is to avoid adding Razor runtime view compilation.
-        await DirectoryHelper.SafelyDeleteDirectoryIfExistsAsync(
-            Path.Combine(Path.GetDirectoryName(typeof(OrchardCoreInstance<>).Assembly.Location), "refs"), _cancellationTokenSource.Token, 60);
+        if (Path.GetDirectoryName(typeof(OrchardCoreInstance<>).Assembly.Location) is { } assemblyLocation)
+        {
+            await DirectoryHelper.SafelyDeleteDirectoryIfExistsAsync(
+                Path.Combine(assemblyLocation, "refs"), _cancellationTokenSource.Token, 60);
+        }
 
         _orchardApplication = new OrchardApplicationFactory<TEntryPoint>(
             configuration =>
                 configuration.AddCommandLine(arguments.Arguments.ToArray()),
-            builder => builder
-                .UseContentRoot(_contentRootPath)
-                .UseWebRoot(Path.Combine(_contentRootPath, "wwwroot"))
-                .UseEnvironment(Environments.Development)
-                .ConfigureLogging(loggingBuilder => loggingBuilder.AddFakeLogging(options =>
+            builder =>
+            {
+                if (!string.IsNullOrEmpty(_contentRootPath))
                 {
-                    options.CollectRecordsForDisabledLogLevels = false;
-                    options.FilteredLevels.Add(LogLevel.Error);
-                    options.FilteredLevels.Add(LogLevel.Critical);
-                    options.OutputFormatter = FakeLoggerApplicationLogEntry.FormatLogRecord;
-                    options.OutputSink += message => TestOutputHelper.WriteLine(message);
+                    builder
+                        .UseContentRoot(_contentRootPath)
+                        .UseWebRoot(Path.Combine(_contentRootPath, "wwwroot"));
+                }
 
-                    OrchardCoreConfiguration.AfterFakeLoggingConfiguration?.Invoke(CreateAppStartContext(), options);
-                })),
+                builder
+                    .UseEnvironment(Environments.Development)
+                    .ConfigureLogging(loggingBuilder => loggingBuilder.AddFakeLogging(options =>
+                    {
+                        options.CollectRecordsForDisabledLogLevels = false;
+                        options.FilteredLevels.Add(LogLevel.Error);
+                        options.FilteredLevels.Add(LogLevel.Critical);
+                        options.OutputFormatter = FakeLoggerApplicationLogEntry.FormatLogRecord;
+                        options.OutputSink += message => TestOutputHelper.WriteLine(message);
+
+                        OrchardCoreConfiguration.AfterFakeLoggingConfiguration.Invoke(CreateAppStartContext(), options);
+                    }));
+            },
             (configuration, orchardBuilder) => orchardBuilder
                 .ConfigureUITesting(configuration, enableShortcutsDuringUITesting: true),
             _cancellationTokenSource.Token);
 
         _orchardApplication.ClientOptions.AllowAutoRedirect = false;
-        _orchardApplication.ClientOptions.BaseAddress = new Uri(_reverseProxy.RootUrl);
+        _orchardApplication.ClientOptions.BaseAddress = new Uri(_reverseProxy!.RootUrl);
         _reverseProxy.AttachConnectionProvider(_orchardApplication);
 
         TestOutputHelper.WriteLineTimestampedAndDebug("The Orchard Core instance was started.");
@@ -222,7 +234,11 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
 
         await _orchardApplication.DisposeAsync();
         _orchardApplication = null;
-        await OrchardCoreInstanceCounter.PortLeases.StopLeaseAsync(_url.Port, CancellationToken.None);
+
+        if (_url != null)
+        {
+            await OrchardCoreInstanceCounter.PortLeases.StopLeaseAsync(_url.Port, CancellationToken.None);
+        }
 
         TestOutputHelper.WriteLineTimestampedAndDebug("The Orchard Core instance was stopped.");
 
@@ -241,11 +257,18 @@ public sealed class OrchardCoreInstance<TEntryPoint> : IWebApplicationInstance
         await OrchardCoreConfiguration.BeforeTakeSnapshot
             .InvokeAsync<BeforeTakeSnapshotHandler>(handler => handler(CreateAppStartContext(), snapshotDirectoryPath));
 
-        FileSystem.CopyDirectory(_contentRootPath, snapshotDirectoryPath, overwrite: true);
+        DirectoryHelper.SafelyCopyDirectoryIfExists(_contentRootPath, snapshotDirectoryPath);
 
         await ResumeAsync();
     }
 
-    private OrchardCoreAppStartContext CreateAppStartContext() =>
-        new(_contentRootPath, _url, OrchardCoreInstanceCounter.PortLeases);
+    private OrchardCoreAppStartContext CreateAppStartContext()
+    {
+        if (_contentRootPath == null || _url == null)
+        {
+            throw new InvalidOperationException("The instance was not started up.");
+        }
+
+        return new OrchardCoreAppStartContext(_contentRootPath, _url, OrchardCoreInstanceCounter.PortLeases);
+    }
 }
