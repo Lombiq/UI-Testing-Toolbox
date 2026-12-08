@@ -18,7 +18,7 @@ public static class IndexProfileManagerExtensions
         IServiceProvider serviceProvider)
     {
         var indexes = await indexProfileManager.GetByProviderAsync(ElasticsearchConstants.ProviderName);
-        var indexManagers = new Dictionary<string, IIndexManager>();
+        var indexManagers = new Dictionary<string, IIndexManager?>();
 
         foreach (var index in indexes)
         {

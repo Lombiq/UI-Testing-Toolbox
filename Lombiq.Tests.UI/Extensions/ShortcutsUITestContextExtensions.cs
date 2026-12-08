@@ -739,7 +739,7 @@ public static class ShortcutsUITestContextExtensions
     /// Executes JSON Import in the admin menu with a single <c>settings</c> step containing the provided <paramref
     /// name="settingsContent"/> which may include multiple named site settings.
     /// </summary>
-    public static Task ExecuteJsonRecipeSiteSettingsAsync(this UITestContext context, IDictionary<string, object> settingsContent)
+    public static Task ExecuteJsonRecipeSiteSettingsAsync(this UITestContext context, IDictionary<string, object?> settingsContent)
     {
         settingsContent["name"] = "settings";
         return context.ExecuteJsonRecipeAsync(settingsContent);
@@ -750,7 +750,7 @@ public static class ShortcutsUITestContextExtensions
     /// name="setting"/>.
     /// </summary>
     public static Task ExecuteJsonRecipeSiteSettingAsync<T>(this UITestContext context, T setting) =>
-        context.ExecuteJsonRecipeSiteSettingsAsync(new Dictionary<string, object> { [typeof(T).Name] = setting });
+        context.ExecuteJsonRecipeSiteSettingsAsync(new Dictionary<string, object?> { [typeof(T).Name] = setting });
 
     /// <summary>
     /// Enabled the "Shift Time - Shortcuts - Lombiq UI Testing Toolbox" feature directly.

@@ -7,8 +7,8 @@ namespace Lombiq.Tests.UI.Models;
 public class TestDumpItemGeneric<TContent> : ITestDumpItem
 {
     private readonly TContent _content;
-    private readonly Func<TContent, Task<Stream>> _getStream;
-    private readonly Action<TContent> _dispose;
+    private readonly Func<TContent, Task<Stream>>? _getStream;
+    private readonly Action<TContent>? _dispose;
     private bool _disposed;
 
     public TestDumpItemGeneric(
@@ -36,7 +36,8 @@ public class TestDumpItemGeneric<TContent> : ITestDumpItem
             return Task.FromResult(stream);
         }
 
-        return _getStream(_content);
+        return _getStream?.Invoke(_content)
+            ?? throw new InvalidOperationException("A stream provider is required for non-stream content.");
     }
 
     protected virtual void Dispose(bool disposing)

@@ -11,7 +11,7 @@ public partial class VisualVerificationMatchApprovedContext
 {
     public string ModuleName { get; }
     public string MethodName { get; }
-    public string BrowserName { get; }
+    public string? BrowserName { get; }
     public string BaselineImageFileName { get; }
     public string BaselineImageResourceName { get; }
 
@@ -20,7 +20,7 @@ public partial class VisualVerificationMatchApprovedContext
     /// from source but binaries; load the image from embedded resources then instead, see <see
     /// cref="BaselineImageResourceName"/>.
     /// </summary>
-    public string BaselineImagePath { get; }
+    public string? BaselineImagePath { get; }
 
     public VisualVerificationMatchApprovedContext(
         UITestContext context,

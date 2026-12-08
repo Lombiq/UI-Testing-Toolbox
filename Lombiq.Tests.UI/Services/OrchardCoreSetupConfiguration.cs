@@ -23,7 +23,7 @@ public class OrchardCoreSetupConfiguration
     /// they can't be reliable after an improper setup). If configured, automatic log assertions will be executed after
     /// the setup operation too. Also see <see cref="FastFailSetup"/>.
     /// </summary>
-    public Func<UITestContext, Task<Uri>> SetupOperation { get; set; }
+    public Func<UITestContext, Task<Uri>>? SetupOperation { get; set; }
 
     /// <summary>
     /// Gets or sets a function that calculates a unique ID which represents the setup operation. This is used when
@@ -56,13 +56,13 @@ public class OrchardCoreSetupConfiguration
     public string SetupSnapshotDirectoryPath { get; set; } =
         Path.Combine(DirectoryPaths.Temp, DirectoryPaths.SetupSnapshot);
 
-    public BeforeSetupHandler BeforeSetup { get; set; }
-    public AfterSetupHandler AfterSetup { get; set; }
+    public BeforeSetupHandler? BeforeSetup { get; set; }
+    public AfterSetupHandler? AfterSetup { get; set; }
 
     /// <summary>
     /// If <see cref="SetupOperation"/> is not <see langword="null"/>, it invokes <see
     /// cref="SetupOperationIdentifierCalculator"/> with the <see cref="SetupOperation"/> and returns the result.
     /// </summary>
-    public string CalculateSetupOperationIdentifier() =>
+    public string? CalculateSetupOperationIdentifier() =>
         SetupOperation is null ? null : SetupOperationIdentifierCalculator(SetupOperation);
 }

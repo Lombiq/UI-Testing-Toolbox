@@ -1,5 +1,3 @@
-#nullable enable
-
 using Atata.HtmlValidation;
 using Cysharp.Text;
 using Lombiq.HelpfulLibraries.Common.Utilities;
@@ -12,7 +10,6 @@ using Lombiq.Tests.UI.Models;
 using Lombiq.Tests.UI.SecurityScanning;
 using Lombiq.Tests.UI.Services.GitHub;
 using Lombiq.Tests.UI.SqlQueryMonitoring.Extensions;
-using Microsoft.VisualBasic.FileIO;
 using Mono.Unix;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Internal.Logging;
@@ -540,6 +537,10 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
     private async Task SetupAsync()
     {
         var setupConfiguration = _configuration.SetupConfiguration;
+        if (setupConfiguration.SetupOperation == null)
+        {
+            throw new InvalidOperationException("A setup operation must be configured before running setup.");
+        }
 
         var snapshotSubdirectory = "SQLite";
         if (_configuration.UseSqlServer)

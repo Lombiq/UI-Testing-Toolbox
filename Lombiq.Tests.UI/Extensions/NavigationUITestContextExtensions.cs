@@ -202,7 +202,7 @@ public static class NavigationUITestContextExtensions
                 cancellationToken))?
             .GetAttribute("value");
 
-        var formData = new Dictionary<string, string>
+        var formData = new Dictionary<string, string?>
         {
             ["SiteName"] = parameters.SiteName,
             ["RecipeName"] = parameters.RecipeId,

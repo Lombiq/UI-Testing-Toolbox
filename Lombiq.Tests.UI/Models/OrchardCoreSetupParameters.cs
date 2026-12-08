@@ -20,7 +20,7 @@ public class OrchardCoreSetupParameters
     public string RecipeId { get; set; } = "SaaS";
     public string SiteTimeZoneValue { get; set; }
     public DatabaseType DatabaseProvider { get; set; }
-    public string ConnectionString { get; set; }
+    public string? ConnectionString { get; set; }
     public string TablePrefix { get; set; }
     public string UserName { get; set; } = DefaultUser.UserName;
     public string Email { get; set; } = DefaultUser.Email;
