@@ -144,7 +144,7 @@ public static class ElementRetrievalUITestContextExtensions
     /// item is converted to string, using invariant culture where possible. Also retries if it throws <see
     /// cref="StaleElementReferenceException" />.
     /// </summary>
-    public static void VerifyElementTexts(this UITestContext context, By by, params object[] toMatch)
+    public static void VerifyElementTexts(this UITestContext context, By by, params object?[] toMatch)
     {
         // Ensure content is loaded first.
         context.DoWithRetriesOrFail(() => !string.IsNullOrEmpty(context.Get(by).Text.Trim()));
@@ -168,8 +168,8 @@ public static class ElementRetrievalUITestContextExtensions
     }
 
     /// <inheritdoc cref="VerifyElementTexts(UITestContext, By, object[])"/>
-    public static void VerifyElementTexts(this UITestContext context, By by, IEnumerable<object> toMatch) =>
-        VerifyElementTexts(context, by, toMatch is object[] array ? array : toMatch.ToArray());
+    public static void VerifyElementTexts(this UITestContext context, By by, IEnumerable<object?> toMatch) =>
+        VerifyElementTexts(context, by, toMatch is object?[] array ? array : toMatch.ToArray());
 
     private static IExtendedSearchContext CreateSearchContext(this UITestContext context)
     {

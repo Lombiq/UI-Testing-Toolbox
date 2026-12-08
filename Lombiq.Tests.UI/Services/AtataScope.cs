@@ -10,14 +10,12 @@ namespace Lombiq.Tests.UI.Services;
 /// </summary>
 public sealed class AtataScope : IDisposable
 {
-    private Uri _baseUri;
+    public AtataContext? AtataContext { get; }
 
-    public AtataContext AtataContext { get; }
-
-    public WebDriverSession DriverSession =>
+    public WebDriverSession? DriverSession =>
         AtataContext?.Sessions?.GetOrNull<WebDriverSession>();
 
-    public IWebDriver Driver
+    public IWebDriver? Driver
     {
         get
         {
@@ -31,7 +29,7 @@ public sealed class AtataScope : IDisposable
 
     public Uri BaseUri
     {
-        get => _baseUri;
+        get;
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -40,7 +38,7 @@ public sealed class AtataScope : IDisposable
                 throw new InvalidOperationException($"The {nameof(BaseUri)} value should be an absolute URI.");
             }
 
-            _baseUri = value;
+            field = value;
 
             if (DriverSession is { } session)
             {
@@ -64,7 +62,7 @@ public sealed class AtataScope : IDisposable
     {
         try
         {
-            AtataContext.Dispose();
+            AtataContext?.Dispose();
         }
         catch (NullReferenceException)
         {

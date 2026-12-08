@@ -24,7 +24,7 @@ public static class NavigationUITestContextExtensions
     public static Task GoToHomePageAsync(this UITestContext context, bool onlyIfNotAlreadyThere = true) =>
         context.GoToRelativeUrlAsync("/", onlyIfNotAlreadyThere);
 
-    public static Task GoToRelativeUrlAsync(this UITestContext context, string relativeUrl, bool onlyIfNotAlreadyThere = true) =>
+    public static Task GoToRelativeUrlAsync(this UITestContext context, string? relativeUrl, bool onlyIfNotAlreadyThere = true) =>
         context.GoToAbsoluteUrlAsync(context.GetAbsoluteUri(relativeUrl), onlyIfNotAlreadyThere);
 
     public static Task GoToAdminRelativeUrlAsync(
@@ -48,8 +48,10 @@ public static class NavigationUITestContextExtensions
         await GoToAdminRelativeUrlAsync(context, urlWithoutAdminPrefix, onlyIfNotAlreadyThere);
     }
 
-    public static Task GoToAbsoluteUrlAsync(this UITestContext context, Uri absoluteUri, bool onlyIfNotAlreadyThere = true) =>
-        context.ExecuteLoggedAsync(
+    public static Task GoToAbsoluteUrlAsync(this UITestContext context, Uri? absoluteUri, bool onlyIfNotAlreadyThere = true)
+    {
+        absoluteUri ??= context.Scope.BaseUri;
+        return context.ExecuteLoggedAsync(
             nameof(GoToAbsoluteUrlAsync),
             $"{absoluteUri} ({(onlyIfNotAlreadyThere ? "navigating also" : "not navigating")} if already there)",
             async () =>
@@ -67,12 +69,12 @@ public static class NavigationUITestContextExtensions
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
 
                 // Navigation can sometimes not happen on the first try.
-                await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(
-                    () => context.Driver.Navigate().GoToUrlAsync(absoluteUri));
+                await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(() => context.Driver.Navigate().GoToUrlAsync(absoluteUri));
 
                 await context.Configuration.Events.AfterNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
             });
+    }
 
     public static Uri GetCurrentUri(this UITestContext context) => new(context.Driver?.Url ?? context.TestStartUri.AbsoluteUri);
 
@@ -80,8 +82,10 @@ public static class NavigationUITestContextExtensions
 
     // A simple new(context.Scope.BaseUri, relativeUrl.TrimStart('/')) would work for most cases but not when using
     // tenants with a RequestUrlPrefix, because relativeUrl would then be relative to the host.
-    public static Uri GetAbsoluteUri(this UITestContext context, string relativeUrl) =>
-        new(context.Scope.BaseUri.OriginalString.TrimEnd('/') + "/" + relativeUrl.TrimStart('/'));
+    public static Uri GetAbsoluteUri(this UITestContext context, string? relativeUrl) =>
+        string.IsNullOrEmpty(relativeUrl)
+            ? new(context.Scope.BaseUri.AbsoluteUri)
+            : new($"{context.Scope.BaseUri.OriginalString.TrimEnd('/')}/{relativeUrl.TrimStart('/')}");
 
     public static Uri GetAbsoluteAdminUri(this UITestContext context, string adminRelativeUrl)
     {

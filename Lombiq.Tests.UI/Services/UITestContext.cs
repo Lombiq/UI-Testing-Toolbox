@@ -57,7 +57,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// Gets the context for the currently used SQL Server instance and database, if SQL Server is the DB used for the
     /// test.
     /// </summary>
-    public SqlServerRunningContext SqlServerRunningContext { get; }
+    public SqlServerRunningContext? SqlServerRunningContext { get; }
 
     /// <summary>
     /// Gets the web application instance, e.g. an Orchard Core app currently running.
@@ -72,7 +72,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets the Selenium web driver driving the app via a browser.
     /// </summary>
-    public IWebDriver Driver => Scope.Driver;
+    public IWebDriver? Driver => Scope.Driver;
 
     /// <summary>
     /// Gets the <see cref="Uri"/> used to resolve relative URLs during initialization.
@@ -278,7 +278,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <param name="urlPrefix">
     /// The URL prefix configured for the tenant. Any leading or trailing slashes are trimmed out.
     /// </param>
-    public void SwitchCurrentTenant(string tenantName, string urlPrefix)
+    public void SwitchCurrentTenant(string? tenantName, string urlPrefix)
     {
         TenantName = tenantName ?? ShellSettings.DefaultShellName;
         UrlPrefix = urlPrefix.Trim('/');
