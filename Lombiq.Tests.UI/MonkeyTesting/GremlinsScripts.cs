@@ -24,9 +24,9 @@ if (horde) horde.stop();";
 
     internal sealed class RunScriptBuilder
     {
-        internal string[] Species { get; set; }
+        internal string[]? Species { get; set; }
 
-        internal string[] Mogwais { get; set; }
+        internal string[]? Mogwais { get; set; }
 
         internal int NumberOfAttacks { get; set; }
 
