@@ -28,10 +28,10 @@ public delegate Task BeforeTakeSnapshotHandler(OrchardCoreAppStartContext contex
 public class OrchardCoreConfiguration
 {
     public string? SnapshotDirectoryPath { get; set; }
-    public BeforeAppStartHandler BeforeAppStart { get; set; } = (_, _) => Task.CompletedTask;
+    public BeforeAppStartHandler? BeforeAppStart { get; set; } = (_, _) => Task.CompletedTask;
     public AfterFakeLoggingConfigurationHandler AfterFakeLoggingConfiguration { get; set; } = (_, _) => { };
     public AfterAppStopHandler AfterAppStop { get; set; } = _ => Task.CompletedTask;
-    public BeforeTakeSnapshotHandler BeforeTakeSnapshot { get; set; } = (_, _) => Task.CompletedTask;
+    public BeforeTakeSnapshotHandler? BeforeTakeSnapshot { get; set; } = (_, _) => Task.CompletedTask;
     public int StartCount { get; internal set; }
 }
 
