@@ -4,6 +4,7 @@ using Lombiq.Tests.UI.SqlQueryMonitoring.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -199,9 +200,8 @@ public static class SqlQueryMonitoringUITestContextExtensions
         {
             var capturedFollowUpSummary = false;
 
-            var summariesWithExecutions = additionalSummaries?.Where(summary => summary.Executions.Count > 0).ToList();
-
-            if (summariesWithExecutions != null && summariesWithExecutions.Count != 0)
+            var summariesWithExecutions = additionalSummaries.Where(summary => summary.Executions.Count > 0).ToList();
+            if (summariesWithExecutions.Count > 0)
             {
                 capturedFollowUpSummary = AddSummaries(summariesWithExecutions, summaries);
             }
@@ -248,7 +248,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
         string expectedPathAndQuery,
         string expectedPath,
         string expectedMethod,
-        out SqlQueryMonitoringSummary summary) =>
+        [NotNullWhen(true)] out SqlQueryMonitoringSummary? summary) =>
         store.TryGetMostRecentMatching(
             candidate =>
                 RequestPathMatches(candidate?.RequestPath, expectedPathAndQuery, expectedPath) &&
@@ -262,12 +262,11 @@ public static class SqlQueryMonitoringUITestContextExtensions
         DateTime minimumCompletedUtc,
         out IList<SqlQueryMonitoringSummary> summary) =>
         store.TryGetMostRecentMatches(
-            candidate =>
-                candidate?.CompletedUtc >= minimumCompletedUtc,
+            candidate => candidate?.CompletedUtc >= minimumCompletedUtc,
             out summary);
 
     private static bool RequestPathMatches(
-        string requestPath,
+        string? requestPath,
         string expectedPathAndQuery,
         string expectedPath)
     {
@@ -293,7 +292,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
         return requestPathWithoutQuery.EqualsOrdinalIgnoreCase(expectedPath);
     }
 
-    private static bool RequestMethodMatches(string requestMethod, string expectedMethod) =>
+    private static bool RequestMethodMatches(string? requestMethod, string expectedMethod) =>
         string.IsNullOrWhiteSpace(expectedMethod) ||
         string.Equals(requestMethod, expectedMethod, StringComparison.OrdinalIgnoreCase);
 
