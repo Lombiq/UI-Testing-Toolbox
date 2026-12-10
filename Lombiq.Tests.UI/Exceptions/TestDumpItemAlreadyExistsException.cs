@@ -17,7 +17,7 @@ public class TestDumpItemAlreadyExistsException : Exception
     {
     }
 
-    public TestDumpItemAlreadyExistsException(string fileName, string customMessage)
+    public TestDumpItemAlreadyExistsException(string fileName, string? customMessage)
         : this(fileName, customMessage, innerException: null)
     {
     }

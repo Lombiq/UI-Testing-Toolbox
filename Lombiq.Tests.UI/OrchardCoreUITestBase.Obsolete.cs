@@ -280,7 +280,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteTestAsync(
         Action<UITestContext> test,
         Browser browser,
-        Func<UITestContext, Task<Uri>> setupOperation,
+        Func<UITestContext, Task<Uri>>? setupOperation,
         Func<OrchardCoreUITestExecutorConfiguration, Task> changeConfigurationAsync) =>
         ExecuteTestAsync(test.AsCompletedTask(), browser, setupOperation, changeConfigurationAsync);
 
@@ -357,12 +357,16 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint>
     protected virtual Task ExecuteTestAsync(
         Func<UITestContext, Task> testAsync,
         Browser browser,
-        Func<UITestContext, Task<Uri>> setupOperation,
-        Func<OrchardCoreUITestExecutorConfiguration, Task> changeConfigurationAsync) => TestBuilder
-        .UseBrowser(browser)
-        .AddAsyncConfiguration(changeConfigurationAsync)
-        .UseSetup(setupOperation)
-        .RunAsync(testAsync);
+        Func<UITestContext, Task<Uri>>? setupOperation,
+        Func<OrchardCoreUITestExecutorConfiguration, Task>? changeConfigurationAsync)
+    {
+        UseBrowser(browser);
+        AddAsyncConfiguration(changeConfigurationAsync);
+
+        if (setupOperation is not null) UseSetup(setupOperation);
+
+        return RunAsync(testAsync);
+    }
 
     [Obsolete($"Use {nameof(Browser)}, {nameof(UseSetup)}, {nameof(AddAsyncConfiguration)} and {nameof(RunAsync)} instead.")]
     protected virtual Task ExecuteTestAfterSetupAsync(

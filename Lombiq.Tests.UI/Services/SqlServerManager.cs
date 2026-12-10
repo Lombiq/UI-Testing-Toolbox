@@ -187,7 +187,7 @@ public sealed class SqlServerManager : IAsyncDisposable
     public async Task RestoreSnapshotAsync(
         string snapshotDirectoryPathRemote,
         string snapshotDirectoryPathLocal,
-        string containerName,
+        string? containerName,
         int maxRetries = 3)
     {
         DebugHelper.WriteLineTimestamped("Entering SqlServerManager semaphore in RestoreSnapshotAsync().");

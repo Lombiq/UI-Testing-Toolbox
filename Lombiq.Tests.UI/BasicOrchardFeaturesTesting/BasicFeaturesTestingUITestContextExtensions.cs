@@ -176,13 +176,13 @@ public static class BasicFeaturesTestingUITestContextExtensions
 
     private static Task TestSetupAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters setupParameters,
+        OrchardCoreSetupParameters? setupParameters,
         string testName,
         bool shouldBeSuccess) =>
         context.ExecuteTestAsync(testName, () =>
         {
             context.Configuration.SetupConfiguration.SetupWithHttpClient = false;
-            return context.GoToSetupAndSetupOrchardCoreAsync(setupParameters, shouldBeSuccess);
+            return context.GoToSetupAndSetupOrchardCoreAsync(setupParameters ?? new(context), shouldBeSuccess);
         });
 
     private static Task TestLoginAsync(

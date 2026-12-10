@@ -31,7 +31,7 @@ public sealed partial class SqlQueryExecutionEntry
 
     public static SqlQueryExecutionEntry FromCommand(DbCommand command, int? rowCount)
     {
-        var commandText = NormalizeCommandText(command.CommandText);
+        var commandText = string.IsNullOrWhiteSpace(command.CommandText) ? string.Empty : command.CommandText.Trim();
         // Use a stable form for grouping so formatting differences don't hide duplicates.
         var normalized = NormalizeWhitespace(commandText);
         // Build parameters in a stable order and format for reliable duplicate detection.
@@ -41,24 +41,16 @@ public sealed partial class SqlQueryExecutionEntry
         return new SqlQueryExecutionEntry(commandText, normalized, parameterSignature, rowCount, callStack);
     }
 
-    private static string NormalizeCommandText(string commandText)
-    {
-        if (string.IsNullOrWhiteSpace(commandText)) return string.Empty;
-
-        var trimmed = commandText.Trim();
-        return trimmed;
-    }
-
     /// <summary>
     /// E.g. "SELECT  *" and "SELECT *" should count as the same query text.
     /// </summary>
     private static string NormalizeWhitespace(string text) =>
-        WhitespaceRegex.Replace(text ?? string.Empty, " ").Trim();
+        WhitespaceRegex.Replace(text, " ").Trim();
 
     private static string CaptureCallStack()
     {
         var stackTrace = new StackTrace(fNeedFileInfo: true).ToString().TrimEnd();
-        return string.IsNullOrWhiteSpace(stackTrace) ? null : stackTrace;
+        return string.IsNullOrWhiteSpace(stackTrace) ? string.Empty : stackTrace;
     }
 
     private static string BuildParameterSignature(DbParameterCollection parameters)
@@ -75,7 +67,7 @@ public sealed partial class SqlQueryExecutionEntry
         return string.Join(separator: "; ", values: items);
     }
 
-    private static string NormalizeParameterValue(object value)
+    private static string NormalizeParameterValue(object? value)
     {
         if (value == null) return "NULL";
 

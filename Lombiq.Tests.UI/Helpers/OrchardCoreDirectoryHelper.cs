@@ -43,6 +43,7 @@ internal static class OrchardCoreDirectoryHelper
         DirectoryHelper.CopyDirectoryIfExists(recipesSourceFolderPath, Path.Combine(destinationPath, "Recipes"));
     }
 
-    public static string? GetAppRootPath(string appAssemblyPath) =>
-        Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(appAssemblyPath))));
+    public static string GetAppRootPath(string appAssemblyPath) =>
+        Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(appAssemblyPath)))) ??
+        throw new DirectoryNotFoundException("Couldn't find the app root path.");
 }
