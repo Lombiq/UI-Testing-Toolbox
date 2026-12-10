@@ -131,7 +131,7 @@ internal sealed class MonkeyTester
         return TestCurrentPageWithRandomSeedAsync(pageTestInfo, randomSeed);
     }
 
-    private Task TestCurrentPageWithRandomSeedAsync(PageMonkeyTestInfo pageTestInfo, int randomSeed)
+    private Task TestCurrentPageWithRandomSeedAsync(PageMonkeyTestInfo? pageTestInfo, int randomSeed)
     {
         if (pageTestInfo == null) return Task.CompletedTask;
 
@@ -167,7 +167,7 @@ internal sealed class MonkeyTester
 
         var testTimeLeft = MeasureTimeLeftOfMeetingPredicate(
             _context.Driver,
-            driver => driver != null && !(bool)driver.ExecuteScript(GremlinsScripts.GetAreGremlinsRunningScript),
+            driver => driver != null && driver.ExecuteScript(GremlinsScripts.GetAreGremlinsRunningScript) as bool? != true,
             timeout: testTime,
             pollingInterval: _options.PageMarkerPollingInterval);
 
@@ -177,7 +177,7 @@ internal sealed class MonkeyTester
 
         WaitForGremlinsIndicatorsToDisappear();
 
-        var lastGremlinsClickLogMessage = (string)_context.ExecuteScript(GremlinsScripts.GetLastGremlinsClickLogMessageScript);
+        var lastGremlinsClickLogMessage = (string?)_context.ExecuteScript(GremlinsScripts.GetLastGremlinsClickLogMessageScript);
 
         if (!string.IsNullOrEmpty(lastGremlinsClickLogMessage))
             Log.Info($"Last Gremlins click: {lastGremlinsClickLogMessage}.");

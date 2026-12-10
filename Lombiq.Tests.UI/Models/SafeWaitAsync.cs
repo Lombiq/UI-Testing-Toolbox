@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -68,7 +69,8 @@ public class SafeWaitAsync<T> : IWait<T>
         _ignoredExceptions.AddRange(exceptionTypes);
     }
 
-    public TResult Until<TResult>(Func<T, TResult> condition) =>
+    [return: NotNull]
+    public TResult Until<TResult>(Func<T, TResult?> condition) =>
         throw new NotSupportedException(
             "SafeWaitAsync does not support synchronous Until function, it only supports the asynchronous " +
             "UntilAsync function.");
@@ -84,7 +86,7 @@ public class SafeWaitAsync<T> : IWait<T>
     // Implements the same logic as <see cref="SafeWait{T}.Until{TResult}(Func{T, TResult})"/>, the complexity is
     // okay.
 #pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-    public async Task<TResult> UntilAsync<TResult>(Func<T, Task<TResult>> condition, CancellationToken cancellationToken = default)
+    public async Task<TResult?> UntilAsync<TResult>(Func<T, Task<TResult>> condition, CancellationToken cancellationToken = default)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
     {
         condition.CheckNotNull(nameof(condition));

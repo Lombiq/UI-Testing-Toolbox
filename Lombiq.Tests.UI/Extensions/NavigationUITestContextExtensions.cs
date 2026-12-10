@@ -305,7 +305,7 @@ public static class NavigationUITestContextExtensions
             nameof(WaitForPageLoad),
             context.Driver?.Url,
             () => new WebDriverWait(context.Driver.ShouldNotBeNull(), TimeSpan.FromSeconds(10)).Until(
-                driver => driver.ExecuteScript("return document.readyState").Equals("complete"),
+                driver => driver.ExecuteScript("return document.readyState")?.Equals("complete") == true,
                 context.Configuration.TestCancellationToken));
 
     public static Task SetTaxonomyFieldByIndexAsync(this UITestContext context, string taxonomyId, int index)

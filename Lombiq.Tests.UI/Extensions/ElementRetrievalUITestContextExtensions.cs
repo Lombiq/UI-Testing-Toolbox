@@ -127,7 +127,7 @@ public static class ElementRetrievalUITestContextExtensions
         if (within is { } timeSpan) by = by.Within(timeSpan);
 
         var element = context.Get(by);
-        if (!string.IsNullOrEmpty(matchText)) element.GetTextTrimmed().ShouldContain(matchText);
+        if (!string.IsNullOrEmpty(matchText)) element.GetTextTrimmed().ShouldNotBeNull().ShouldContain(matchText);
     }
 
     /// <summary>
@@ -180,7 +180,7 @@ public static class ElementRetrievalUITestContextExtensions
         }
 
         return new ExtendedSearchContext<IWebDriver>(
-                context.Driver,
+                context.Driver.ShouldNotBeNull(),
                 context.Configuration.TimeoutConfiguration.RetryTimeout,
                 context.Configuration.TimeoutConfiguration.RetryInterval);
     }

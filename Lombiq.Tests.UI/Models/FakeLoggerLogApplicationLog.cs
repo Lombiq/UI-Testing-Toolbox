@@ -33,9 +33,9 @@ public record FakeLoggerApplicationLogEntry(FakeLogRecord LogRecord) : IApplicat
 {
     public LogLevel Level => LogRecord.Level;
     public EventId Id => LogRecord.Id;
-    public Exception Exception => LogRecord.Exception;
+    public Exception? Exception => LogRecord.Exception;
     public string Message => LogRecord.Message;
-    public string Category => LogRecord.Category;
+    public string? Category => LogRecord.Category;
     public DateTimeOffset Timestamp => LogRecord.Timestamp;
 
     public override string ToString() => FormatLogRecord(LogRecord);
