@@ -10,8 +10,8 @@ namespace Lombiq.Tests.UI.SqlQueryMonitoring.Helpers;
 public static class SqlQueryMonitoringHelpers
 {
     public static void WriteSqlQueryMonitoringCounters(
-        ITestOutputHelper testOutputHelper,
-        SqlQueryMonitoringSummary summary,
+        ITestOutputHelper? testOutputHelper,
+        SqlQueryMonitoringSummary? summary,
         SqlQueryMonitoringConfiguration configuration)
     {
         if (testOutputHelper == null || summary == null) return;

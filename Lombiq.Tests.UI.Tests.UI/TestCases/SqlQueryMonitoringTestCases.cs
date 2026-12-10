@@ -121,8 +121,8 @@ public static class SqlQueryMonitoringTestCases
             () => context.AssertSqlQueryMonitoringIncludingFollowUpRequestsAsync(),
             exception =>
             {
-                exception.SqlQueryMonitoringSummary.RequestPath.ShouldContain(pagePath);
-                exception.SqlQueryMonitoringSummary.RequestPath.ShouldContain("combined");
+                exception.SqlQueryMonitoringSummary.ShouldNotBeNull().RequestPath.ShouldContain(pagePath);
+                exception.SqlQueryMonitoringSummary.ShouldNotBeNull().RequestPath.ShouldContain("combined");
                 exception.ShouldNotBeNull();
                 exception.Message.ShouldContain(
                     SqlQueryMonitoringConfiguration.DuplicateCommandFailureCategory);
