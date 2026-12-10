@@ -264,29 +264,34 @@ public static class ReliabilityUITestContextExtensions
         "StyleCop.CSharp.ReadabilityRules",
         "SA1134:Attributes should not share line",
         Justification = "We use [StackTraceHidden] for lambdas to avoid polluting the stack trace.")]
-    public static T? RetrieveWithRetriesIfStaleOrFail<T>(
+    public static T RetrieveWithRetriesIfStaleOrFail<T>(
         this UITestContext context,
         Func<T> process,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
+        // The default value is only needed to satisfy the compiler, it's always overwritten by DoWithRetriesOrFail by
+        // the time the method returns.
         T? result = default;
 
-        context.DoWithRetriesOrFail([StackTraceHidden] () =>
-        {
-            try
+        context.DoWithRetriesOrFail(
+            [StackTraceHidden] () =>
             {
-                result = process();
-            }
-            catch (WebDriverException ex) when (ex.IsStaleElementLikeException())
-            {
-                return false;
-            }
+                try
+                {
+                    result = process();
+                }
+                catch (WebDriverException ex) when (ex.IsStaleElementLikeException())
+                {
+                    return false;
+                }
 
-            return true;
-        });
+                return true;
+            },
+            timeout,
+            interval);
 
-        return result;
+        return result!;
     }
 
     /// <summary>

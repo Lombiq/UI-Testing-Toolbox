@@ -38,10 +38,8 @@ public static class ElementRetrievalUITestContextExtensions
     /// name="by"/> may return <see langword="null"/>.
     /// </para></remarks>
     public static IWebElement Get(this UITestContext context, By by) =>
-        context
-            .RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
-                context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)))
-            .ShouldNotBeNull($"Element for \"{by}\" was not found.");
+        context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
+            context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)));
 
     /// <summary>
     /// Retrieves the matching element with retries within the configured timeout, also retrying if it throws <see
@@ -49,7 +47,8 @@ public static class ElementRetrievalUITestContextExtensions
     /// </summary>
     public static IWebElement? GetMaybe(this UITestContext context, By by) =>
         context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
-                context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)));
+                context.ExecuteLogged<IWebElement?>(nameof(Get), by, [StackTraceHidden] () =>
+                    context.CreateSearchContext().FindElement(by))); // Note: FindElement actually can return null.
 
     /// <summary>
     /// Retrieves the matching element's trimmed text content with retries within the configured timeout, also retrying
@@ -76,7 +75,7 @@ public static class ElementRetrievalUITestContextExtensions
     public static ReadOnlyCollection<IWebElement> GetAllWhenOneExists(this UITestContext context, By by) =>
         context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
         {
-            context.Exists(by);
+            context.Exists(by).ShouldBeTrue();
             return context.GetAll(by);
         });
 
