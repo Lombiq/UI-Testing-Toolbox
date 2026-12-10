@@ -879,7 +879,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
 
     private async Task<SmtpServiceRunningContext> StartSmtpServiceAsync()
     {
-        _smtpService = new SmtpService(_configuration.SmtpServiceConfiguration);
+        _smtpService = new SmtpService();
         var smtpContext = await _smtpService.StartAsync();
         _configuration.SmtpServiceConfiguration.Context = smtpContext;
 

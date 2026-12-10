@@ -14,7 +14,7 @@ namespace Lombiq.Tests.UI.Services;
 
 public class SmtpServiceConfiguration
 {
-    public SmtpServiceRunningContext Context { get; set; }
+    public SmtpServiceRunningContext? Context { get; set; }
 }
 
 public class SmtpServiceRunningContext
@@ -40,7 +40,6 @@ public sealed class SmtpService : IAsyncDisposable
     private static readonly PortLeaseManager _pop3PortLeaseManager;
     private static readonly SemaphoreSlim _restoreSemaphore = new(1, 1);
 
-    private readonly SmtpServiceConfiguration _configuration;
     private readonly CancellationTokenSource _cancellationTokenSource = new();
     private readonly SemaphoreSlim _smtpExited = new(0, 1);
 
@@ -60,8 +59,6 @@ public sealed class SmtpService : IAsyncDisposable
         _imapPortLeaseManager = new PortLeaseManager(16000 + agentIndexTimesHundred, 16099 + agentIndexTimesHundred);
         _pop3PortLeaseManager = new PortLeaseManager(17000 + agentIndexTimesHundred, 17099 + agentIndexTimesHundred);
     }
-
-    public SmtpService(SmtpServiceConfiguration configuration) => _configuration = configuration;
 
     public async Task<SmtpServiceRunningContext> StartAsync()
     {
@@ -152,7 +149,7 @@ public sealed class SmtpService : IAsyncDisposable
                 _pop3Port, // We don't need POP3, but it can't be disabled: https://github.com/rnwood/smtp4dev/issues/1997.
                 "--urls",
                 webUIUri)
-            .WithEnvironmentVariables(new Dictionary<string, string>
+            .WithEnvironmentVariables(new Dictionary<string, string?>
             {
                 ["ServerOptions__DisableMessageSanitisation"] = "true",
             })

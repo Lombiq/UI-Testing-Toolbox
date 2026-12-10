@@ -202,7 +202,7 @@ internal static class CloudflareHelper
         return ip;
     }
 
-    private static void ThrowIfNotSuccess((bool IsSuccess, Exception InnerException) result, string currentIpRange, string messagePart)
+    private static void ThrowIfNotSuccess((bool IsSuccess, Exception? InnerException) result, string currentIpRange, string messagePart)
     {
         if (result.IsSuccess) return;
 
@@ -213,7 +213,7 @@ internal static class CloudflareHelper
             result.InnerException);
     }
 
-    public static Task<(bool IsSuccess, Exception Exception)> DeleteIpAccessRuleWithRetriesAsync(
+    public static Task<(bool IsSuccess, Exception? Exception)> DeleteIpAccessRuleWithRetriesAsync(
         string cloudflareAccountId,
         string ipAccessRuleId,
         CancellationToken cancellationToken) =>
