@@ -192,9 +192,7 @@ public static class EmailUITestContextExtensions
             }
             catch (NoSuchFrameException exception)
             {
-                context
-                    .Scope.AtataContext.Log
-                    .Info("Switching to frame 0 failed, smtp4dev page probably reloaded. (attempt " +
+                context.Log.Info("Switching to frame 0 failed, smtp4dev page probably reloaded. (attempt " +
                     $"{retryCount.ToTechnicalString()} out of {maxRetries.ToTechnicalString()}): {exception.Message}");
 
                 if (retryCount == maxRetries) throw;

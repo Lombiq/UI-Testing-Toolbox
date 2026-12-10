@@ -110,11 +110,11 @@ public static class ExtendedLoggingExtensions
 
     [StackTraceHidden]
     private static void ExecuteSection(this UITestContext context, LogSection section, Action action) =>
-       context.Scope.AtataContext.Log.ExecuteSection(section, action);
+       context.Log.ExecuteSection(section, action);
 
     [StackTraceHidden]
     private static TResult ExecuteSection<TResult>(this UITestContext context, LogSection section, Func<TResult> function) =>
-        context.Scope.AtataContext.Log.ExecuteSection(section, function);
+        context.Log.ExecuteSection(section, function);
 
     [StackTraceHidden]
     private static Task<bool> ExecuteSectionAsync(this UITestContext context, LogSection section, Func<Task> functionAsync) =>
@@ -129,13 +129,13 @@ public static class ExtendedLoggingExtensions
     [StackTraceHidden]
     private static Task<TResult> ExecuteSectionAsync<TResult>(
         this UITestContext context, LogSection section, Func<Task<TResult>> functionAsync) =>
-        context.Scope.AtataContext.Log.ExecuteSectionAsync(
+        context.Log.ExecuteSectionAsync(
             section,
             async () =>
             {
-                context.Scope.AtataContext.Log.Info($"Log section {section.Message} started.");
+                context.Log.Info($"Log section {section.Message} started.");
                 var result = await functionAsync();
-                context.Scope.AtataContext.Log.Info($"Log section {section.Message} ended.");
+                context.Log.Info($"Log section {section.Message} ended.");
                 return result;
             });
 }

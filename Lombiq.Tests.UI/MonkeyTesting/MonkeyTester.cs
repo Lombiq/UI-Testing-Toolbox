@@ -18,7 +18,7 @@ internal sealed class MonkeyTester
     private readonly NonSecurityRandomizer _randomizer;
     private readonly List<PageMonkeyTestInfo> _visitedPages = [];
 
-    private ILogManager Log => _context.Scope.AtataContext?.Log ?? NullLogManager.Instance;
+    private ILogManager Log => _context.Log;
 
     internal MonkeyTester(UITestContext context, MonkeyTestingOptions? options = null)
     {

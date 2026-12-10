@@ -1,3 +1,4 @@
+using Atata;
 using Lombiq.HelpfulLibraries.Common.Utilities;
 using Lombiq.Tests.UI.Constants;
 using Lombiq.Tests.UI.Exceptions;
@@ -16,6 +17,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using BrowserLogEntry=Lombiq.Tests.UI.Models.BrowserLogEntry;
 
 namespace Lombiq.Tests.UI.Services;
 
@@ -69,6 +71,8 @@ public sealed class UITestContext : IAsyncDisposable
     /// Gets a representation of a scope wrapping an Atata-driven UI test.
     /// </summary>
     public AtataScope Scope { get; }
+
+    public ILogManager Log => Scope.AtataContext?.Log ?? NullLogManager.Instance;
 
     /// <summary>
     /// Gets the Selenium web driver driving the app via a browser.
