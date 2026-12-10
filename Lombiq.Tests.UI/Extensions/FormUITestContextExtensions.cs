@@ -182,7 +182,18 @@ public static class FormUITestContextExtensions
             nameof(FillInWithRetriesAsync),
             $"{by} - \"{text}\"",
             () => context.RetryIfStaleOrFailAsync(
-                () => Task.FromResult(TryFillElement(context, by, text).GetValue() == text),
+                () =>
+                {
+                    var element = TryFillElement(context, by, text);
+                    var value = element.GetValue();
+                    return Task.FromResult(
+                        element.TagName == "input" &&
+                        element.GetAttribute("type") == "number" &&
+                        decimal.TryParse(text, CultureInfo.InvariantCulture, out var expectedNumber)
+                            ? decimal.TryParse(value, CultureInfo.InvariantCulture, out var actualNumber) &&
+                                expectedNumber == actualNumber
+                            : value == text);
+                },
                 timeout,
                 interval));
     }
