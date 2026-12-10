@@ -54,9 +54,9 @@ public static class FrontendUITestContextExtensions
                 $"command executor of type {nameof(DriverServiceCommandExecutor)}.");
         }
 
-        var service = (DriverService)typeof(DriverServiceCommandExecutor)
+        var service = typeof(DriverServiceCommandExecutor)
             .GetField("service", BindingFlags.Instance | BindingFlags.NonPublic)?
-            .GetValue(executor) ?? throw new InvalidOperationException("Couldn't get driver service.");
+            .GetValue(executor) as DriverService ?? throw new InvalidOperationException("Couldn't get driver service.");
 
         return Path.Join(service.DriverServicePath, service.DriverServiceExecutableName);
     }

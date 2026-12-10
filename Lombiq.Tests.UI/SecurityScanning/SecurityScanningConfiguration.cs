@@ -18,7 +18,7 @@ public class SecurityScanningConfiguration
     /// Gets or sets a delegate that may modify the deserialized representation of the ZAP Automation Framework plan in
     /// YAML.
     /// </summary>
-    public Func<UITestContext, YamlDocument, Task> ZapAutomationFrameworkPlanModifier { get; set; }
+    public Func<UITestContext, YamlDocument, Task>? ZapAutomationFrameworkPlanModifier { get; set; }
 
     /// <summary>
     /// Gets or sets the log level for the ZAP security scanning. Defaults to <see cref="ZapLogLevel.Info"/>. These log

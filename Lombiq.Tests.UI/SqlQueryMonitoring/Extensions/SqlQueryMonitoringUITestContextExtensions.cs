@@ -83,14 +83,13 @@ public static class SqlQueryMonitoringUITestContextExtensions
     private static Task AssertSqlQueryMonitoringSummaryAsync(
         UITestContext context,
         SqlQueryMonitoringSummary summary,
-        Func<SqlQueryMonitoringSummary, Task> assertSummaryAsync)
+        Func<SqlQueryMonitoringSummary, Task>? assertSummaryAsync)
     {
         var configuration = context.Configuration.SqlQueryMonitoringConfiguration;
         SqlQueryMonitoringHelpers.WriteSqlQueryMonitoringCounters(context.Configuration.TestOutputHelper, summary, configuration);
 
-        var assertTask = (assertSummaryAsync ?? configuration.AssertSqlQueryMonitoringSummaryAsync)?
+        return (assertSummaryAsync ?? configuration.AssertSqlQueryMonitoringSummaryAsync)
             .Invoke(summary);
-        return assertTask ?? Task.CompletedTask;
     }
 
     private static async Task<SqlQueryMonitoringSummary> GetCurrentRequestSqlQueryMonitoringSummaryAsync(this UITestContext context)
@@ -131,7 +130,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
         this UITestContext context,
         string expectedPathAndQuery,
         string expectedPath,
-        string requestMethod)
+        string? requestMethod)
     {
         var sqlMonitoringConfiguration = context.Configuration.SqlQueryMonitoringConfiguration;
         var store = await context.GetSqlQueryMonitoringStoreAsync()
@@ -165,10 +164,10 @@ public static class SqlQueryMonitoringUITestContextExtensions
             "finished and that SQL query monitoring is enabled.");
     }
 
-    private static async Task<ISqlQueryMonitoringStore> GetSqlQueryMonitoringStoreAsync(
+    private static async Task<ISqlQueryMonitoringStore?> GetSqlQueryMonitoringStoreAsync(
         this UITestContext context)
     {
-        ISqlQueryMonitoringStore store = null;
+        ISqlQueryMonitoringStore? store = null;
 
         await context.Application.UsingScopeServiceProviderAsync(
             serviceProvider =>
@@ -247,7 +246,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
         ISqlQueryMonitoringStore store,
         string expectedPathAndQuery,
         string expectedPath,
-        string expectedMethod,
+        string? expectedMethod,
         [NotNullWhen(true)] out SqlQueryMonitoringSummary? summary) =>
         store.TryGetMostRecentMatching(
             candidate =>
@@ -292,7 +291,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
         return requestPathWithoutQuery.EqualsOrdinalIgnoreCase(expectedPath);
     }
 
-    private static bool RequestMethodMatches(string? requestMethod, string expectedMethod) =>
+    private static bool RequestMethodMatches(string? requestMethod, string? expectedMethod) =>
         string.IsNullOrWhiteSpace(expectedMethod) ||
         string.Equals(requestMethod, expectedMethod, StringComparison.OrdinalIgnoreCase);
 

@@ -186,9 +186,9 @@ public static class SecurityScanningUITestContextExtensions
         Action<SecurityScanConfiguration>? configure = null,
         Action<SarifLog>? assertSecurityScanResult = null)
     {
-        var configuration = context.Configuration.SecurityScanningConfiguration ?? new SecurityScanningConfiguration();
+        var configuration = context.Configuration.SecurityScanningConfiguration;
 
-        SecurityScanResult result = null;
+        SecurityScanResult? result = null;
         try
         {
             result = await context.RunSecurityScanAsync(automationFrameworkYamlPath, scanConfiguration =>

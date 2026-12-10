@@ -10,7 +10,7 @@ public static class EventsOrchardCoreUITestExecutorConfigurationExtensions
     {
         if (!configuration.CustomConfiguration.TryAdd("EventsWereSetUp", value: true)) return;
 
-        PageNavigationState navigationState = null;
+        PageNavigationState? navigationState = null;
 
         configuration.Events.AfterNavigation += (context, _) => context.TriggerAfterPageChangeEventAsync();
 
@@ -21,7 +21,7 @@ public static class EventsOrchardCoreUITestExecutorConfigurationExtensions
         };
 
         configuration.Events.AfterClick += (context, _) =>
-            navigationState.CheckIfNavigationHasOccurred()
+            navigationState?.CheckIfNavigationHasOccurred() == true
                 ? context.TriggerAfterPageChangeEventAsync()
                 : Task.CompletedTask;
     }

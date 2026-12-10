@@ -14,7 +14,7 @@ public static class MulticastDelegateExtensions
         if (multicastDelegate == null) return default;
 
         var handlerName = delegateToRemove.Method.Name;
-        return (T)Delegate.RemoveAll(
+        return (T?)Delegate.RemoveAll(
             multicastDelegate,
             multicastDelegate.GetInvocationList().LastOrDefault(handler => handler.Method.Name == handlerName));
     }

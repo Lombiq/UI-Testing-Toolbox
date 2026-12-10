@@ -138,7 +138,7 @@ public sealed class ZapManager : IAsyncDisposable
         _zapPort = await _portLeaseManager.LeaseAvailableRandomPortAsync(_cancellationTokenSource.Token);
         _testOutputHelper.WriteLineTimestampedAndDebug("Running ZAP on port {0}.", _zapPort);
 
-        var configuration = context.Configuration.SecurityScanningConfiguration ?? new SecurityScanningConfiguration();
+        var configuration = context.Configuration.SecurityScanningConfiguration;
 
         var homeDirectoryPath = Path.Combine(mountedDirectoryPath, _zapHomeDirectoryName);
         Directory.CreateDirectory(homeDirectoryPath);
@@ -246,7 +246,7 @@ public sealed class ZapManager : IAsyncDisposable
         }
     }
 
-    private static async Task PreparePlanAsync(string yamlFilePath, Func<YamlDocument, Task> modifyPlan)
+    private static async Task PreparePlanAsync(string yamlFilePath, Func<YamlDocument, Task>? modifyPlan)
     {
         var yamlDocument = YamlHelper.LoadDocument(yamlFilePath);
 
@@ -256,12 +256,12 @@ public sealed class ZapManager : IAsyncDisposable
 
         foreach (var job in yamlDocument.GetJobs())
         {
-            if ((string)job["type"] != "report") continue;
+            if ((string?)job["type"] != "report") continue;
 
             var parameters = (YamlMappingNode)job["parameters"];
             parameters["reportDir"].SetValue(_zapWorkingDirectoryPath + _zapReportsDirectoryName);
 
-            if ((string)parameters["template"] == "sarif-json") sarifReportCount++;
+            if ((string?)parameters["template"] == "sarif-json") sarifReportCount++;
         }
 
         if (sarifReportCount != 1)
@@ -272,7 +272,7 @@ public sealed class ZapManager : IAsyncDisposable
 
         await modifyPlan.InvokeFuncAsync(yamlDocument);
 
-        using var streamWriter = new StreamWriter(yamlFilePath);
+        await using var streamWriter = new StreamWriter(yamlFilePath);
         var yamlStream = new YamlStream(yamlDocument);
         yamlStream.Save(streamWriter, assignAnchors: false);
     }
