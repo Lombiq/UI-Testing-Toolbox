@@ -38,7 +38,7 @@ public static class WebDriverFactory
             // is updated automatically by Renovate.
             // If anything on this line is changed, be sure to adjust the regex in the renovate.json5 config file in the
             // root too.
-            chromeConfig.Options.BrowserVersion = "158.0.8127.107";
+            chromeConfig.Options.BrowserVersion = "160.0.8195.19";
 
             configuration.BrowserOptionsConfigurator?.Invoke(chromeConfig.Options);
 
@@ -69,12 +69,12 @@ public static class WebDriverFactory
             // root too.
             if (OperatingSystem.IsLinux())
             {
-                var linuxEdgeVersion = "158.0.4370.45";
+                var linuxEdgeVersion = "158.0.4370.61";
                 options.BrowserVersion = linuxEdgeVersion;
             }
             else if (OperatingSystem.IsWindows())
             {
-                var windowsEdgeVersion = "158.0.4370.45";
+                var windowsEdgeVersion = "158.0.4370.61";
                 options.BrowserVersion = windowsEdgeVersion;
             }
             else if (!OperatingSystem.IsMacOS())
@@ -119,7 +119,7 @@ public static class WebDriverFactory
             // automatically by Renovate.
             // If anything on this line is changed, be sure to adjust the regex in the renovate.json5 config file in the
             // root too.
-            firefoxOptions.BrowserVersion = "161.0";
+            firefoxOptions.BrowserVersion = "162.0";
 
             if (configuration.Headless) firefoxOptions.AddArgument("--headless");
 
