@@ -158,7 +158,7 @@ public class SecurityScanningTests : UITestBase
                         // based on the context dynamically, so it's more flexible than trying to configure everything
                         // in the plan's YAML file.
 
-                        var spiderJob = plan.GetSpiderJob();
+                        var spiderJob = plan.GetSpiderJob().ShouldNotBeNull();
                         var spiderParameters = (YamlMappingNode)spiderJob["parameters"];
                         // The default maxDepth is 5. 8 will let the spider run for a bit more, potentially discovering
                         // more pages to be scanned.

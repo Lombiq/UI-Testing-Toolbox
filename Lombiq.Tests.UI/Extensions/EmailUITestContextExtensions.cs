@@ -21,7 +21,7 @@ public static class EmailUITestContextExtensions
     {
         ThrowIfSmtpServiceIsNotRunning(context);
 
-        await context.GoToAbsoluteUrlAsync(context.SmtpServiceRunningContext.WebUIUri);
+        await context.GoToAbsoluteUrlAsync(context.SmtpServiceRunningContext.ShouldNotBeNull().WebUIUri);
 
         // The emails sometimes are reloading after a few seconds, so we are waiting for the loading indicator to
         // appear, then to disappear.
@@ -212,6 +212,7 @@ public static class EmailUITestContextExtensions
     {
         ThrowIfSmtpServiceIsNotRunning(context);
 
+        context.SmtpServiceRunningContext.ShouldNotBeNull();
         var client = new SmtpClient();
         await client.ConnectAsync(
             context.SmtpServiceRunningContext.Host,

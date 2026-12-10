@@ -14,6 +14,7 @@ using Mono.Unix;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Internal.Logging;
 using OrchardCore.Email;
+using Shouldly;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -950,7 +951,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             _context.RefreshCurrentAtataContext();
             _context.Scope.DriverSession?.TakePageSnapshot("TestDumpPageSnapshot");
 
-            var file = _context.Scope.AtataContext.Artifacts.Files.Value
+            var file = _context.Scope.AtataContext.ShouldNotBeNull().Artifacts.Files.Value
                 .Single(file => file.Name.Value.Contains("TestDumpPageSnapshot"));
 
             var snapshotDumpPath = Path.Combine(debugInformationPath, "PageSource" + Path.GetExtension(file.Name.Value));

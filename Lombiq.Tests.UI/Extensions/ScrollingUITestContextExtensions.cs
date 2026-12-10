@@ -1,6 +1,5 @@
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
-using Shouldly;
 using SixLabors.ImageSharp;
 using System;
 using System.Collections.ObjectModel;
@@ -69,7 +68,7 @@ public static class ScrollingUITestContextExtensions
     public static Point GetScrollPosition(this UITestContext context)
     {
         var position = (ReadOnlyCollection<object>)context.ExecuteScript(
-            "return [window.scrollX, window.scrollY];");
+            "return [window.scrollX, window.scrollY];")!;
 
         return new Point(
             Convert.ToInt32(position[0], CultureInfo.InvariantCulture),
@@ -128,6 +127,6 @@ public static class ScrollingUITestContextExtensions
     return !!window.$Lombiq_Tests_UI_Scrolling_Context.hidden;
 ";
 
-        return (bool)context.ExecuteScript(scrollbarState);
+        return (bool)context.ExecuteScript(scrollbarState)!;
     }
 }
