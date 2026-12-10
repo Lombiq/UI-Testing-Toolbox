@@ -33,16 +33,30 @@ public static class ElementRetrievalUITestContextExtensions
     /// Retrieves the matching element with retries within the configured timeout, also retrying if it throws <see
     /// cref="StaleElementReferenceException" />.
     /// </summary>
+    /// <remarks><para>
+    /// This method always throws if there were no results found. Use <see cref="GetMaybe"/> instead, if your <paramref
+    /// name="by"/> may return <see langword="null"/>.
+    /// </para></remarks>
     public static IWebElement Get(this UITestContext context, By by) =>
+        context
+            .RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
+                context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)))
+            .ShouldNotBeNull($"Element for \"{by}\" was not found.");
+
+    /// <summary>
+    /// Retrieves the matching element with retries within the configured timeout, also retrying if it throws <see
+    /// cref="StaleElementReferenceException" />.
+    /// </summary>
+    public static IWebElement? GetMaybe(this UITestContext context, By by) =>
         context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
-            context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)));
+                context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)));
 
     /// <summary>
     /// Retrieves the matching element's trimmed text content with retries within the configured timeout, also retrying
     /// if it throws <see cref="StaleElementReferenceException" />.
     /// </summary>
     public static string GetText(this UITestContext context, By by) =>
-        context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () => context.Get(by)?.GetTextTrimmed());
+        context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () => context.GetMaybe(by)?.GetTextTrimmed() ?? string.Empty);
 
     /// <summary>
     /// Retrieves all the matching elements with retries within the configured timeout, also retrying if it throws <see
@@ -126,8 +140,13 @@ public static class ElementRetrievalUITestContextExtensions
         var by = By.CssSelector(".message-success");
         if (within is { } timeSpan) by = by.Within(timeSpan);
 
-        var element = context.Get(by);
-        if (!string.IsNullOrEmpty(matchText)) element.GetTextTrimmed().ShouldNotBeNull().ShouldContain(matchText);
+        var element = context.GetMaybe(by);
+        if (!string.IsNullOrEmpty(matchText))
+        {
+            var text = element?.GetTextTrimmed();
+            text.ShouldNotBeNullOrEmpty();
+            text.ShouldContain(matchText);
+        }
     }
 
     /// <summary>
@@ -147,7 +166,7 @@ public static class ElementRetrievalUITestContextExtensions
     public static void VerifyElementTexts(this UITestContext context, By by, params object?[] toMatch)
     {
         // Ensure content is loaded first.
-        context.DoWithRetriesOrFail(() => !string.IsNullOrEmpty(context.Get(by).Text.Trim()));
+        context.DoWithRetriesOrFail(() => !string.IsNullOrEmpty(context.GetText(by)));
 
         var dontCare = toMatch
             .Select((item, index) => item == null ? index : -1)
@@ -157,12 +176,12 @@ public static class ElementRetrievalUITestContextExtensions
 #pragma warning disable MA0185 // doesn't apply: item is an arbitrary object that can hold culture-sensitive data at runtime.
             .Select(item => item == null ? null : string.Create(CultureInfo.InvariantCulture, $"{item}"))
 #pragma warning restore MA0185
-            .Select(item => item?.Trim())
+            .Select(item => item?.Trim() ?? string.Empty)
             .ToArray();
 
         context
             .GetAll(by)
-            .Select((element, index) => dontCare.Contains(index) ? null : element.GetTextTrimmed())
+            .Select((element, index) => dontCare.Contains(index) ? string.Empty : element.GetTextTrimmed())
             .ToArray()
             .ShouldBe(target);
     }

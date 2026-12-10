@@ -399,7 +399,7 @@ public static class ReliabilityUITestContextExtensions
         context.DoWithRetriesOrFail(
             () =>
             {
-                var element = context.Get(elementToWait);
+                var element = context.GetMaybe(elementToWait);
                 var hash = context.ComputeElementImageHash(element);
 
                 var ready = hash == lastHash;
@@ -472,7 +472,7 @@ public static class ReliabilityUITestContextExtensions
             existsTimeout,
             interval ?? context.Configuration.TimeoutConfiguration.RetryInterval));
 
-    private static string ComputeElementImageHash(this UITestContext context, IWebElement element)
+    private static string ComputeElementImageHash(this UITestContext context, IWebElement? element)
     {
         if (context.Driver is not ITakesScreenshot) return string.Empty;
 

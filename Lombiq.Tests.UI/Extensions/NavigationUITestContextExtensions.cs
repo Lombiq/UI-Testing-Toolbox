@@ -379,7 +379,7 @@ public static class NavigationUITestContextExtensions
     /// the element queried by <paramref name="by"/> exists.
     /// </summary>
     public static Task ClickReliablyOnIfExistsAsync(this UITestContext context, By by, int maxTries = 3) =>
-        context.Get(by.Safely()) is { } element
+        context.GetMaybe(by.Safely()) is { } element
         ? element.ClickReliablyAsync(context, by, maxTries)
         : Task.CompletedTask;
 
@@ -659,11 +659,16 @@ public static class NavigationUITestContextExtensions
             {
                 await dropdownButton.ClickReliablyAsync(context);
 
-                var dropdownMenu = dropdownButton.Get(byDropdownMenu.Unsafely())!;
+                var dropdownMenu = dropdownButton.Get(byDropdownMenu)!;
 
-                if (byLocalMenuItem == null) return true;
+                if (byLocalMenuItem != null)
+                {
+                    await dropdownMenu
+                        .Get(byLocalMenuItem)
+                        .ShouldNotBeNull()
+                        .ClickReliablyAsync(context);
+                }
 
-                await dropdownMenu.Get(byLocalMenuItem.Unsafely())!.ClickReliablyAsync(context);
                 return true;
             },
             cancellationToken: context.Configuration.TestCancellationToken);

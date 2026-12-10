@@ -289,7 +289,7 @@ public static class FormUITestContextExtensions
         await context.DoWithRetriesOrFailAsync(
             () =>
             {
-                title = context.Get(By.CssSelector(".nav-item.nav-link.active")).GetTextTrimmed();
+                title = context.GetText(By.CssSelector(".nav-item.nav-link.active"));
                 return Task.FromResult(title != defaultTitle);
             },
             timeout,
@@ -301,7 +301,7 @@ public static class FormUITestContextExtensions
     public static async Task SetDropdownByValueAsync(this UITestContext context, By selectBy, string value)
     {
         await context.ClickReliablyOnAsync(selectBy);
-        context.Get(selectBy.Unsafely()).Get(By.CssSelector($"option[value = '{value}']"))!.Click();
+        context.Get(selectBy).Get(By.CssSelector($"option[value = '{value}']"))!.Click();
     }
 
     public static Task SetDropdownAsync<T>(this UITestContext context, string selectId, T value)
@@ -317,7 +317,7 @@ public static class FormUITestContextExtensions
     public static async Task SetDropdownByTextAsync(this UITestContext context, By selectBy, string value)
     {
         await context.ClickReliablyOnAsync(selectBy);
-        context.Get(selectBy.Unsafely()).Get(ByHelper.TextContains(value, "option"))!.Click();
+        context.Get(selectBy).Get(ByHelper.TextContains(value, "option"))!.Click();
     }
 
     /// <summary>

@@ -30,7 +30,7 @@ public record UserRegistrationParameters(
         }
 
         if (checkPrivacyConsent &&
-            context.Get(By.Id("RegisterUserForm_RegistrationCheckbox").Safely()) is { } privacyPolicyAgreement)
+            context.GetMaybe(By.Id("RegisterUserForm_RegistrationCheckbox").Safely()) is { } privacyPolicyAgreement)
         {
             privacyPolicyAgreement.Click();
         }

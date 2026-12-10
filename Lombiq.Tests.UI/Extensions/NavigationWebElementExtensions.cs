@@ -102,7 +102,7 @@ public static class NavigationWebElementExtensions
                     "Stale element exception with the message \"{0}\", retrying the click.",
                     exception.Message);
 
-                return errorContext.OriginalSelector is { } by && context.Get(by.Safely()) is { } element
+                return errorContext.OriginalSelector is { } by && context.GetMaybe(by.Safely()) is { } element
                         ? errorContext with { Element = element }
                         : errorContext;
 

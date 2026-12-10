@@ -48,7 +48,7 @@ public class RemoteTests : RemoteUITestBase
         {
             // Assertions work as usual. Implicit assertions like HTML validation and accessibility checks work too,
             // and upon a failing assertion a failure dump is generated as you'd expect it.
-            context.Get(By.CssSelector("h1")).Text.ShouldBe("Web form");
+            context.GetText(By.CssSelector("h1")).ShouldBe("Web form");
             context.Exists(By.LinkText("Return to index"));
 
             // Note that due to a remote app not being under our control, some things are not supported. E.g., you

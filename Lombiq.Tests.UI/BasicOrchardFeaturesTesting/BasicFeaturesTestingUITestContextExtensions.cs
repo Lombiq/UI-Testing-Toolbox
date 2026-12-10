@@ -362,8 +362,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
                 await parameters.RegisterAsync(context);
 
                 context
-                    .Get(By.CssSelector(".text-danger.field-validation-error"))
-                    .Text
+                    .GetText(By.CssSelector(".text-danger.field-validation-error"))
                     .ShouldContain("A user with the same username already exists.");
             });
     }
@@ -413,7 +412,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
 
                 customPageHeaderCheckAsync ??= context =>
                 {
-                    context.Get(By.TagName("h1")).GetTextTrimmed().ShouldBe(pageTitle);
+                    context.GetText(By.TagName("h1")).ShouldBe(pageTitle);
                     return Task.CompletedTask;
                 };
 
