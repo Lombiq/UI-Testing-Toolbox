@@ -55,7 +55,9 @@ public static class HttpClientUITestContextExtensions
             new("client_secret", clientSecret),
         };
 
-        if (string.Equals(grantType, "password", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(grantType, "password", StringComparison.OrdinalIgnoreCase) &&
+            !string.IsNullOrEmpty(userName) &&
+            !string.IsNullOrEmpty(password))
         {
             parameters.Add(new KeyValuePair<string, string>("username", userName));
             parameters.Add(new KeyValuePair<string, string>("password", password));
@@ -97,7 +99,7 @@ public static class HttpClientUITestContextExtensions
     /// then deserializes the response content to the given <typeparamref name="T"/>.
     /// </summary>
     /// <returns>The response's <see cref="HttpContent"/> as a string.</returns>
-    public static async Task<T> GetAndReadResponseContentAsync<T>(
+    public static async Task<T?> GetAndReadResponseContentAsync<T>(
         this UITestContext context,
         HttpClient client,
         string requestUri)
@@ -127,7 +129,7 @@ public static class HttpClientUITestContextExtensions
     /// deserializes the response content to the given <typeparamref name="T"/>.
     /// </summary>
     /// <returns>The deserialized <typeparamref name="T"/> object.</returns>
-    public static async Task<T> PostAndReadResponseContentAsync<T>(
+    public static async Task<T?> PostAndReadResponseContentAsync<T>(
         this UITestContext context,
         HttpClient client,
         string json,
@@ -143,7 +145,7 @@ public static class HttpClientUITestContextExtensions
     /// <paramref name="objectToSerialize"/>, that will be serialized as JSON, then the response content is deserialized
     /// to the given <typeparamref name="T"/> and returned.
     /// </summary>
-    public static async Task<T> PostAndReadResponseContentAsync<T>(
+    public static async Task<T?> PostAndReadResponseContentAsync<T>(
         this UITestContext context,
         HttpClient client,
         object objectToSerialize,
@@ -213,7 +215,7 @@ public static class HttpClientUITestContextExtensions
 
         try
         {
-            additionalContext = await response.Content?.ReadAsStringAsync(context.Configuration.TestCancellationToken);
+            additionalContext = await response.Content.ReadAsStringAsync(context.Configuration.TestCancellationToken);
         }
         catch (Exception exception)
         {
@@ -233,7 +235,7 @@ public static class HttpClientUITestContextExtensions
     /// Deserializes the provided <paramref name="content"/> to the given <typeparamref name="T"/> using the
     /// default <see cref="JOptions"/> settings.
     /// </summary>
-    public static T Deserialize<T>(string content)
+    public static T? Deserialize<T>(string content)
         where T : class =>
         JsonSerializer.Deserialize<T>(content, JsonSerializerOptions);
 }

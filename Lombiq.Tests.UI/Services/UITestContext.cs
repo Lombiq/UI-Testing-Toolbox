@@ -8,6 +8,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.BiDi;
 using OpenQA.Selenium.BiDi.Network;
 using OrchardCore.Environment.Shell;
+using Shouldly;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -41,7 +42,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets a value indicating whether there may be further retries for this test.
     /// </summary>
-    public bool IsFinalTry => RetryCount >= Configuration?.MaxRetryCount;
+    public bool IsFinalTry => RetryCount >= Configuration.MaxRetryCount;
 
     /// <summary>
     /// Gets data about the currently executing test.
@@ -108,7 +109,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets the context for the currently used Azure Blob Storage folder, if Blob Storage is used for the test.
     /// </summary>
-    public AzureBlobStorageRunningContext AzureBlobStorageRunningContext { get; }
+    public AzureBlobStorageRunningContext? AzureBlobStorageRunningContext { get; }
 
     /// <summary>
     /// Gets the context for the currently used Elasticsearch configuration, if Elasticsearch is used for the test.
@@ -313,7 +314,7 @@ public sealed class UITestContext : IAsyncDisposable
 
         if (context.IsBrowserConfigured)
         {
-            context._biDirectionalDriver = await context.Scope.Driver.AsBiDiAsync(cancellationToken: token);
+            context._biDirectionalDriver = await context.Scope.Driver.ShouldNotBeNull().AsBiDiAsync(cancellationToken: token);
 
             // We intentionally don't pass the UITestContext to these callbacks: The callbacks are called asynchronously
             // by the browser (and Selenium), and e.g. the current URL can change between when a JS exception was thrown
@@ -374,6 +375,8 @@ public sealed class UITestContext : IAsyncDisposable
         // an alert is present and that's only possible by catching exceptions.
         try
         {
+            if (Driver == null) return false;
+
             Driver.SwitchTo().Alert();
             return true;
         }
@@ -387,7 +390,7 @@ public sealed class UITestContext : IAsyncDisposable
     {
         if (_biDirectionalDriver != null) await _biDirectionalDriver.DisposeAsync();
 
-        Scope?.Dispose();
+        Scope.Dispose();
 
         TestDumpContainer.Values.ForEach(value => value.Dispose());
         TestDumpContainer.Clear();

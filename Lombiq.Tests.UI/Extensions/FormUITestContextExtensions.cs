@@ -328,11 +328,10 @@ public static class FormUITestContextExtensions
             string.Create(CultureInfo.InvariantCulture, $"document.getElementById('{id}').value = '{value:yyyy-MM-dd}';") +
             $"document.getElementById('{id}').dispatchEvent(new Event('change'));");
 
-    public static DateTime GetDatePicker(this UITestContext context, string id) =>
-        DateTime.ParseExact(
-            context.Get(By.Id(id)).GetAttribute("value"),
-            "yyyy-MM-dd",
-            CultureInfo.InvariantCulture);
+    public static DateTime? GetDatePicker(this UITestContext context, string id) =>
+        context.Get(By.Id(id)).GetAttribute("value") is { } value
+            ? DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture)
+            : null;
 
     /// <summary>
     /// Finds the first submit button (excluding any "Log off" buttons) and clicks on it reliably.
