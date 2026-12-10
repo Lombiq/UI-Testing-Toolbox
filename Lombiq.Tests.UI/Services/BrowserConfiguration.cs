@@ -27,7 +27,7 @@ public class BrowserConfiguration
     /// Gets or sets the action that will be invoked with the browser's options object so you can modify the options as
     /// necessary.
     /// </summary>
-    public Action<object> BrowserOptionsConfigurator { get; set; }
+    public Action<object>? BrowserOptionsConfigurator { get; set; }
 
     /// <summary>
     /// Gets or sets the culture that'll be used in the browser to set the Accept-Language HTTP header and make

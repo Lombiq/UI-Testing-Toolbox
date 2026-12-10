@@ -6,8 +6,8 @@ namespace Lombiq.Tests.UI.Exceptions;
 
 public class PageChangeAssertionException : Exception, IAssertionException
 {
-    public Uri Address { get; }
-    public string Title { get; }
+    public Uri? Address { get; }
+    public string Title { get; } = string.Empty;
 
     public PageChangeAssertionException(
         UITestContext context,
@@ -16,8 +16,8 @@ public class PageChangeAssertionException : Exception, IAssertionException
             $"An assertion during the page change event has failed on page {context.GetPageTitleAndAddress()}.",
             innerException)
     {
-        Address = new Uri(context.Driver.Url);
-        Title = context.Driver.Title;
+        Address = context.GetCurrentUri();
+        Title = context.Driver?.Title ?? string.Empty;
     }
 
     public PageChangeAssertionException()

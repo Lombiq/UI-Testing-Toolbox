@@ -185,7 +185,7 @@ public static class YamlDocumentExtensions
         string name = "")
     {
         var activeScanConfigJob =
-            (YamlMappingNode)yamlDocument.GetJobByType("activeScan") ??
+            yamlDocument.GetJobByType("activeScan") as YamlMappingNode ??
             throw new ArgumentException(
                 "No job with the type \"activeScan\" found in the Automation Framework Plan so the rule can't be added.");
 
@@ -362,12 +362,12 @@ public static class YamlDocumentExtensions
     /// <summary>
     /// Gets the job from the "jobs" section of the ZAP Automation Framework with the name "spider".
     /// </summary>
-    public static YamlNode GetSpiderJob(this YamlDocument yamlDocument) => yamlDocument.GetJobByName("spider");
+    public static YamlNode? GetSpiderJob(this YamlDocument yamlDocument) => yamlDocument.GetJobByName("spider");
 
     /// <summary>
     /// Gets the job from the "jobs" section of the ZAP Automation Framework with the name "activeScan".
     /// </summary>
-    public static YamlNode GetActiveScanJob(this YamlDocument yamlDocument) => yamlDocument.GetJobByName("activeScan");
+    public static YamlNode? GetActiveScanJob(this YamlDocument yamlDocument) => yamlDocument.GetJobByName("activeScan");
 
     /// <summary>
     /// Gets or creates the "parameters" node under the specified <paramref name="jobNode"/>.
@@ -405,15 +405,15 @@ public static class YamlDocumentExtensions
     /// Gets a job from the "jobs" section of the ZAP Automation Framework plan by its name.
     /// </summary>
     /// <param name="jobName">The "name" field of the job to search for.</param>
-    public static YamlNode GetJobByName(this YamlDocument yamlDocument, string jobName) =>
-        yamlDocument.GetJobs().FirstOrDefault(job => (string)job["name"] == jobName);
+    public static YamlNode? GetJobByName(this YamlDocument yamlDocument, string jobName) =>
+        yamlDocument.GetJobs().FirstOrDefault(job => job["name"].AsString() == jobName);
 
     /// <summary>
     /// Gets a job from the "jobs" section of the ZAP Automation Framework plan by its type.
     /// </summary>
     /// <param name="jobType">The "type" field of the job to search for.</param>
-    public static YamlNode GetJobByType(this YamlDocument yamlDocument, string jobType) =>
-        yamlDocument.GetJobs().FirstOrDefault(job => (string)job["type"] == jobType);
+    public static YamlNode? GetJobByType(this YamlDocument yamlDocument, string jobType) =>
+        yamlDocument.GetJobs().FirstOrDefault(job => job["type"].AsString() == jobType);
 
     /// <summary>
     /// Gets the "urls" section of the current context in the ZAP Automation Framework plan.
@@ -445,8 +445,8 @@ public static class YamlDocumentExtensions
 
         if (contexts.Count() > 1)
         {
-            currentContext = (YamlMappingNode)contexts.FirstOrDefault(context => context["Name"].ToString() == "Default Context")
-                ?? currentContext;
+            var defaultContext = contexts.FirstOrDefault(context => context["Name"].AsString() == "Default Context");
+            currentContext = defaultContext as YamlMappingNode ?? currentContext;
         }
 
         return currentContext;
@@ -459,7 +459,7 @@ public static class YamlDocumentExtensions
     /// Thrown if the ZAP Automation Framework plan doesn't contain a job with the type "passiveScan-config".
     /// </exception>
     public static YamlMappingNode GetPassiveScanConfigJobOrThrow(this YamlDocument yamlDocument) =>
-        (YamlMappingNode)yamlDocument.GetJobByType("passiveScan-config") ??
+        yamlDocument.GetJobByType("passiveScan-config") as YamlMappingNode ??
             throw new ArgumentException(
                 "No job with the type \"passiveScan-config\" found in the Automation Framework Plan.");
 
@@ -505,4 +505,7 @@ public static class YamlDocumentExtensions
     /// </summary>
     public static void AddRuleToRulesNode(this YamlNode parentOfRules, YamlNode newRule) =>
         parentOfRules.GetOrAddNode<YamlSequenceNode>("rules").Add(newRule);
+
+    private static string? AsString(this YamlNode? node) =>
+        node is YamlScalarNode scalar ? scalar.Value : null;
 }

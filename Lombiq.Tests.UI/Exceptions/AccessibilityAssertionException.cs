@@ -6,8 +6,8 @@ namespace Lombiq.Tests.UI.Exceptions;
 
 public class AccessibilityAssertionException : Exception, IAssertionException
 {
-    public AxeResult AxeResult { get; }
-    public AccessibilityCheckingResult Result { get; }
+    public AxeResult? AxeResult { get; }
+    public AccessibilityCheckingResult? Result { get; }
 
     public AccessibilityAssertionException(AxeResult axeResult, bool createReportOnFailure, Exception innerException)
         : this((AccessibilityCheckingResult)axeResult, createReportOnFailure, innerException) =>

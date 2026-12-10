@@ -105,15 +105,10 @@ internal sealed class MonkeyTester
         return pageTestInfo != null;
     }
 
-    private PageMonkeyTestInfo? GetCurrentPageTestInfo()
+    private PageMonkeyTestInfo GetCurrentPageTestInfo()
     {
-        if (Uri.TryCreate(_context.Driver?.Url, UriKind.Absolute, out var url) || url is null)
-        {
-            return null;
-        }
-
+        var url = _context.GetCurrentUri();
         var sanitizedUrl = SanitizeUrl(url);
-
         var pageTestInfo = _visitedPages.Find(pageInfo => pageInfo.SanitizedUrl == sanitizedUrl)
             ?? new PageMonkeyTestInfo(url, sanitizedUrl, _options.PageTestTime);
 
@@ -129,14 +124,14 @@ internal sealed class MonkeyTester
         return url;
     }
 
-    private Task TestCurrentPageAsync(PageMonkeyTestInfo? pageTestInfo)
+    private Task TestCurrentPageAsync(PageMonkeyTestInfo pageTestInfo)
     {
         var randomSeed = GetRandomSeed();
 
         return TestCurrentPageWithRandomSeedAsync(pageTestInfo, randomSeed);
     }
 
-    private Task TestCurrentPageWithRandomSeedAsync(PageMonkeyTestInfo? pageTestInfo, int randomSeed)
+    private Task TestCurrentPageWithRandomSeedAsync(PageMonkeyTestInfo pageTestInfo, int randomSeed)
     {
         if (pageTestInfo == null) return Task.CompletedTask;
 

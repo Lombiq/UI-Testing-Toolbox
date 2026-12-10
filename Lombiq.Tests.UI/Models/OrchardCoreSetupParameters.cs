@@ -10,18 +10,15 @@ namespace Lombiq.Tests.UI.Models;
 
 public class OrchardCoreSetupParameters
 {
-    private UserRegistrationParameters _userRegistrationParameters;
-    private UserRegistrationParameters _userLoginParameters;
-
     public static By FinishSetupSelector { get; } = By.XPath("id('SubmitButton')[contains(., 'Finish Setup')]");
 
     public string LanguageValue { get; set; } = "en";
     public string SiteName { get; set; } = "Test Site";
     public string RecipeId { get; set; } = "SaaS";
-    public string SiteTimeZoneValue { get; set; }
+    public string? SiteTimeZoneValue { get; set; }
     public DatabaseType DatabaseProvider { get; set; }
     public string? ConnectionString { get; set; }
-    public string TablePrefix { get; set; }
+    public string? TablePrefix { get; set; }
     public string UserName { get; set; } = DefaultUser.UserName;
     public string Email { get; set; } = DefaultUser.Email;
     public string Password { get; set; } = DefaultUser.Password;
@@ -29,7 +26,7 @@ public class OrchardCoreSetupParameters
     public bool SkipSetup { get; set; }
     public bool SkipRegistration { get; set; }
     public bool SkipFrontend { get; set; }
-    public Uri SetupUri { get; set; }
+    public Uri? SetupUri { get; set; }
 
     /// <summary>
     /// Gets or sets the value of the parameters used for registration of a valid test user. By default, it gets the
@@ -37,8 +34,8 @@ public class OrchardCoreSetupParameters
     /// </summary>
     public UserRegistrationParameters UserRegistrationParameters
     {
-        get => _userRegistrationParameters ?? UserRegistrationParameters.CreateTest();
-        set => _userRegistrationParameters = value;
+        get => field ?? UserRegistrationParameters.CreateTest();
+        set;
     }
 
     /// <summary>
@@ -47,8 +44,8 @@ public class OrchardCoreSetupParameters
     /// </summary>
     public UserRegistrationParameters UserLoginParameters
     {
-        get => _userLoginParameters ?? UserRegistrationParameters.CreateDefaultUser();
-        set => _userLoginParameters = value;
+        get => field ?? UserRegistrationParameters.CreateDefaultUser();
+        set;
     }
 
     public OrchardCoreSetupParameters(UITestContext? context = null, string? recipeId = null)
@@ -60,7 +57,7 @@ public class OrchardCoreSetupParameters
                 : DatabaseType.Sqlite;
 
             ConnectionString = context.Configuration.UseSqlServer
-                ? context.SqlServerRunningContext.ConnectionString
+                ? context.SqlServerRunningContext?.ConnectionString
                 : null;
         }
 
@@ -99,7 +96,7 @@ public class OrchardCoreSetupParameters
                     "If the selected database provider is other than SQLite, a connection string must be provided.");
             }
 
-            await context.ClickAndFillInWithRetriesAsync(By.Id("TablePrefix"), TablePrefix);
+            await context.ClickAndFillInWithRetriesAsync(By.Id("TablePrefix"), TablePrefix ?? string.Empty);
             await context.ClickAndFillInWithRetriesAsync(By.Id("ConnectionString"), ConnectionString);
         }
 

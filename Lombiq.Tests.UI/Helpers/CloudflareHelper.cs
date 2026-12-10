@@ -19,8 +19,8 @@ internal static class CloudflareHelper
 {
     private static readonly SemaphoreSlim _semaphore = new(1, 1);
     private static readonly ConcurrentDictionary<string, int> _referenceCounts = new();
-    private static readonly ConcurrentDictionary<string, string> _ipAccessRuleIds = new();
-    private static ICloudflareApi _cloudflareApi;
+    private static readonly ConcurrentDictionary<string, string?> _ipAccessRuleIds = new();
+    private static ICloudflareApi? _cloudflareApi;
 
     /// <summary>
     /// Executes a while maintaining a Cloudflare IP Access Rule allowing the current IP address to access the site
@@ -77,7 +77,7 @@ internal static class CloudflareHelper
                 testOutputHelper.WriteLineTimestampedAndDebug("Creating a Cloudflare IP Access Rule for the IP range {0}.", currentIpRange);
 
                 // Delete any pre-existing rules for the current IP first.
-                string preexistingRuleId = null;
+                string? preexistingRuleId = null;
                 await ReliabilityHelper.DoWithRetriesAndCatchesAsync(
                     async () =>
                     {
@@ -119,7 +119,7 @@ internal static class CloudflareHelper
                     async () =>
                     {
                         var rulesResponse = await _cloudflareApi.GetIpAccessRulesAsync(cloudflareAccountId);
-                        return rulesResponse.Success && rulesResponse.Result.Exists(rule => rule.Id == _ipAccessRuleIds[currentIpRange]);
+                        return rulesResponse.Success && rulesResponse.Result?.Exists(rule => rule.Id == _ipAccessRuleIds[currentIpRange]) == true;
                     },
                     cancellationToken: cancellationToken);
 
@@ -149,6 +149,7 @@ internal static class CloudflareHelper
 
             // Clean up the IP access rule.
             if (_ipAccessRuleIds.TryGetValue(currentIpRange, out var oldIpAccessRuleId) &&
+                !string.IsNullOrEmpty(oldIpAccessRuleId) &&
                 _referenceCounts.AddOrUpdate(currentIpRange, 0, (_, count) => count - 1) == 0)
             {
                 testOutputHelper.WriteLineTimestampedAndDebug(
@@ -219,7 +220,7 @@ internal static class CloudflareHelper
         ReliabilityHelper.DoWithRetriesAndCatchesAsync(
             async () =>
             {
-                var deleteResponse = await _cloudflareApi.DeleteIpAccessRuleAsync(cloudflareAccountId, ipAccessRuleId);
+                var deleteResponse = await _cloudflareApi!.DeleteIpAccessRuleAsync(cloudflareAccountId, ipAccessRuleId);
                 return deleteResponse.Success;
             },
             cancellationToken: cancellationToken);
@@ -290,23 +291,23 @@ internal static class CloudflareHelper
 
     public sealed class IpAccessRuleRequest
     {
-        public string Mode { get; set; }
-        public IpAccessRuleConfiguration Configuration { get; set; }
-        public string Notes { get; set; }
+        public string? Mode { get; set; }
+        public IpAccessRuleConfiguration? Configuration { get; set; }
+        public string? Notes { get; set; }
     }
 
     [DebuggerDisplay("{Target} <- {Value}")]
     public sealed class IpAccessRuleConfiguration
     {
-        public string Target { get; set; }
-        public string Value { get; set; }
+        public string? Target { get; set; }
+        public string? Value { get; set; }
     }
 
     [DebuggerDisplay("{Id}: {Configuration}")]
     public sealed class IpAccessRuleResponse
     {
-        public string Id { get; set; }
-        public IpAccessRuleConfiguration Configuration { get; set; }
+        public string? Id { get; set; }
+        public IpAccessRuleConfiguration? Configuration { get; set; }
     }
 
     public sealed class DeleteResponse
@@ -317,14 +318,14 @@ internal static class CloudflareHelper
     public sealed class ApiResponse<T>
     {
         public bool Success { get; set; }
-        public T Result { get; set; }
-        public IEnumerable<ApiError> Errors { get; set; }
-        public IEnumerable<ApiError> Messages { get; set; }
+        public T? Result { get; set; }
+        public IEnumerable<ApiError> Errors { get; set; } = [];
+        public IEnumerable<ApiError> Messages { get; set; } = [];
     }
 
     public sealed class ApiError
     {
-        public string Code { get; set; }
-        public string Message { get; set; }
+        public string? Code { get; set; }
+        public string? Message { get; set; }
     }
 }

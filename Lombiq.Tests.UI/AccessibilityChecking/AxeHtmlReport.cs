@@ -1,5 +1,3 @@
-#nullable enable
-
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Selenium;
 using OpenQA.Selenium;
@@ -91,18 +89,19 @@ public static class AxeHtmlReport
         context.CreateAxeHtmlReport(axeBuilder.Analyze(context), destination, requestedResults);
     }
 
-    public static void CreateAxeHtmlReport(this ISearchContext context, AxeResult results, string destination) =>
+    public static void CreateAxeHtmlReport(this ISearchContext context, AxeResult? results, string destination) =>
         context.CreateAxeHtmlReport(results, destination, AxeReportTypes.All);
 
     public static void CreateAxeHtmlReport(
         this ISearchContext context,
-        AxeResult results,
+        AxeResult? results,
         string destination,
         AxeReportTypes requestedResults)
     {
         ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(results);
         ArgumentException.ThrowIfNullOrWhiteSpace(destination);
+
+        if (results == null) return;
 
         if (context is IWrapsElement wrappedElement) context = wrappedElement.WrappedElement;
 
@@ -192,8 +191,7 @@ public static class AxeHtmlReport
     {
         if (context is not ITakesScreenshot screenshotProvider) return string.Empty;
 
-        var screenshot = screenshotProvider.GetScreenshot();
-        var screenshotBytes = screenshot?.AsByteArray;
+        var screenshotBytes = screenshotProvider.GetScreenshot().AsByteArray;
 
         return screenshotBytes is { Length: > 0 }
             ? $"data:image/png;base64,{Convert.ToBase64String(screenshotBytes)}"

@@ -22,7 +22,7 @@ public class TestDumpItemAlreadyExistsException : Exception
     {
     }
 
-    public TestDumpItemAlreadyExistsException(string fileName, string customMessage, Exception innerException)
+    public TestDumpItemAlreadyExistsException(string fileName, string? customMessage, Exception? innerException)
         : base(
             $"A test dump item with the same file name already exists. File name: {fileName}."
             + Environment.NewLine

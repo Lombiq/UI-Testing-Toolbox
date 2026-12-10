@@ -10,7 +10,7 @@ public class FakeBrowserVideoSource
     /// as a fake video capture file for the Chrome browser. The consumer will dispose of  the returned <see cref="Stream"/>
     /// after the callback is called.
     /// </summary>
-    public Func<Stream> StreamProvider { get; set; }
+    public required Func<Stream> StreamProvider { get; set; }
 
     /// <summary>
     /// Gets or sets the video format of the provided stream.

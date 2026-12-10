@@ -46,13 +46,16 @@ public static class HtmlValidationResultExtensions
         try
         {
             var document = JsonDocument.Parse(output);
-            return document.RootElement.EnumerateArray()
+            return document
+                .RootElement
+                .EnumerateArray()
                 .SelectMany(element => element.GetProperty("messages").EnumerateArray())
                 .Select(message =>
                 {
                     var rawMessageText = message.GetRawText();
                     return JsonSerializer.Deserialize<HtmlValidationError>(rawMessageText);
-                });
+                })
+                .OfType<HtmlValidationError>();
         }
         catch (JsonException exception)
         {

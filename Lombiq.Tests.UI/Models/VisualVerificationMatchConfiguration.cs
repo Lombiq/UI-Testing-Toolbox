@@ -8,12 +8,12 @@ public class VisualVerificationMatchConfiguration<TSelf>
     /// <summary>
     /// Gets the prefix applied to all file names.
     /// </summary>
-    public string FileNamePrefix { get; private set; }
+    public string? FileNamePrefix { get; private set; }
 
     /// <summary>
     /// Gets the suffix applied to all file names.
     /// </summary>
-    public string FileNameSuffix { get; private set; }
+    public string? FileNameSuffix { get; private set; }
 
     /// <summary>
     /// Sets <see cref="FileNamePrefix"/>.

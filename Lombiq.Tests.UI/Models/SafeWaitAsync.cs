@@ -54,7 +54,7 @@ public class SafeWaitAsync<T> : IWait<T>
     /// </summary>
     public TimeSpan PollingInterval { get; set; } = RetrySettings.Interval;
 
-    public string Message { get; set; }
+    public string Message { get; set; } = string.Empty;
 
     /// <summary>
     /// Configures this instance to ignore specific types of exceptions while waiting for a condition. Any exceptions

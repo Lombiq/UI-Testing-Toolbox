@@ -12,7 +12,7 @@ namespace Lombiq.Tests.UI.Models;
 public sealed class FakeLoggerLogApplicationLog : IApplicationLog
 {
     public string Name => "FakeLog";
-    public FakeLogCollector LogCollector { get; init; }
+    public required FakeLogCollector LogCollector { get; init; }
     public int EntryCount => LogCollector.Count;
 
     public Task<IEnumerable<IApplicationLogEntry>> GetEntriesAsync()

@@ -57,15 +57,15 @@ public class HtmlValidationConfiguration
     /// Gets a dictionary of filters. The errors from the <see cref="HtmlValidationResult"/> are filtered by
     /// each entry and only those are kept that pass each filter entry.
     /// </summary>
-    public IDictionary<string, Func<HtmlValidationError, bool>> HtmlValidationFilters { get; } =
-        new Dictionary<string, Func<HtmlValidationError, bool>>();
+    public IDictionary<string, Func<HtmlValidationError, bool>?> HtmlValidationFilters { get; } =
+        new Dictionary<string, Func<HtmlValidationError, bool>?>();
 
     /// <summary>
     /// Gets or sets a delegate to run assertions on the <see cref="HtmlValidationResult"/> when HTML validation
     /// happens. If you only want to filter the validation errors, use <see cref="HtmlValidationFilters"/> or <see
     /// cref="WithFilters"/>.
     /// </summary>
-    public Func<IList<HtmlValidationError>, Task> AssertHtmlValidationResultAsync { get; set; }
+    public Func<IList<HtmlValidationError>, Task>? AssertHtmlValidationResultAsync { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether to automatically run HTML validation every time a page changes (either

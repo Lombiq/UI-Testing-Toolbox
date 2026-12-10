@@ -31,7 +31,7 @@ public static class HtmlValidationUITestContextExtensions
     {
         var validationConfiguration = context.Configuration.HtmlValidationConfiguration;
         var validationResult = await context.ValidateHtmlAsync(htmlValidationOptionsAdjuster);
-        if (validationResult?.GetParsedErrors()?.AsList() is not { Count: > 0 } errors) return;
+        if (validationResult?.GetParsedErrors().ToList() is not { Count: > 0 } errors) return;
 
         var filters = validationConfiguration.HtmlValidationFilters;
         assertHtmlValidationResultAsync ??= validationConfiguration.AssertHtmlValidationResultAsync;
@@ -47,9 +47,9 @@ public static class HtmlValidationUITestContextExtensions
 
         try
         {
-            foreach (var filter in filters.Values.Where(filter => filter != null))
+            foreach (var filter in filters.Values.OfType<Func<HtmlValidationError, bool>>())
             {
-                errors.RemoveAll(error => !filter(error));
+                errors = errors.Where(filter).ToList();
                 if (errors.Count == 0) return;
             }
 
@@ -71,7 +71,7 @@ public static class HtmlValidationUITestContextExtensions
     /// <param name="htmlValidationOptionsAdjuster">
     /// A delegate to adjust the <see cref="HtmlValidationOptions"/> instance supplied in the context.
     /// </param>
-    public static async Task<HtmlValidationResult> ValidateHtmlAsync(
+    public static async Task<HtmlValidationResult?> ValidateHtmlAsync(
         this UITestContext context,
         Action<HtmlValidationOptions>? htmlValidationOptionsAdjuster = null)
     {
@@ -79,7 +79,9 @@ public static class HtmlValidationUITestContextExtensions
         htmlValidationOptionsAdjuster?.Invoke(options);
         try
         {
-            return await new HtmlValidator(options).ValidateAsync(context.Driver.PageSource);
+            return string.IsNullOrWhiteSpace(context.Driver?.PageSource)
+                ? null
+                : await new HtmlValidator(options).ValidateAsync(context.Driver!.PageSource);
         }
         catch (CliCommandException exception) when (exception.Message.Contains("'EACCES'"))
         {

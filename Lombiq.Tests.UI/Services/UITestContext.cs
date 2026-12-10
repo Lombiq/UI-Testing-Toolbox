@@ -25,7 +25,7 @@ public sealed class UITestContext : IAsyncDisposable
     private readonly ConcurrentQueue<BrowserLogEntry> _cumulativeBrowserLog = [];
     private readonly ConcurrentQueue<ResponseData> _cumulativeResponseLog = [];
 
-    private IBiDi _biDirectionalDriver;
+    private IBiDi? _biDirectionalDriver;
 
     /// <summary>
     /// Gets the globally unique ID of this context. You can use this ID to refer to the current text execution in
@@ -113,7 +113,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets the context for the currently used Elasticsearch configuration, if Elasticsearch is used for the test.
     /// </summary>
-    public ElasticsearchRunningContext ElasticsearchRunningContext { get; }
+    public ElasticsearchRunningContext? ElasticsearchRunningContext { get; }
 
     /// <summary>
     /// Gets the service to manage <see href="https://www.zaproxy.org/">Zed Attack Proxy (ZAP)</see> instances for
@@ -162,7 +162,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets or sets the prefix used for all relative URLs. It should neither start nor end with a slash.
     /// </summary>
-    public string UrlPrefix { get; set; }
+    public string? UrlPrefix { get; set; }
 
     /// <summary>
     /// Gets or sets the current Orchard Core admin prefix. When running UI tests on a site that uses a custom admin
@@ -296,7 +296,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// The new value of <see cref="Scope"/>.<see cref="AtataScope.BaseUri"/>/ Additionally, <see cref="UrlPrefix"/> is
     /// set to its <see cref="Uri.AbsolutePath"/> (without leading or trailing slashes).
     /// </param>
-    public void SwitchCurrentTenant(string tenantName, Uri baseUri)
+    public void SwitchCurrentTenant(string? tenantName, Uri baseUri)
     {
         TenantName = tenantName ?? ShellSettings.DefaultShellName;
         UrlPrefix = baseUri.AbsolutePath.Trim('/');

@@ -476,7 +476,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         if (ex is HtmlValidationAssertionException htmlValidationAssertionException
             && _configuration.HtmlValidationConfiguration.CreateReportOnFailure)
         {
-            var resultFilePath = htmlValidationAssertionException.HtmlValidationResult.ResultFilePath;
+            var resultFilePath = htmlValidationAssertionException.HtmlValidationResult?.ResultFilePath;
             if (!string.IsNullOrEmpty(resultFilePath))
             {
                 var htmlValidationReportPath = Path.Combine(debugInformationPath, "HtmlValidationReport.txt");
@@ -842,8 +842,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
 
     private async Task<AzureBlobStorageRunningContext> SetUpAzureBlobStorageAsync()
     {
-        _azureBlobStorageManager = new AzureBlobStorageManager(_configuration.AzureBlobStorageConfiguration);
-        var azureBlobStorageContext = await _azureBlobStorageManager.SetupBlobStorageAsync();
+        (_azureBlobStorageManager, var azureBlobStorageContext) = await AzureBlobStorageManager.CreateAsync(_configuration);
 
         async Task AzureBlobStorageManagerBeforeAppStartHandlerAsync(
             OrchardCoreAppStartContext context,
