@@ -1,5 +1,3 @@
-#nullable enable
-
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Services;
 using System;

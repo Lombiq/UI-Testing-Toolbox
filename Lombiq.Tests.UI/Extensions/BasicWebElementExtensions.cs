@@ -1,5 +1,3 @@
-#nullable enable
-
 namespace OpenQA.Selenium;
 
 // Move this to Lombiq UI Testing Toolbox in dev.

@@ -1,5 +1,3 @@
-#nullable enable
-
 using AngleSharp.Html.Dom;
 using Atata;
 using Lombiq.Tests.UI.Helpers;

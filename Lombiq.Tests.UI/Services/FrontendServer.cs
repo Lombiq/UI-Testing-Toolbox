@@ -1,5 +1,3 @@
-#nullable enable
-
 using CliWrap;
 using Lombiq.Tests.UI.Extensions;
 using Lombiq.Tests.UI.Models;

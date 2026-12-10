@@ -1,5 +1,3 @@
-#nullable enable
-
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
 using System;

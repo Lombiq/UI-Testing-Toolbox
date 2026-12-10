@@ -1,5 +1,3 @@
-#nullable enable
-
 using Atata;
 using Lombiq.Tests.UI.Constants;
 using Lombiq.Tests.UI.Extensions;

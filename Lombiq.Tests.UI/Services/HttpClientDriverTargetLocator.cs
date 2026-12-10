@@ -1,4 +1,3 @@
-#nullable enable
 using OpenQA.Selenium;
 using System;
 
