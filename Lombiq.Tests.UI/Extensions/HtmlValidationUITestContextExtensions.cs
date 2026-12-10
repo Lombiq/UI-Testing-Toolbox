@@ -47,7 +47,7 @@ public static class HtmlValidationUITestContextExtensions
 
         try
         {
-            foreach (var filter in filters.Values.OfType<Func<HtmlValidationError, bool>>())
+            foreach (var filter in filters.Values.NotNull())
             {
                 errors = errors.Where(filter).ToList();
                 if (errors.Count == 0) return;

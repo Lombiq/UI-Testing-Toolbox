@@ -55,7 +55,7 @@ public static class HtmlValidationResultExtensions
                     var rawMessageText = message.GetRawText();
                     return JsonSerializer.Deserialize<HtmlValidationError>(rawMessageText);
                 })
-                .OfType<HtmlValidationError>();
+                .NotNull();
         }
         catch (JsonException exception)
         {

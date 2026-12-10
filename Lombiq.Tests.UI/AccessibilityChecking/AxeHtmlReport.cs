@@ -255,7 +255,7 @@ public static class AxeHtmlReport
         return countString.ToString();
     }
 
-    private static void AppendReadableAxeResults(StringBuilder html, IEnumerable<AxeResultItem> results, string type)
+    private static void AppendReadableAxeResults(StringBuilder html, AxeResultItem[] results, string type)
     {
         html.AppendLine("      <div class=\"resultWrapper\">")
             .AppendLine("        <button class=\"sectionbutton active\" type=\"button\">")
@@ -413,7 +413,7 @@ public static class AxeHtmlReport
             var targets = targetEnumerable
                 .Cast<object?>()
                 .Select(item => item?.ToString())
-                .OfType<string>()
+                .NotNull()
                 .Where(item => !string.IsNullOrWhiteSpace(item));
 
             return string.Join('\n', targets);
