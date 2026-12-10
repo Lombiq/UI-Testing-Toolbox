@@ -1,6 +1,7 @@
 using Lombiq.Tests.UI.Constants;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
+using Shouldly;
 using SixLabors.ImageSharp;
 using System;
 using System.Collections.ObjectModel;
@@ -35,7 +36,7 @@ public static class ResponsivenessUITestContextExtensions
     {
         context.Configuration.TestOutputHelper.WriteLineTimestampedAndDebug(
             "Set window size to {0}x{1}.", size.Width, size.Height);
-        context.Driver.Manage().Window.Size = new System.Drawing.Size(size.Width, size.Height);
+        context.Driver.ShouldNotBeNull().Manage().Window.Size = new System.Drawing.Size(size.Width, size.Height);
         context.TriggerHtmlReload();
     }
 

@@ -27,6 +27,6 @@ public static class ThemeUITestContextExtensions
         await context.GoToHomePageAsync();
 
         context.GetText(By.ClassName(siteNameClass)).ShouldBe(siteName);
-        context.Driver.Exists(By.ClassName(creditsClass).Visible());
+        context.Driver.ShouldNotBeNull().Exists(By.ClassName(creditsClass).Visible());
     }
 }

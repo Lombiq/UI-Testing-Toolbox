@@ -52,16 +52,13 @@ public static class UrlCheckHelper
     /// cref="AccessibilityCheckingConfiguration"/>.
     /// </para>
     /// </remarks>
-    public static bool IsValidatablePage(UITestContext context)
-    {
-        var url = context.Driver.Url;
-        return
-            url.ContainsOrdinalIgnoreCase("://localhost:") &&
-            !url.StartsWithOrdinalIgnoreCase(context.SmtpServiceRunningContext?.WebUIUri.ToString() ?? "dummy://") &&
-            !url.ContainsOrdinalIgnoreCase("Lombiq.Tests.UI.Shortcuts") &&
-            IsNotOrchardPage(context) &&
-            context.Driver.Title != "Setup";
-    }
+    public static bool IsValidatablePage(UITestContext context) =>
+        context.Driver?.Url is { } url &&
+        url.ContainsOrdinalIgnoreCase("://localhost:") &&
+        !url.StartsWithOrdinalIgnoreCase(context.SmtpServiceRunningContext?.WebUIUri.ToString() ?? "dummy://") &&
+        !url.ContainsOrdinalIgnoreCase("Lombiq.Tests.UI.Shortcuts") &&
+        IsNotOrchardPage(context) &&
+        context.Driver.Title != "Setup";
 
     /// <summary>
     /// A shortcut for the inverse of <see cref="IsValidatablePage(UITestContext)"/>.

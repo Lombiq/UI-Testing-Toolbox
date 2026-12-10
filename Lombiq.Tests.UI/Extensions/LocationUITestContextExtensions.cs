@@ -4,7 +4,7 @@ namespace Lombiq.Tests.UI.Extensions;
 
 public static class LocationUITestContextExtensions
 {
-    public static string GetPageTitleAndAddress(this UITestContext context)
+    public static string? GetPageTitleAndAddress(this UITestContext context)
     {
         if (context.Driver is null) return null;
 

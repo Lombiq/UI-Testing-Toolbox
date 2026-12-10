@@ -31,12 +31,12 @@ public static class ExtendedLoggingExtensions
 
     [StackTraceHidden]
     public static Task ExecuteLoggedAsync(
-        this UITestContext context, string operationName, string objectOfOperation, Func<Task> functionAsync) =>
+        this UITestContext context, string operationName, string? objectOfOperation, Func<Task> functionAsync) =>
         context.ExecuteSectionAsync(GetLogSection(operationName, objectOfOperation), functionAsync);
 
     [StackTraceHidden]
     public static Task<TResult> ExecuteLoggedAsync<TResult>(
-        this UITestContext context, string operationName, string objectOfOperation, Func<Task<TResult>> functionAsync) =>
+        this UITestContext context, string operationName, string? objectOfOperation, Func<Task<TResult>> functionAsync) =>
         context.ExecuteSectionAsync(GetLogSection(operationName, objectOfOperation), functionAsync);
 
     [StackTraceHidden]
@@ -71,12 +71,12 @@ public static class ExtendedLoggingExtensions
 
     [StackTraceHidden]
     public static void ExecuteLogged(
-        this UITestContext context, string operationName, string objectOfOperation, Action action) =>
+        this UITestContext context, string operationName, string? objectOfOperation, Action action) =>
         context.ExecuteSection(GetLogSection(operationName, objectOfOperation), action);
 
     [StackTraceHidden]
     public static TResult ExecuteLogged<TResult>(
-        this UITestContext context, string operationName, string objectOfOperation, Func<TResult> function) =>
+        this UITestContext context, string operationName, string? objectOfOperation, Func<TResult> function) =>
         context.ExecuteSection(GetLogSection(operationName, objectOfOperation), function);
 
     [StackTraceHidden]
@@ -98,14 +98,14 @@ public static class ExtendedLoggingExtensions
         new(GetSectionMessage(operationName, by.ToString()));
 
     [StackTraceHidden]
-    private static LogSection GetLogSection(string operationName, string objectOfOperation) =>
+    private static LogSection GetLogSection(string operationName, string? objectOfOperation) =>
         new(GetSectionMessage(operationName, objectOfOperation));
 
     [StackTraceHidden]
     private static LogSection GetLogSection(string operationName) => new(operationName);
 
     [StackTraceHidden]
-    private static string GetSectionMessage(string operationName, string objectOfOperation) =>
+    private static string GetSectionMessage(string operationName, string? objectOfOperation) =>
         $"{operationName} applied to: {Environment.NewLine}{objectOfOperation}";
 
     [StackTraceHidden]

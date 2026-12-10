@@ -29,7 +29,7 @@ public partial class VisualVerificationMatchApprovedContext
     {
         ModuleName = GetModuleName(testFrame);
         MethodName = GetMethodName(testFrame);
-        BrowserName = context.Driver.As<IHasCapabilities>().Capabilities.GetCapability("browserName") as string;
+        BrowserName = context.Driver!.As<IHasCapabilities>().Capabilities.GetCapability("browserName") as string;
 
         BaselineImageFileName = configuration.BaselineFileNameFormatter(configuration, this);
         BaselineImageResourceName = $"{testFrame.MethodInfo.DeclaringType!.Namespace}.{BaselineImageFileName}.png";
@@ -37,7 +37,7 @@ public partial class VisualVerificationMatchApprovedContext
         var testSourceDirectoryPath = Path.GetDirectoryName(testFrame.GetFileName());
         if (!string.IsNullOrEmpty(testSourceDirectoryPath))
         {
-            BaselineImagePath = Path.Combine(testSourceDirectoryPath!, $"{BaselineImageFileName}.png");
+            BaselineImagePath = Path.Combine(testSourceDirectoryPath, $"{BaselineImageFileName}.png");
         }
     }
 

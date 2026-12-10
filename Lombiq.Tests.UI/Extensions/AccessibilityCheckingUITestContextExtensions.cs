@@ -6,6 +6,7 @@ using Lombiq.Tests.UI.Exceptions;
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Models;
 using Lombiq.Tests.UI.Services;
+using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -43,7 +44,7 @@ public static class AccessibilityCheckingUITestContextExtensions
                 result = FilterAccessibilityResults(result, accessibilityConfiguration);
             }
 
-            (assertAxeResult ?? accessibilityConfiguration.AssertAxeResult)?.Invoke(result);
+            (assertAxeResult ?? accessibilityConfiguration.AssertAxeResult).Invoke(result);
         }
         catch (Exception ex)
         {
@@ -60,7 +61,7 @@ public static class AccessibilityCheckingUITestContextExtensions
 
             var reportPath = Path.Combine(reportDirectoryPath, AccessibilityCheckingConstants.AccessibilityReportFileName);
 
-            context.Driver.CreateAxeHtmlReport(axeResult, reportPath);
+            context.Driver.ShouldNotBeNull().CreateAxeHtmlReport(axeResult, reportPath);
 
             context.AppendTestDumpKeepingDuplicates(reportPath);
         }
@@ -96,7 +97,7 @@ public static class AccessibilityCheckingUITestContextExtensions
         Action<AxeBuilder>? axeBuilderConfigurator = null)
     {
         var axeBuilder = new AxeBuilder(context.Scope.Driver);
-        context.Configuration.AccessibilityCheckingConfiguration.AxeBuilderConfigurator?.Invoke(axeBuilder);
+        context.Configuration.AccessibilityCheckingConfiguration.AxeBuilderConfigurator.Invoke(axeBuilder);
         axeBuilderConfigurator?.Invoke(axeBuilder);
         return axeBuilder.Analyze();
     }

@@ -3,6 +3,7 @@ using Atata;
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
+using Shouldly;
 using System;
 using System.Globalization;
 using System.Text.Json;
@@ -142,7 +143,7 @@ public static class FormUITestContextExtensions
             return monaco.editor.getEditors().find((element) =>
                 element.getContainerDomNode().id == {JsonSerializer.Serialize(editorId)}).getValue();";
 
-        return context.ExecuteScript(script) as string;
+        return context.ExecuteScript(script) as string ?? string.Empty;
     }
 
     public static void ClickAndClear(this UITestContext context, By by) =>
@@ -172,7 +173,7 @@ public static class FormUITestContextExtensions
     public static Task FillInWithRetriesAsync(
         this UITestContext context,
         By by,
-        string text,
+        string? text,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
@@ -234,16 +235,18 @@ public static class FormUITestContextExtensions
                 var codeMirrorEditor = context.Get(by);
 
                 // Clicking the first line of code inside CodeMirror to bring it in focus.
-                codeMirrorEditor.Get(By.ClassName("CodeMirror-line")).Click();
+                codeMirrorEditor.Get(By.ClassName("CodeMirror-line")).ShouldNotBeNull().Click();
 
                 // Sending keystrokes to textarea once CodeMirror is in focus.
-                IWebElement GetTextArea() => codeMirrorEditor.Get(By.CssSelector("textarea").OfAnyVisibility());
-                GetTextArea().SendKeys(text);
+                codeMirrorEditor.GetTextAreaOfAnyVisibility().SendKeys(text);
 
-                return Task.FromResult(GetTextArea().GetValue() == text);
+                return Task.FromResult(codeMirrorEditor.GetTextAreaOfAnyVisibility().GetValue() == text);
             },
             timeout,
             interval));
+
+    private static IWebElement GetTextAreaOfAnyVisibility(this IWebElement element) =>
+        element.Get(By.CssSelector("textarea").OfAnyVisibility()).ShouldNotBeNull();
 
     /// <summary>
     /// Fills a form field with the given text using JavaScript.
@@ -298,7 +301,7 @@ public static class FormUITestContextExtensions
     public static async Task SetDropdownByValueAsync(this UITestContext context, By selectBy, string value)
     {
         await context.ClickReliablyOnAsync(selectBy);
-        context.Get(selectBy).Get(By.CssSelector($"option[value = '{value}']")).Click();
+        context.Get(selectBy.Unsafely()).Get(By.CssSelector($"option[value = '{value}']"))!.Click();
     }
 
     public static Task SetDropdownAsync<T>(this UITestContext context, string selectId, T value)
@@ -314,7 +317,7 @@ public static class FormUITestContextExtensions
     public static async Task SetDropdownByTextAsync(this UITestContext context, By selectBy, string value)
     {
         await context.ClickReliablyOnAsync(selectBy);
-        context.Get(selectBy).Get(ByHelper.TextContains(value, "option")).Click();
+        context.Get(selectBy.Unsafely()).Get(ByHelper.TextContains(value, "option"))!.Click();
     }
 
     /// <summary>
@@ -371,7 +374,7 @@ public static class FormUITestContextExtensions
     {
         var element = context.Get(by.Unsafely());
 
-        return context.Driver.TryFillElement(element, text);
+        return context.Driver.ShouldNotBeNull().TryFillElement(element, text);
     }
 
     private static void WaitForMonacoEditor(UITestContext context, string editorId) =>

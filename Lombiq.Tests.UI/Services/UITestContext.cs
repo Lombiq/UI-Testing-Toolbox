@@ -103,7 +103,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets the context for the SMTP service running for the test, if it was requested.
     /// </summary>
-    public SmtpServiceRunningContext SmtpServiceRunningContext { get; }
+    public SmtpServiceRunningContext? SmtpServiceRunningContext { get; }
 
     /// <summary>
     /// Gets the context for the currently used Azure Blob Storage folder, if Blob Storage is used for the test.

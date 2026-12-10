@@ -97,7 +97,7 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
         if (isCloudflareErrorPage is true)
         {
             throw new PageChangeAssertionException(
-                $"Cloudflare error page \"{context.Driver.Title}\" encountered. Check the \"PageSource.mhtml\" file " +
+                $"Cloudflare error page \"{context.Driver?.Title}\" encountered. Check the \"PageSource.mhtml\" file " +
                 "in the test dump for more details.");
         }
 

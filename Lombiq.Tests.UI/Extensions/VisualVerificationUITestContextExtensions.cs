@@ -39,7 +39,7 @@ to customize the name of the dump item.";
         if (context.Driver is not ITakesScreenshot)
         {
             throw new InvalidOperationException(
-                $"The current driver ({context.Driver.GetType().FullName}) does not support taking screenshots.");
+                $"The current driver ({context.Driver?.GetType().FullName ?? "null"}) does not support taking screenshots.");
         }
     }
 
@@ -352,12 +352,12 @@ to customize the name of the dump item.";
     [VisualVerificationApprovedMethod]
     private static void AssertVisualVerificationApproved(
         this UITestContext context,
-        By elementSelector,
+        By? elementSelector,
         Action<VisualVerificationMatchApprovedContext, ICompareResult> comparator,
         Rectangle? regionOfInterest = null,
         ConfigureVisualVerification? configurator = null)
     {
-        context.ScrollTo(elementSelector);
+        if (elementSelector != null) context.ScrollTo(elementSelector);
         context.HideScrollbar();
         context.AssertVisualVerificationApproved(
             elementSelector is null ? null : context.Get(elementSelector),
@@ -381,7 +381,7 @@ to customize the name of the dump item.";
     [VisualVerificationApprovedMethod]
     private static void AssertVisualVerificationApproved(
         this UITestContext context,
-        IWebElement element,
+        IWebElement? element,
         Action<VisualVerificationMatchApprovedContext, ICompareResult> comparator,
         Rectangle? regionOfInterest = null,
         ConfigureVisualVerification? configurator = null)
@@ -408,7 +408,7 @@ to customize the name of the dump item.";
                 .FirstOrDefault();
         }
 
-        testFrame ??= context.TestManifest?.StackFrame;
+        testFrame ??= context.TestManifest.StackFrame;
 
         if (testFrame == null)
         {
@@ -448,16 +448,13 @@ to customize the name of the dump item.";
 
             if (!File.Exists(approvedContext.BaselineImagePath))
             {
+                var baselineImagePath = approvedContext.BaselineImagePath!;
                 if (context.IsFinalTry)
                 {
-                    context.SaveSuggestedImage(
-                        element,
-                        approvedContext.BaselineImagePath,
-                        approvedContext.BaselineImageFileName);
+                    context.SaveSuggestedImage(element, baselineImagePath, approvedContext.BaselineImageFileName);
                 }
 
-                throw new VisualVerificationBaselineImageNotFoundException(
-                    approvedContext.BaselineImagePath, context.IsFinalTry);
+                throw new VisualVerificationBaselineImageNotFoundException(baselineImagePath, context.IsFinalTry);
             }
 
             baselineImage = Image.Load(approvedContext.BaselineImagePath);
@@ -475,13 +472,13 @@ to customize the name of the dump item.";
         }
         finally
         {
-            baselineImage?.Dispose();
+            baselineImage.Dispose();
         }
     }
 
     private static void SaveSuggestedImage(
         this UITestContext context,
-        IWebElement element,
+        IWebElement? element,
         string baselineImagePath,
         string baselineFileName)
     {
@@ -515,7 +512,7 @@ to customize the name of the dump item.";
 
     private static void AssertVisualVerification(
         this UITestContext context,
-        IWebElement element,
+        IWebElement? element,
         Image baseline,
         Action<ICompareResult> comparator,
         Rectangle? regionOfInterest = null,
@@ -665,7 +662,7 @@ calculated differences:
     }
 
     private static string FormatAssertionMessage<TValue>(
-        VisualVerificationMatchApprovedContext approvedContext,
+        VisualVerificationMatchApprovedContext? approvedContext,
         TValue actual,
         TValue expected,
         string propertyName,
@@ -679,7 +676,7 @@ calculated differences:
 
         if (approvedContext != null)
         {
-            string loadedFrom = null;
+            string? loadedFrom = null;
             if (!string.IsNullOrEmpty(approvedContext.BaselineImagePath))
             {
                 loadedFrom = $"file: {approvedContext.BaselineImagePath}";
@@ -706,11 +703,11 @@ calculated differences:
     }
 
     private static bool IsVisualVerificationMethod(EnhancedStackFrame frame) =>
-        frame.GetMethodBase().IsDefined(typeof(VisualVerificationApprovedMethodAttribute), inherit: true);
+        frame.GetMethodBase()?.IsDefined(typeof(VisualVerificationApprovedMethodAttribute), inherit: true) == true;
 
     private static bool IsCompilerGenerated(EnhancedStackFrame frame) =>
-        frame.GetMethodBase().IsDefined(typeof(CompilerGeneratedAttribute), inherit: true);
+        frame.GetMethodBase()?.IsDefined(typeof(CompilerGeneratedAttribute), inherit: true) == true;
 
-    private static MethodBase GetMethodBase(this EnhancedStackFrame frame) =>
+    private static MethodBase? GetMethodBase(this EnhancedStackFrame frame) =>
         frame.MethodInfo.MethodBase ?? frame.MethodInfo.SubMethodBase;
 }

@@ -295,7 +295,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
                 await parameters.RegisterAsync(context, navigate: false);
 
                 var registerUrl = context.GetAbsoluteUri(UserRegistrationParameters.DefaultUrl).AbsoluteUri;
-                context.DoWithRetriesOrFail(() => !registerUrl.EqualsOrdinalIgnoreCase(context.Driver.Url));
+                context.DoWithRetriesOrFail(() => !registerUrl.EqualsOrdinalIgnoreCase(context.GetCurrentUri().AbsoluteUri));
 
                 (await context.GetCurrentUserNameAsync()).ShouldBe(parameters.UserName);
                 await context.SignOutDirectlyAsync();
@@ -409,7 +409,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
                 await context.ClickReliablyOnAsync(By.CssSelector(".btn.view"));
 
                 context.SwitchToLastWindow();
-                context.Driver.Title.ShouldContain(pageTitle);
+                context.Driver.ShouldNotBeNull().Title.ShouldContain(pageTitle);
 
                 customPageHeaderCheckAsync ??= context =>
                 {

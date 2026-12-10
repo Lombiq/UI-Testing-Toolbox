@@ -34,7 +34,7 @@ public static class NavigationWebElementExtensions
     /// cref="WebDriverExceptionExtensions.IsStaleElementLikeException"/>, it is used to re-query the page and get a
     /// fresh <paramref name="element"/>.
     /// </param>
-    public static Task ClickReliablyAsync(this IWebElement element, UITestContext context, By originalSelector, int maxTries = 3) =>
+    public static Task ClickReliablyAsync(this IWebElement element, UITestContext context, By? originalSelector, int maxTries = 3) =>
         context.ExecuteLoggedAsync(
             nameof(ClickReliablyAsync),
             element,

@@ -128,7 +128,7 @@ public static class ShortcutsUITestContextExtensions
     /// If creating the user with the given parameters was not successful.
     /// </exception>
     /// <returns>The <see cref="IUser"/> instance of the user just created.</returns>
-    public static async Task<IUser> CreateUserAsync(
+    public static async Task<IUser?> CreateUserAsync(
         this UITestContext context,
         string userName = TestUser.UserName,
         string password = TestUser.Password,
@@ -136,7 +136,7 @@ public static class ShortcutsUITestContextExtensions
         string? tenant = null,
         bool activateShell = true)
     {
-        IUser user = null;
+        IUser? user = null;
 
         await UsingScopeAsync(
             context,
@@ -325,7 +325,7 @@ public static class ShortcutsUITestContextExtensions
         context.EnsureValidOrchardCoreTenantScope();
         await context.EnableFeatureDirectlyAsync(FeatureToggleTestBench);
         await context.GoToRelativeUrlAsync(FeatureToggleTestBenchUrl);
-        context.Scope.Driver.PageSource.ShouldContain("The Feature Toggle Test Bench worked.");
+        context.Scope.Driver.ShouldNotBeNull().PageSource.ShouldContain("The Feature Toggle Test Bench worked.");
         await context.DisableFeatureDirectlyAsync(FeatureToggleTestBench);
         await context.GoToRelativeUrlAsync(FeatureToggleTestBenchUrl, onlyIfNotAlreadyThere: false);
         context.Scope.Driver.PageSource.ShouldNotContain("The Feature Toggle Test Bench worked.");
@@ -506,7 +506,7 @@ public static class ShortcutsUITestContextExtensions
         this UITestContext context,
         string name,
         string urlPrefix,
-        OrchardCoreSetupParameters setupParameters,
+        OrchardCoreSetupParameters? setupParameters,
         string? featureProfile = null,
         bool enableTenantsFeature = true)
     {
@@ -558,7 +558,7 @@ public static class ShortcutsUITestContextExtensions
                     EnabledFeatures = null,
                     Errors = new Dictionary<string, string>(),
                     Recipe = recipeDescriptor,
-                    Properties = new Dictionary<string, object>
+                    Properties = new Dictionary<string, object?>
                     {
                         { SetupConstants.SiteName, setupParameters.SiteName },
                         { SetupConstants.AdminUsername, setupParameters.UserName },
@@ -584,7 +584,7 @@ public static class ShortcutsUITestContextExtensions
     /// <exception cref="WorkflowTypeNotFoundException">
     /// If no <see cref="WorkflowType"/> found with the given <paramref name="workflowTypeId"/>.
     /// </exception>
-    public static async Task<string> GenerateHttpEventUrlAsync(
+    public static async Task<string?> GenerateHttpEventUrlAsync(
         this UITestContext context,
         string workflowTypeId,
         string activityId,
@@ -592,7 +592,7 @@ public static class ShortcutsUITestContextExtensions
         string? tenant = null,
         bool activateShell = true)
     {
-        string eventUrl = null;
+        string? eventUrl = null;
         await UsingScopeAsync(
             context,
             async serviceProvider =>
@@ -620,13 +620,13 @@ public static class ShortcutsUITestContextExtensions
     /// <summary>
     /// Retrieves the options of the given type from the current tenant's shell scope.
     /// </summary>
-    public static async Task<IOptions<T>> GetTenantOptionsAsync<T>(
+    public static async Task<IOptions<T>?> GetTenantOptionsAsync<T>(
         this UITestContext context,
         string? tenant = null,
         bool activateShell = true)
         where T : class
     {
-        IOptions<T> options = null;
+        IOptions<T>? options = null;
         await UsingScopeAsync(
             context,
             serviceProvider =>
@@ -656,7 +656,7 @@ public static class ShortcutsUITestContextExtensions
         await context.EnterInteractiveModeAsync(notificationHtml);
         await context.WaitInteractiveModeAsync();
 
-        if (context.Driver.WindowHandles.Count > 1)
+        if (context.Driver?.WindowHandles.Count > 1)
         {
             context.Driver.Close();
             context.DoWithRetriesOrFail(() => context.Driver.WindowHandles.Count == 1);
@@ -669,8 +669,9 @@ public static class ShortcutsUITestContextExtensions
     /// page. Visiting this page enables the interactive mode flag so it can be awaited with the <see
     /// cref="WaitInteractiveModeAsync"/> extension method.
     /// </summary>
-    internal static Task EnterInteractiveModeAsync(this UITestContext context, string notificationHtml)
+    internal static Task EnterInteractiveModeAsync(this UITestContext context, string? notificationHtml)
     {
+        context.Driver.ShouldNotBeNull();
         context.Driver.SwitchTo().NewWindow(WindowType.Tab);
         context.Driver.SwitchTo().Window(context.Driver.WindowHandles[^1]);
 
@@ -712,7 +713,7 @@ public static class ShortcutsUITestContextExtensions
     private static Task UsingScopeAsync(
         UITestContext context,
         Func<IServiceProvider, Task> execute,
-        string tenant,
+        string? tenant,
         bool activateShell)
     {
         tenant ??= context.TenantName;
