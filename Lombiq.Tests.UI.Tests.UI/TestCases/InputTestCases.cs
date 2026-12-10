@@ -3,6 +3,7 @@ using Lombiq.HelpfulLibraries.OrchardCore.Mvc;
 using Lombiq.Tests.UI.Extensions;
 using Lombiq.Tests.UI.Shortcuts.Controllers;
 using OpenQA.Selenium;
+using Shouldly;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Lombiq.Tests.UI.Tests.UI.TestCases;
@@ -24,7 +25,7 @@ public static class InputTestCases
         {
             async Task SetAndValidateAsync(By by, IConvertible number)
             {
-                var value = number.ToTechnicalString();
+                var value = number.ToTechnicalString().ShouldNotBeNull();
                 await context.ClickAndFillInWithRetriesAsync(by, value);
 
                 context.DoWithRetriesOrFail(() => context.Get(by).GetValue() == value);
