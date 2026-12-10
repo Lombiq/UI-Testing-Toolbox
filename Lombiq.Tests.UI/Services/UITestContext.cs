@@ -17,7 +17,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using BrowserLogEntry=Lombiq.Tests.UI.Models.BrowserLogEntry;
+using BrowserLogEntry = Lombiq.Tests.UI.Models.BrowserLogEntry;
 
 namespace Lombiq.Tests.UI.Services;
 

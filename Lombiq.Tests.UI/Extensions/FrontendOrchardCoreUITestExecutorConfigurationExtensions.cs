@@ -13,7 +13,7 @@ public static class FrontendOrchardCoreUITestExecutorConfigurationExtensions
     /// Returns the start URLs for the frontend and the Orchard Core backend from the <see
     /// cref="OrchardCoreUITestExecutorConfiguration.CustomConfiguration"/>.
     /// </summary>
-    public static (Uri FrontendUri, Uri BackendUri) GetFrontendAndBackendUris(
+    public static (Uri? FrontendUri, Uri? BackendUri) GetFrontendAndBackendUris(
         this OrchardCoreUITestExecutorConfiguration configuration) =>
     (
         configuration.CustomConfiguration.GetMaybe(FrontendUri) as Uri,

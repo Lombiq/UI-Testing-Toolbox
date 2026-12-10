@@ -51,7 +51,7 @@ public class HtmlValidationConfiguration
     /// Gets or sets a delegate to adjust the <see cref="Atata.HtmlValidation.HtmlValidationOptions"/> instance provided
     /// by <see cref="HtmlValidationOptions"/>.
     /// </summary>
-    public Action<HtmlValidationOptions> HtmlValidationOptionsAdjuster { get; set; }
+    public Action<HtmlValidationOptions> HtmlValidationOptionsAdjuster { get; set; } = _ => { };
 
     /// <summary>
     /// Gets a dictionary of filters. The errors from the <see cref="HtmlValidationResult"/> are filtered by

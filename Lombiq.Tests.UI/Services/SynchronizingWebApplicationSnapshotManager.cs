@@ -25,7 +25,7 @@ public class SynchronizingWebApplicationSnapshotManager
     private readonly SemaphoreSlim _semaphore = new(1, 1);
     private readonly string _snapshotDirectoryPath;
 
-    private Uri _testStartUri;
+    private Uri? _testStartUri;
     private bool _snapshotCreated;
 
     public SynchronizingWebApplicationSnapshotManager(string snapshotDirectoryPath) => _snapshotDirectoryPath = snapshotDirectoryPath;
@@ -37,7 +37,7 @@ public class SynchronizingWebApplicationSnapshotManager
         await _semaphore.WaitAsync(cancellationToken);
         try
         {
-            if (_snapshotCreated) return _testStartUri;
+            if (_snapshotCreated && _testStartUri != null) return _testStartUri;
 
             DebugHelper.WriteLineTimestamped("Creating snapshot.");
 
@@ -49,7 +49,7 @@ public class SynchronizingWebApplicationSnapshotManager
 
             DebugHelper.WriteLineTimestamped("Finished snapshot.");
 
-            // At the end so if any exception happens above then it won' be mistakenly set to true.
+            // At the end so if any exception happens above then it won't be mistakenly set to true.
             _snapshotCreated = true;
 
             return _testStartUri ??= result.TestStartUri;

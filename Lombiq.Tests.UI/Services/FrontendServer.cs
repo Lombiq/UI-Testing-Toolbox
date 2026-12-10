@@ -121,7 +121,7 @@ public class FrontendServer
             if (waiting)
             {
                 _testOutputHelper.WriteLineTimestampedAndDebug(
-                    "Waiting for the frontend server to start up on URL {0}.", _configuration.GetFrontendAndBackendUris().FrontendUri.ToString());
+                    "Waiting for the frontend server to start up on URL {0}.", _configuration.GetFrontendAndBackendUris().FrontendUri?.ToString());
                 await WaitForStartupAsync(cliTask, waitCompletionSource.Task, startupTimeout);
             }
 

@@ -264,13 +264,13 @@ public static class ReliabilityUITestContextExtensions
         "StyleCop.CSharp.ReadabilityRules",
         "SA1134:Attributes should not share line",
         Justification = "We use [StackTraceHidden] for lambdas to avoid polluting the stack trace.")]
-    public static T RetrieveWithRetriesIfStaleOrFail<T>(
+    public static T? RetrieveWithRetriesIfStaleOrFail<T>(
         this UITestContext context,
         Func<T> process,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
-        T result = default;
+        T? result = default;
 
         context.DoWithRetriesOrFail([StackTraceHidden] () =>
         {
@@ -389,13 +389,13 @@ public static class ReliabilityUITestContextExtensions
     /// <param name="timeout">Timeout of the operation.</param>
     /// <param name="interval">Time between retries.</param>
     /// <returns>Hash calculated from captured screen shot of element region.</returns>
-    public static string WaitElementToNotChange(
+    public static string? WaitElementToNotChange(
         this UITestContext context,
         By elementToWait,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
-        string lastHash = null;
+        string? lastHash = null;
         context.DoWithRetriesOrFail(
             () =>
             {

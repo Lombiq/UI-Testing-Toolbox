@@ -30,7 +30,7 @@ public static class SqlQueryMonitoringHelpers
 
         var oversizedRowCounts = executions
             .Where(entry => entry.RowCount is > 0)
-            .Select(entry => entry.RowCount.Value)
+            .Select(entry => entry.RowCount!.Value)
             .ToList();
 
         var triggeredFailureCategories = GetTriggeredFailureCategories(
@@ -60,7 +60,7 @@ public static class SqlQueryMonitoringHelpers
 
     public static Predicate<SqlQueryExecutionEntry> BuildIgnoreCommandTextPatternFilter(params string[] patterns)
     {
-        if (patterns == null || patterns.Length == 0) return _ => true;
+        if (patterns.Length == 0) return _ => true;
 
         var regexes = patterns
             .Select(pattern =>
@@ -76,7 +76,7 @@ public static class SqlQueryMonitoringHelpers
     public static IList<SqlQueryExecutionEntry> GetFilteredExecutions(
         IReadOnlyList<SqlQueryExecutionEntry> executions,
         SqlQueryMonitoringConfiguration configuration) =>
-        executions.Where(entry => configuration.ExecutionFilter?.Invoke(entry) != false).ToList();
+        executions.Where(entry => configuration.ExecutionFilter(entry)).ToList();
 
     public static string FormatThreshold(int? threshold) =>
         threshold?.ToTechnicalString() ?? "null";

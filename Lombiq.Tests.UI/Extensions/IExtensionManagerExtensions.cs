@@ -11,6 +11,6 @@ public static class IExtensionManagerExtensions
     /// Gets <see cref="IFeatureInfo"/> by <paramref name="featureId"/>.
     /// </summary>
     /// <returns><see cref="IFeatureInfo"/> instance or null if not exists.</returns>
-    public static IFeatureInfo GetFeature(this IExtensionManager extensionManager, string featureId) =>
+    public static IFeatureInfo? GetFeature(this IExtensionManager extensionManager, string featureId) =>
         extensionManager.GetFeatures().FirstOrDefault(feature => feature.Id.Equals(featureId, StringComparison.Ordinal));
 }

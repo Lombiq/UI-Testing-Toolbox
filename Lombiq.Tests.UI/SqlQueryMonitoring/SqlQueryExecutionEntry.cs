@@ -53,7 +53,7 @@ public sealed partial class SqlQueryExecutionEntry
         return string.IsNullOrWhiteSpace(stackTrace) ? string.Empty : stackTrace;
     }
 
-    private static string BuildParameterSignature(DbParameterCollection parameters)
+    private static string BuildParameterSignature(DbParameterCollection? parameters)
     {
         if (parameters == null || parameters.Count == 0) return "(no parameters)";
 
@@ -83,7 +83,7 @@ public sealed partial class SqlQueryExecutionEntry
             return formattable.ToString(format: null, CultureInfo.InvariantCulture);
         }
 
-        return value.ToString();
+        return value.ToString() ?? "NULL";
     }
 
     [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]

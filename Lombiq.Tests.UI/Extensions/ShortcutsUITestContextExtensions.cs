@@ -289,9 +289,9 @@ public static class ShortcutsUITestContextExtensions
                 var shellFeatureManager = serviceProvider.GetRequiredService<IShellFeaturesManager>();
                 var extensionManager = serviceProvider.GetRequiredService<IExtensionManager>();
 
-                var feature = extensionManager.GetFeature(featureId);
-
-                return shellFeatureManager.DisableFeaturesAsync([feature], force: true);
+                return extensionManager.GetFeature(featureId) is { } feature
+                    ? shellFeatureManager.DisableFeaturesAsync([feature], force: true)
+                    : Task.CompletedTask;
             },
             tenant,
             activateShell);

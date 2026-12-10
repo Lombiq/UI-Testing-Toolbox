@@ -34,8 +34,8 @@ public static class MonkeyTestingUITestContextExtensions
     public static async Task TestFrontendAuthenticatedAsMonkeyRecursivelyAsync(
         this UITestContext context,
         MonkeyTestingOptions? options = null,
-        string signInDirectlyWithUserName = DefaultUser.UserName,
-        string startingRelativeUrl = "/")
+        string? signInDirectlyWithUserName = DefaultUser.UserName,
+        string? startingRelativeUrl = "/")
     {
         if (!string.IsNullOrEmpty(signInDirectlyWithUserName)) await context.SignInDirectlyAsync(signInDirectlyWithUserName);
         if (!string.IsNullOrEmpty(startingRelativeUrl)) await context.GoToRelativeUrlAsync(startingRelativeUrl);

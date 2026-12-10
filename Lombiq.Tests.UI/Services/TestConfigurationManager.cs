@@ -24,7 +24,7 @@ public static class TestConfigurationManager
     /// </summary>
     public static IConfiguration RootConfiguration { get; } = BuildConfiguration();
 
-    public static int GetAgentIndex() => int.Parse(GetConfiguration("AgentIndex", throwIfNullOrEmpty: true), CultureInfo.InvariantCulture);
+    public static int GetAgentIndex() => int.Parse(GetConfigurationOrThrow("AgentIndex"), CultureInfo.InvariantCulture);
 
     public static int GetAgentIndexOrDefault() => int.Parse(GetConfiguration("AgentIndex", "0"), CultureInfo.InvariantCulture);
 
@@ -47,15 +47,12 @@ public static class TestConfigurationManager
     // Default value should only be used on null value because an empty string is a valid existing configuration.
     public static string GetConfiguration(string key, string defaultValue) => GetConfiguration(key) ?? defaultValue;
 
-    public static string GetConfiguration(string key, bool throwIfNullOrEmpty = false)
-    {
-        var prefixedKey = GetPrefixedKey(key);
-        var config = RootConfiguration.GetValue<string>(prefixedKey);
+    [Obsolete($"Use {nameof(GetConfigurationOrThrow)} or the overload with just the key.")]
+    public static string? GetConfiguration(string key, bool throwIfNullOrEmpty) =>
+        GetConfigurationInternal(key, throwIfNullOrEmpty);
 
-        return throwIfNullOrEmpty && string.IsNullOrEmpty(config)
-            ? throw new InvalidOperationException($"The configuration with the key {prefixedKey} was null or empty.")
-            : config;
-    }
+    public static string? GetConfiguration(string key) =>
+        GetConfigurationInternal(key, throwIfNullOrEmpty: false);
 
     public static T GetConfiguration<T>()
         where T : new() =>
@@ -70,6 +67,19 @@ public static class TestConfigurationManager
 
         return result;
     }
+
+    private static string? GetConfigurationInternal(string key, bool throwIfNullOrEmpty)
+    {
+        var prefixedKey = GetPrefixedKey(key);
+        var config = RootConfiguration.GetValue<string>(prefixedKey);
+
+        return throwIfNullOrEmpty && string.IsNullOrEmpty(config)
+            ? throw new InvalidOperationException($"The configuration with the key {prefixedKey} was null or empty.")
+            : config;
+    }
+
+    public static string GetConfigurationOrThrow(string key) =>
+        GetConfigurationInternal(key, throwIfNullOrEmpty: true)!;
 
     private static IConfiguration BuildConfiguration()
     {

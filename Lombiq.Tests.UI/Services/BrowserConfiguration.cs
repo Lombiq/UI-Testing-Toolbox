@@ -44,7 +44,7 @@ public class BrowserConfiguration
     /// <summary>
     /// Gets or sets the fake camera video source information. See: <see cref="FakeBrowserVideoSource"/>.
     /// </summary>
-    public FakeBrowserVideoSource FakeVideoSource { get; set; }
+    public FakeBrowserVideoSource? FakeVideoSource { get; set; }
 
     /// <summary>
     /// Gets a list of command line arguments that were passed to the driver during the driver instance creation.
@@ -55,13 +55,13 @@ public class BrowserConfiguration
     /// Gets or sets the context ID, to be used during driver creation when the <see cref="UITestContext"/> does not
     /// exist yet.
     /// </summary>
-    internal string UITestContextId { get; set; }
+    internal string? UITestContextId { get; set; }
 
     /// <summary>
     /// Gets or sets the <see cref="OrchardCoreUITestExecutorConfiguration.TempDirectoryPath"/>, to be used during
     /// driver creation when the <see cref="UITestContext"/> does not exist yet.
     /// </summary>
-    internal string TempDirectoryPath { get; set; }
+    internal string? TempDirectoryPath { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether <see cref="AtataSessionMode.Pool"/> should be used when <see

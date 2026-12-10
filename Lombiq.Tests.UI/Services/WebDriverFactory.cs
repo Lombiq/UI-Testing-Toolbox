@@ -6,6 +6,7 @@ using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Chromium;
 using OpenQA.Selenium.Edge;
 using OpenQA.Selenium.Firefox;
+using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -149,7 +150,7 @@ public static class WebDriverFactory
         return driverOptions;
     }
 
-    private static TDriverOptions SetCommonChromiumOptions<TDriverOptions>(
+    private static void SetCommonChromiumOptions<TDriverOptions>(
         this TDriverOptions options,
         BrowserConfiguration configuration)
         where TDriverOptions : ChromiumOptions
@@ -353,8 +354,6 @@ public static class WebDriverFactory
         // Set the download path to inside the context-specific temp directory to avoid clashes from parallel tests, and
         // to make it available for test dumps.
         options.AddUserProfilePreference("download.default_directory", PrepareDownloadDirectory(configuration));
-
-        return options;
     }
 
     private static TDriver SetCommonTimeouts<TDriver>(this TDriver driver, TimeSpan pageLoadTimeout)
@@ -397,7 +396,7 @@ public static class WebDriverFactory
     {
         var downloadPath = OrchardCoreUITestExecutorConfiguration.GetTempDirectoryPathWithFallback(
             configuration.TempDirectoryPath,
-            configuration.UITestContextId,
+            configuration.UITestContextId.ShouldNotBeNull(),
             DirectoryPaths.Downloads);
         FileSystemHelper.EnsureDirectoryExists(downloadPath);
         return downloadPath;
@@ -405,7 +404,7 @@ public static class WebDriverFactory
 
     private sealed class ChromeConfiguration
     {
-        public ChromeOptions Options { get; init; }
-        public ChromeDriverService Service { get; set; }
+        public ChromeOptions? Options { get; init; }
+        public ChromeDriverService? Service { get; set; }
     }
 }
