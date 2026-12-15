@@ -1,3 +1,4 @@
+using Lombiq.HelpfulLibraries.Common.Utilities;
 using Lombiq.Tests.UI.Constants;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -38,11 +39,8 @@ public static class TestConfigurationManager
 
     public static bool GetBoolConfiguration(string key, bool defaultValue) => GetBoolConfiguration(key) ?? defaultValue;
 
-    public static bool? GetBoolConfiguration(string key)
-    {
-        var config = GetConfiguration(key);
-        return string.IsNullOrEmpty(config) ? null : bool.Parse(config);
-    }
+    public static bool? GetBoolConfiguration(string key) =>
+        ConversionHelpers.ParseBool(GetConfiguration(key));
 
     // Default value should only be used on null value because an empty string is a valid existing configuration.
     public static string GetConfiguration(string key, string defaultValue) => GetConfiguration(key) ?? defaultValue;
