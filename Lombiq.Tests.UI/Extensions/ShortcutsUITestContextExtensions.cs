@@ -548,9 +548,11 @@ public static class ShortcutsUITestContextExtensions
             {
                 var setupService = serviceProvider.GetRequiredService<ISetupService>();
 
-                var setupRecipes = await setupService.GetSetupRecipesAsync();
-                var recipeDescriptor = setupRecipes.First(recipe => recipe.Name == setupParameters.RecipeId);
                 var shellSettings = serviceProvider.GetRequiredService<IShellHost>().GetSettings(name);
+                var setupRecipes = await setupService.GetSetupRecipesAsync();
+                var recipeDescriptor = string.IsNullOrEmpty(setupParameters.RecipeId)
+                    ? setupRecipes.First()
+                    : setupRecipes.First(recipe => recipe.Name == setupParameters.RecipeId);
 
                 var setupContext = new SetupContext
                 {

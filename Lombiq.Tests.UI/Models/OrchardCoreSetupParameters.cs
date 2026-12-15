@@ -14,7 +14,7 @@ public class OrchardCoreSetupParameters
 
     public string LanguageValue { get; set; } = "en";
     public string SiteName { get; set; } = "Test Site";
-    public string RecipeId { get; set; } = "SaaS";
+    public string? RecipeId { get; set; } = "SaaS";
     public string? SiteTimeZoneValue { get; set; }
     public DatabaseType DatabaseProvider { get; set; }
     public string? ConnectionString { get; set; }
