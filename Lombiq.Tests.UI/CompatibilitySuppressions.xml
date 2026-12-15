@@ -234,6 +234,13 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Lombiq.Tests.UI.Extensions.FormUITestContextExtensions.GetDatePicker(Lombiq.Tests.UI.Services.UITestContext,System.String)</Target>
+    <Left>lib/net10.0/Lombiq.Tests.UI.dll</Left>
+    <Right>lib/net10.0/Lombiq.Tests.UI.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Lombiq.Tests.UI.Extensions.HtmlValidationUITestContextExtensions.ValidateHtml(Lombiq.Tests.UI.Services.UITestContext,System.Action{Atata.HtmlValidation.HtmlValidationOptions})</Target>
     <Left>lib/net10.0/Lombiq.Tests.UI.dll</Left>
     <Right>lib/net10.0/Lombiq.Tests.UI.dll</Right>
@@ -416,6 +423,13 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Lombiq.Tests.UI.Services.AzureBlobStorageManager.#ctor(Lombiq.Tests.UI.Services.AzureBlobStorageConfiguration)</Target>
+    <Left>lib/net10.0/Lombiq.Tests.UI.dll</Left>
+    <Right>lib/net10.0/Lombiq.Tests.UI.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Lombiq.Tests.UI.Services.OrchardCoreUITestExecutorConfiguration.get_ResponseLogFilter</Target>
     <Left>lib/net10.0/Lombiq.Tests.UI.dll</Left>
     <Right>lib/net10.0/Lombiq.Tests.UI.dll</Right>
@@ -424,6 +438,13 @@
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Lombiq.Tests.UI.Services.OrchardCoreUITestExecutorConfiguration.set_ResponseLogFilter(System.Func{OpenQA.Selenium.BiDi.Network.ResponseCompletedEventArgs,System.Boolean})</Target>
+    <Left>lib/net10.0/Lombiq.Tests.UI.dll</Left>
+    <Right>lib/net10.0/Lombiq.Tests.UI.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Lombiq.Tests.UI.Services.SmtpService.#ctor(Lombiq.Tests.UI.Services.SmtpServiceConfiguration)</Target>
     <Left>lib/net10.0/Lombiq.Tests.UI.dll</Left>
     <Right>lib/net10.0/Lombiq.Tests.UI.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
@@ -487,6 +508,13 @@
   <Suppression>
     <DiagnosticId>CP0006</DiagnosticId>
     <Target>P:Lombiq.Tests.UI.Services.IWebApplicationInstance.Supports</Target>
+    <Left>lib/net10.0/Lombiq.Tests.UI.dll</Left>
+    <Right>lib/net10.0/Lombiq.Tests.UI.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0021</DiagnosticId>
+    <Target>M:Lombiq.Tests.UI.Extensions.WebApplicationInstanceExtensions.GetRequiredService``1(Lombiq.Tests.UI.Services.IWebApplicationInstance)``0:notnull</Target>
     <Left>lib/net10.0/Lombiq.Tests.UI.dll</Left>
     <Right>lib/net10.0/Lombiq.Tests.UI.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
