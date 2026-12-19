@@ -12,7 +12,7 @@ namespace Lombiq.Tests.UI.Models;
 public sealed class FakeLoggerLogApplicationLog : IApplicationLog
 {
     public string Name => "FakeLog";
-    public FakeLogCollector LogCollector { get; init; }
+    public required FakeLogCollector LogCollector { get; init; }
     public int EntryCount => LogCollector.Count;
 
     public Task<IEnumerable<IApplicationLogEntry>> GetEntriesAsync()
@@ -33,9 +33,9 @@ public record FakeLoggerApplicationLogEntry(FakeLogRecord LogRecord) : IApplicat
 {
     public LogLevel Level => LogRecord.Level;
     public EventId Id => LogRecord.Id;
-    public Exception Exception => LogRecord.Exception;
+    public Exception? Exception => LogRecord.Exception;
     public string Message => LogRecord.Message;
-    public string Category => LogRecord.Category;
+    public string? Category => LogRecord.Category;
     public DateTimeOffset Timestamp => LogRecord.Timestamp;
 
     public override string ToString() => FormatLogRecord(LogRecord);

@@ -1,6 +1,7 @@
 using Lombiq.Tests.UI.Constants;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
+using Shouldly;
 using SixLabors.ImageSharp;
 using System;
 using System.Collections.ObjectModel;
@@ -35,7 +36,7 @@ public static class ResponsivenessUITestContextExtensions
     {
         context.Configuration.TestOutputHelper.WriteLineTimestampedAndDebug(
             "Set window size to {0}x{1}.", size.Width, size.Height);
-        context.Driver.Manage().Window.Size = new System.Drawing.Size(size.Width, size.Height);
+        context.Driver.ShouldNotBeNull().Manage().Window.Size = new System.Drawing.Size(size.Width, size.Height);
         context.TriggerHtmlReload();
     }
 
@@ -50,7 +51,7 @@ public static class ResponsivenessUITestContextExtensions
     public static void SetViewportSize(this UITestContext context, Size size)
     {
         var getPadding = @"return [ window.outerWidth - window.innerWidth, window.outerHeight - window.innerHeight ];";
-        var paddings = context.ExecuteScript(getPadding) as ReadOnlyCollection<object>;
+        var paddings = (ReadOnlyCollection<object>)context.ExecuteScript(getPadding)!;
 
         context.Configuration.TestOutputHelper.WriteLineTimestampedAndDebug(
             "Calculated paddings {0}x{1}.",
@@ -70,7 +71,7 @@ public static class ResponsivenessUITestContextExtensions
     public static Size GetViewportSize(this UITestContext context)
     {
         var innerSize = (ReadOnlyCollection<object>)context.ExecuteScript(
-            "return [window.innerWidth, window.innerHeight];");
+            "return [window.innerWidth, window.innerHeight];")!;
 
         return new Size(
             Convert.ToInt32(innerSize[0], CultureInfo.InvariantCulture),
@@ -83,7 +84,7 @@ public static class ResponsivenessUITestContextExtensions
     public static Size GetClientSize(this UITestContext context, IWebElement element)
     {
         var clientSize = (ReadOnlyCollection<object>)context.ExecuteScript(
-            "return [arguments[0].clientWidth, arguments[0].clientHeight];", element);
+            "return [arguments[0].clientWidth, arguments[0].clientHeight];", element)!;
 
         return new Size(
             Convert.ToInt32(clientSize[0], CultureInfo.InvariantCulture),

@@ -11,7 +11,7 @@ public partial class VisualVerificationMatchApprovedContext
 {
     public string ModuleName { get; }
     public string MethodName { get; }
-    public string BrowserName { get; }
+    public string? BrowserName { get; }
     public string BaselineImageFileName { get; }
     public string BaselineImageResourceName { get; }
 
@@ -20,7 +20,7 @@ public partial class VisualVerificationMatchApprovedContext
     /// from source but binaries; load the image from embedded resources then instead, see <see
     /// cref="BaselineImageResourceName"/>.
     /// </summary>
-    public string BaselineImagePath { get; }
+    public string? BaselineImagePath { get; }
 
     public VisualVerificationMatchApprovedContext(
         UITestContext context,
@@ -29,7 +29,7 @@ public partial class VisualVerificationMatchApprovedContext
     {
         ModuleName = GetModuleName(testFrame);
         MethodName = GetMethodName(testFrame);
-        BrowserName = context.Driver.As<IHasCapabilities>().Capabilities.GetCapability("browserName") as string;
+        BrowserName = context.Driver!.As<IHasCapabilities>().Capabilities.GetCapability("browserName") as string;
 
         BaselineImageFileName = configuration.BaselineFileNameFormatter(configuration, this);
         BaselineImageResourceName = $"{testFrame.MethodInfo.DeclaringType!.Namespace}.{BaselineImageFileName}.png";
@@ -37,7 +37,7 @@ public partial class VisualVerificationMatchApprovedContext
         var testSourceDirectoryPath = Path.GetDirectoryName(testFrame.GetFileName());
         if (!string.IsNullOrEmpty(testSourceDirectoryPath))
         {
-            BaselineImagePath = Path.Combine(testSourceDirectoryPath!, $"{BaselineImageFileName}.png");
+            BaselineImagePath = Path.Combine(testSourceDirectoryPath, $"{BaselineImageFileName}.png");
         }
     }
 

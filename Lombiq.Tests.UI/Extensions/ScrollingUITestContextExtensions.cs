@@ -67,8 +67,8 @@ public static class ScrollingUITestContextExtensions
     /// </summary>
     public static Point GetScrollPosition(this UITestContext context)
     {
-        var position = (ReadOnlyCollection<object>)context.Driver.ExecuteScript(
-            "return [window.scrollX, window.scrollY];");
+        var position = (ReadOnlyCollection<object>)context.ExecuteScript(
+            "return [window.scrollX, window.scrollY];")!;
 
         return new Point(
             Convert.ToInt32(position[0], CultureInfo.InvariantCulture),
@@ -95,7 +95,7 @@ public static class ScrollingUITestContextExtensions
         window.$Lombiq_Tests_UI_Scrolling_Context.hidden = true;
     }
 ";
-        context.Driver.ExecuteScript(hideScrollbar);
+        context.ExecuteScript(hideScrollbar);
     }
 
     /// <summary>
@@ -111,7 +111,7 @@ public static class ScrollingUITestContextExtensions
     window.$Lombiq_Tests_UI_Scrolling_Context.hidden = false;
     document.body.style.overflow = window.$Lombiq_Tests_UI_Scrolling_Context.original.style.overflow;
 ";
-        context.Driver.ExecuteScript(showScrollbar);
+        context.ExecuteScript(showScrollbar);
     }
 
     /// <summary>
@@ -127,6 +127,6 @@ public static class ScrollingUITestContextExtensions
     return !!window.$Lombiq_Tests_UI_Scrolling_Context.hidden;
 ";
 
-        return (bool)context.Driver.ExecuteScript(scrollbarState);
+        return (bool)context.ExecuteScript(scrollbarState)!;
     }
 }

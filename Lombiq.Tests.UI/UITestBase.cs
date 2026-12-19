@@ -1,5 +1,3 @@
-#nullable enable
-
 using Atata;
 using Atata.Xunit;
 using Lombiq.Tests.UI.Extensions;
@@ -95,7 +93,7 @@ public abstract class UITestBase : AtataTestSuite
         return this;
     }
 
-    public UITestBase UseSetup(Func<UITestContext, Task<Uri>> setupAsync)
+    public UITestBase UseSetup(Func<UITestContext, Task<Uri>>? setupAsync)
     {
         Setup = setupAsync;
         return this;

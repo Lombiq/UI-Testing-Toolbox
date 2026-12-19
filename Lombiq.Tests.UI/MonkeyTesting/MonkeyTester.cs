@@ -6,6 +6,7 @@ using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 
 namespace Lombiq.Tests.UI.MonkeyTesting;
@@ -17,9 +18,9 @@ internal sealed class MonkeyTester
     private readonly NonSecurityRandomizer _randomizer;
     private readonly List<PageMonkeyTestInfo> _visitedPages = [];
 
-    private ILogManager Log => _context.Scope.AtataContext.Log;
+    private ILogManager Log => _context.Log;
 
-    internal MonkeyTester(UITestContext context, MonkeyTestingOptions options = null)
+    internal MonkeyTester(UITestContext context, MonkeyTestingOptions? options = null)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _options = options ?? new MonkeyTestingOptions();
@@ -79,8 +80,10 @@ internal sealed class MonkeyTester
 - {nameof(MonkeyTestingOptions.GremlinsMogwais)}={string.Join(", ", _options.GremlinsMogwais)}
 - {nameof(MonkeyTestingOptions.GremlinsAttackDelay)}={_options.GremlinsAttackDelay.ToShortIntervalString()}");
 
-    private bool CanTestPage(PageMonkeyTestInfo pageTestInfo)
+    private bool CanTestPage(PageMonkeyTestInfo? pageTestInfo)
     {
+        if (pageTestInfo is null) return false;
+
         var canTest = pageTestInfo.HasTimeToTest && ShouldTestPageUrl(pageTestInfo.Url);
 
         if (!canTest)
@@ -96,7 +99,7 @@ internal sealed class MonkeyTester
 
     private bool ShouldTestPageUrl(Uri url) => _options.UrlFilters.TrueForAll(filter => filter.AllowUrl(_context, url));
 
-    private bool TryGetAvailablePageToTest(out PageMonkeyTestInfo pageTestInfo)
+    private bool TryGetAvailablePageToTest([NotNullWhen(true)] out PageMonkeyTestInfo? pageTestInfo)
     {
         pageTestInfo = _visitedPages.Find(pageInfo => pageInfo.HasTimeToTest);
         return pageTestInfo != null;
@@ -104,11 +107,8 @@ internal sealed class MonkeyTester
 
     private PageMonkeyTestInfo GetCurrentPageTestInfo()
     {
-        var urlAsString = _context.Driver.Url;
-        var url = new Uri(urlAsString);
-
+        var url = _context.GetCurrentUri();
         var sanitizedUrl = SanitizeUrl(url);
-
         var pageTestInfo = _visitedPages.Find(pageInfo => pageInfo.SanitizedUrl == sanitizedUrl)
             ?? new PageMonkeyTestInfo(url, sanitizedUrl, _options.PageTestTime);
 
@@ -131,8 +131,10 @@ internal sealed class MonkeyTester
         return TestCurrentPageWithRandomSeedAsync(pageTestInfo, randomSeed);
     }
 
-    private Task TestCurrentPageWithRandomSeedAsync(PageMonkeyTestInfo pageTestInfo, int randomSeed)
+    private Task TestCurrentPageWithRandomSeedAsync(PageMonkeyTestInfo? pageTestInfo, int randomSeed)
     {
+        if (pageTestInfo == null) return Task.CompletedTask;
+
         Log.ExecuteSection(
             new LogSection(
                 $"Monkey test \"{pageTestInfo.SanitizedUrl}\" within {pageTestInfo.TimeToTest.ToShortIntervalString()} " +
@@ -165,7 +167,7 @@ internal sealed class MonkeyTester
 
         var testTimeLeft = MeasureTimeLeftOfMeetingPredicate(
             _context.Driver,
-            driver => !(bool)driver.ExecuteScript(GremlinsScripts.GetAreGremlinsRunningScript),
+            driver => driver != null && driver.ExecuteScript(GremlinsScripts.GetAreGremlinsRunningScript) as bool? != true,
             timeout: testTime,
             pollingInterval: _options.PageMarkerPollingInterval);
 
@@ -175,7 +177,7 @@ internal sealed class MonkeyTester
 
         WaitForGremlinsIndicatorsToDisappear();
 
-        var lastGremlinsClickLogMessage = (string)_context.ExecuteScript(GremlinsScripts.GetLastGremlinsClickLogMessageScript);
+        var lastGremlinsClickLogMessage = (string?)_context.ExecuteScript(GremlinsScripts.GetLastGremlinsClickLogMessageScript);
 
         if (!string.IsNullOrEmpty(lastGremlinsClickLogMessage))
             Log.Info($"Last Gremlins click: {lastGremlinsClickLogMessage}.");
@@ -184,7 +186,7 @@ internal sealed class MonkeyTester
     }
 
     private void WaitForGremlinsIndicatorsToDisappear() =>
-        _context.Driver.Missing(
+        _context.Driver?.Missing(
             By.CssSelector("body>div[style^='z-index: 2000;']")
                 .Within(TimeSpan.FromSeconds(10))
                 .OfAnyVisibility());
@@ -201,13 +203,13 @@ internal sealed class MonkeyTester
         .Build();
 
     private TimeSpan MeasureTimeLeftOfMeetingPredicate(
-        IWebDriver webDriver,
-        Func<IWebDriver, bool> predicate,
+        IWebDriver? webDriver,
+        Func<IWebDriver?, bool> predicate,
         TimeSpan timeout,
         TimeSpan pollingInterval,
         int maxRetries = 3)
     {
-        var wait = new SafeWait<IWebDriver>(webDriver)
+        var wait = new SafeWait<IWebDriver?>(webDriver)
         {
             Timeout = timeout,
             PollingInterval = pollingInterval,

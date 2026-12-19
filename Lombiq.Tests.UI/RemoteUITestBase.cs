@@ -15,14 +15,15 @@ public abstract partial class RemoteUITestBase : UITestBase
 {
     protected RemoteUITestBase TestBuilder => this;
 
-    public virtual Uri BaseUri { get; set; }
+    public virtual Uri? BaseUri { get; set; }
 
     protected override WebApplicationInstanceFactory InstanceFactory { get; }
 
     protected RemoteUITestBase(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
     {
-        InstanceFactory = (_, _) => new RemoteInstance(BaseUri);
+        InstanceFactory = (_, _) => new RemoteInstance(BaseUri ??
+            throw new InvalidOperationException($"{nameof(RemoteUITestBase)}.{nameof(BaseUri)} is not initialized."));
         AddTest(context => context.GoToAbsoluteUrlAsync(BaseUri));
     }
 

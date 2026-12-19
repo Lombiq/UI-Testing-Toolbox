@@ -1,5 +1,3 @@
-#nullable enable
-
 using Atata.HtmlValidation;
 using Cysharp.Text;
 using Lombiq.HelpfulLibraries.Common.Utilities;
@@ -12,11 +10,11 @@ using Lombiq.Tests.UI.Models;
 using Lombiq.Tests.UI.SecurityScanning;
 using Lombiq.Tests.UI.Services.GitHub;
 using Lombiq.Tests.UI.SqlQueryMonitoring.Extensions;
-using Microsoft.VisualBasic.FileIO;
 using Mono.Unix;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Internal.Logging;
 using OrchardCore.Email;
+using Shouldly;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -479,7 +477,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         if (ex is HtmlValidationAssertionException htmlValidationAssertionException
             && _configuration.HtmlValidationConfiguration.CreateReportOnFailure)
         {
-            var resultFilePath = htmlValidationAssertionException.HtmlValidationResult.ResultFilePath;
+            var resultFilePath = htmlValidationAssertionException.HtmlValidationResult?.ResultFilePath;
             if (!string.IsNullOrEmpty(resultFilePath))
             {
                 var htmlValidationReportPath = Path.Combine(debugInformationPath, "HtmlValidationReport.txt");
@@ -540,6 +538,10 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
     private async Task SetupAsync()
     {
         var setupConfiguration = _configuration.SetupConfiguration;
+        if (setupConfiguration.SetupOperation == null)
+        {
+            throw new InvalidOperationException("A setup operation must be configured before running setup.");
+        }
 
         var snapshotSubdirectory = "SQLite";
         if (_configuration.UseSqlServer)
@@ -841,8 +843,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
 
     private async Task<AzureBlobStorageRunningContext> SetUpAzureBlobStorageAsync()
     {
-        _azureBlobStorageManager = new AzureBlobStorageManager(_configuration.AzureBlobStorageConfiguration);
-        var azureBlobStorageContext = await _azureBlobStorageManager.SetupBlobStorageAsync();
+        (_azureBlobStorageManager, var azureBlobStorageContext) = await AzureBlobStorageManager.CreateAsync(_configuration);
 
         async Task AzureBlobStorageManagerBeforeAppStartHandlerAsync(
             OrchardCoreAppStartContext context,
@@ -879,7 +880,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
 
     private async Task<SmtpServiceRunningContext> StartSmtpServiceAsync()
     {
-        _smtpService = new SmtpService(_configuration.SmtpServiceConfiguration);
+        _smtpService = new SmtpService();
         var smtpContext = await _smtpService.StartAsync();
         _configuration.SmtpServiceConfiguration.Context = smtpContext;
 
@@ -938,9 +939,9 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             await CreateScreenshotsDumpAsync(debugInformationPath);
         }
 
-        if (_dumpConfiguration.CaptureDownloads && Directory.Exists(_context!.DownloadsDirectoryPath))
+        if (_dumpConfiguration.CaptureDownloads)
         {
-            FileSystem.CopyDirectory(
+            DirectoryHelper.CopyDirectoryIfExists(
                 _context.DownloadsDirectoryPath,
                 Path.Combine(debugInformationPath, DirectoryPaths.Downloads));
         }
@@ -950,7 +951,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             _context.RefreshCurrentAtataContext();
             _context.Scope.DriverSession?.TakePageSnapshot("TestDumpPageSnapshot");
 
-            var file = _context.Scope.AtataContext.Artifacts.Files.Value
+            var file = _context.Scope.AtataContext.ShouldNotBeNull().Artifacts.Files.Value
                 .Single(file => file.Name.Value.Contains("TestDumpPageSnapshot"));
 
             var snapshotDumpPath = Path.Combine(debugInformationPath, "PageSource" + Path.GetExtension(file.Name.Value));
@@ -1040,7 +1041,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         if (Directory.Exists(screenshotsSourcePath))
         {
             var screenshotsDestinationPath = Path.Combine(debugInformationPath, DirectoryPaths.Screenshots);
-            FileSystem.CopyDirectory(screenshotsSourcePath, screenshotsDestinationPath);
+            DirectoryHelper.CopyDirectoryIfExists(screenshotsSourcePath, screenshotsDestinationPath);
 
             if (_configuration.ReportTeamCityMetadata)
             {

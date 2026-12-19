@@ -30,11 +30,11 @@ public sealed class SqlQueryMonitoringMiddleware
             var services = context.RequestServices;
             var monitoringContext = services.GetService<ISqlQueryMonitoringContext>();
             var store = services.GetService<ISqlQueryMonitoringStore>();
-            var clock = services.GetService<IClock>();
 
             if (monitoringContext != null && store != null)
             {
-                var tenantName = services.GetService<ShellSettings>()?.Name ?? ShellSettings.DefaultShellName;
+                var tenantName = services.GetRequiredService<ShellSettings>().Name ?? ShellSettings.DefaultShellName;
+                var clock = services.GetRequiredService<IClock>();
                 var summary = new SqlQueryMonitoringSummary(
                     tenantName: tenantName,
                     requestPath: $"{context.Request.PathBase}{context.Request.Path}{context.Request.QueryString}",

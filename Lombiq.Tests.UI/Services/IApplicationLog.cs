@@ -50,7 +50,7 @@ public interface IApplicationLogEntry
     /// <summary>
     /// Gets the exception associated with the log entry, if any.
     /// </summary>
-    Exception Exception { get; }
+    Exception? Exception { get; }
 
     /// <summary>
     /// Gets the human-readable formatted log message.
@@ -60,7 +60,7 @@ public interface IApplicationLogEntry
     /// <summary>
     /// Gets the category of the log entry. This is the type parameter of <see cref="ILogger{TCategoryName}"/>.
     /// </summary>
-    string Category { get; }
+    string? Category { get; }
 
     /// <summary>
     /// Gets the timestamp of when the log entry was created.

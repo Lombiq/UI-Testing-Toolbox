@@ -270,23 +270,28 @@ public static class ReliabilityUITestContextExtensions
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
-        T result = default;
+        // The default value is only needed to satisfy the compiler, it's always overwritten by DoWithRetriesOrFail by
+        // the time the method returns.
+        T? result = default;
 
-        context.DoWithRetriesOrFail([StackTraceHidden] () =>
-        {
-            try
+        context.DoWithRetriesOrFail(
+            [StackTraceHidden] () =>
             {
-                result = process();
-            }
-            catch (WebDriverException ex) when (ex.IsStaleElementLikeException())
-            {
-                return false;
-            }
+                try
+                {
+                    result = process();
+                }
+                catch (WebDriverException ex) when (ex.IsStaleElementLikeException())
+                {
+                    return false;
+                }
 
-            return true;
-        });
+                return true;
+            },
+            timeout,
+            interval);
 
-        return result;
+        return result!;
     }
 
     /// <summary>
@@ -389,17 +394,17 @@ public static class ReliabilityUITestContextExtensions
     /// <param name="timeout">Timeout of the operation.</param>
     /// <param name="interval">Time between retries.</param>
     /// <returns>Hash calculated from captured screen shot of element region.</returns>
-    public static string WaitElementToNotChange(
+    public static string? WaitElementToNotChange(
         this UITestContext context,
         By elementToWait,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
-        string lastHash = null;
+        string? lastHash = null;
         context.DoWithRetriesOrFail(
             () =>
             {
-                var element = context.Get(elementToWait);
+                var element = context.GetMaybe(elementToWait);
                 var hash = context.ComputeElementImageHash(element);
 
                 var ready = hash == lastHash;
@@ -472,7 +477,7 @@ public static class ReliabilityUITestContextExtensions
             existsTimeout,
             interval ?? context.Configuration.TimeoutConfiguration.RetryInterval));
 
-    private static string ComputeElementImageHash(this UITestContext context, IWebElement element)
+    private static string ComputeElementImageHash(this UITestContext context, IWebElement? element)
     {
         if (context.Driver is not ITakesScreenshot) return string.Empty;
 

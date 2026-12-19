@@ -11,8 +11,8 @@ namespace Lombiq.Tests.UI.Services;
 
 public class AtataConfiguration
 {
-    public string TestName { get; set; }
-    public Action<AtataContextBuilder> ContextBuilder { get; set; }
+    public string? TestName { get; set; }
+    public Action<AtataContextBuilder>? ContextBuilder { get; set; }
 }
 
 public static class AtataFactory

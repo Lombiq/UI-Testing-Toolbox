@@ -86,11 +86,11 @@ public static class WorkflowsFeatureTestingUITestContextExtensions
                 // This search sometimes takes a bit to load.
                 await context.DoWithRetriesOrFailAsync(
                     () => Task.FromResult(context
-                        .Driver
+                        .Driver?
                         .Url
                         .Replace("%20", " ")
                         .Replace('+', ' ')
-                        .Contains("Options.Search=" + testWorkflowName)),
+                        .Contains("Options.Search=" + testWorkflowName) == true),
                     TimeSpan.FromMinutes(1));
 
                 await context.ClickReliablyOnAsync(By.XPath("//a[text()='Test workflow']/following-sibling::a[contains(@href, 'Instances')]"));

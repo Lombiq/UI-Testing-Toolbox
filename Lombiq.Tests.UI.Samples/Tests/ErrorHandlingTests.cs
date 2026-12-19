@@ -101,7 +101,7 @@ public class ErrorHandlingTests : UITestBase
             // Since the browser log is updated asynchronously, we have to wait for most recent entries to appear.
             context.DoWithRetriesOrFail(() => context
                 .CumulativeBrowserLog
-                .Count(entry => entry.Text.Contains(testLog)) == 6);
+                .Count(entry => entry.Text?.Contains(testLog) == true) == 6);
         });
 
     [Fact]

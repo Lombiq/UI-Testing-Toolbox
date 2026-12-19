@@ -23,7 +23,7 @@ public sealed class InteractiveModeController : Controller
         _notifier = notifier;
     }
 
-    public async Task<IActionResult> Index(string notificationHtml)
+    public async Task<IActionResult> Index(string? notificationHtml)
     {
         _interactiveModeStatusAccessor.Enabled = true;
 

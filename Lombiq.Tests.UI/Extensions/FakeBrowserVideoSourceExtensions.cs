@@ -7,7 +7,7 @@ namespace Lombiq.Tests.UI.Extensions;
 
 public static class FakeBrowserVideoSourceExtensions
 {
-    public static string SaveVideoToTempFolder(this FakeBrowserVideoSource source, string tempDirectoryPath)
+    public static string SaveVideoToTempFolder(this FakeBrowserVideoSource source, string? tempDirectoryPath)
     {
         using var fakeCameraSource = source.StreamProvider();
         var fakeCameraSourcePath = Path.ChangeExtension(

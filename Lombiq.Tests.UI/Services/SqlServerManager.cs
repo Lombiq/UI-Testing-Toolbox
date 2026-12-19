@@ -48,10 +48,10 @@ public sealed class SqlServerManager : IAsyncDisposable
     private readonly CancellationTokenSource _cancellationTokenSource = new();
 
     private int _databaseId;
-    private string _serverName;
-    private string _databaseName;
-    private string _userId;
-    private string _password;
+    private string? _serverName;
+    private string? _databaseName;
+    private string? _userId;
+    private string? _password;
     private bool _isDisposed;
 
     static SqlServerManager()
@@ -109,8 +109,8 @@ public sealed class SqlServerManager : IAsyncDisposable
     /// </param>
     public async Task TakeSnapshotAsync(
         string snapshotDirectoryPathRemote,
-        string snapshotDirectoryPathLocal = null,
-        string containerName = null,
+        string? snapshotDirectoryPathLocal = null,
+        string? containerName = null,
         bool useCompressionIfAvailable = false)
     {
         DebugHelper.WriteLineTimestamped("Entering SqlServerManager semaphore in TakeSnapshotAsync().");
@@ -187,7 +187,7 @@ public sealed class SqlServerManager : IAsyncDisposable
     public async Task RestoreSnapshotAsync(
         string snapshotDirectoryPathRemote,
         string snapshotDirectoryPathLocal,
-        string containerName,
+        string? containerName,
         int maxRetries = 3)
     {
         DebugHelper.WriteLineTimestamped("Entering SqlServerManager semaphore in RestoreSnapshotAsync().");
@@ -247,7 +247,7 @@ public sealed class SqlServerManager : IAsyncDisposable
             // Killing connections alone leaves a window for pooled connections to reconnect before the restore, causing
             // random "Exclusive access could not be obtained" errors.
             // Keep this test database offline until the restore recovers it, preventing new connections as well.
-            var databaseIdentifier = "[" + _databaseName.Replace("]", "]]", StringComparison.Ordinal) + "]";
+            var databaseIdentifier = "[" + _databaseName?.Replace("]", "]]") + "]";
             await server.ConnectionContext.ExecuteNonQueryAsync(
                 $"ALTER DATABASE {databaseIdentifier} SET OFFLINE WITH ROLLBACK IMMEDIATE",
                 _cancellationTokenSource.Token);
@@ -386,7 +386,7 @@ public sealed class SqlServerManager : IAsyncDisposable
                     Path.Combine(local),
                     $"{containerName}:{remote}");
 
-                result = await DockerExecuteAndGetOutputAsync(containerName, "ls", Path.GetDirectoryName(remote));
+                result = await DockerExecuteAndGetOutputAsync(containerName, "ls", Path.GetDirectoryName(remote)!);
 
                 if (string.IsNullOrEmpty(result))
                 {

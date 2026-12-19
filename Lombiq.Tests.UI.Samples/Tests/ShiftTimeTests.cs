@@ -59,7 +59,7 @@ public class ShiftTimeTests : UITestBase
     private static async Task<DateTime> GetNowAsync(UITestContext context)
     {
         await context.GoToHomePageAsync();
-        return DateTime.Parse(context.Get(By.Id("now")).Text, CultureInfo.InvariantCulture);
+        return DateTime.Parse(context.GetText(By.Id("now")), CultureInfo.InvariantCulture);
     }
 }
 

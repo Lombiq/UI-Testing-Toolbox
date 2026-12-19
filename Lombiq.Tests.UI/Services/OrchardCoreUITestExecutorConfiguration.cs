@@ -188,7 +188,7 @@ public class OrchardCoreUITestExecutorConfiguration
 
     public Action<IReadOnlyList<ResponseData>> AssertResponseLog { get; set; } = AssertResponseLogIsEmpty;
 
-    public ITestOutputHelper TestOutputHelper { get; set; }
+    public required ITestOutputHelper TestOutputHelper { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether to report <see
@@ -288,7 +288,7 @@ public class OrchardCoreUITestExecutorConfiguration
     /// <summary>
     /// Gets or sets the value which will be copied into <see cref="UITestContext.TempDirectoryPath"/> upon creation.
     /// </summary>
-    public string TempDirectoryPath { get; set; }
+    public string? TempDirectoryPath { get; set; }
 
     public OrchardCoreUITestExecutorConfiguration()
     {
@@ -313,7 +313,7 @@ public class OrchardCoreUITestExecutorConfiguration
     /// Gets <paramref name="tempDirectoryPath"/> if it's not <see langword="null"/>, otherwise gets the path of the
     /// <see cref="DirectoryPaths.Temp"/> in the current directory.
     /// </summary>
-    public static string GetTempDirectoryPathWithFallback(string tempDirectoryPath, params string[] subDirectories)
+    public static string GetTempDirectoryPathWithFallback(string? tempDirectoryPath, params string[] subDirectories)
     {
         var path = string.IsNullOrEmpty(tempDirectoryPath)
             ? Path.Combine(Environment.CurrentDirectory, DirectoryPaths.Temp)
