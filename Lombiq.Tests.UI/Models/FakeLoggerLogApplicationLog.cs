@@ -35,7 +35,7 @@ public record FakeLoggerApplicationLogEntry(FakeLogRecord LogRecord) : IApplicat
     public EventId Id => LogRecord.Id;
     public Exception? Exception => LogRecord.Exception;
     public string Message => LogRecord.Message;
-    public string? Category => LogRecord.Category;
+    public string Category => LogRecord.Category ?? string.Empty;
     public DateTimeOffset Timestamp => LogRecord.Timestamp;
 
     public override string ToString() => FormatLogRecord(LogRecord);
