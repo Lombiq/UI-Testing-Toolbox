@@ -69,12 +69,12 @@ public static class WebDriverFactory
             // root too.
             if (OperatingSystem.IsLinux())
             {
-                var linuxEdgeVersion = "158.0.4370.61";
+                var linuxEdgeVersion = "159.0.4402.55";
                 options.BrowserVersion = linuxEdgeVersion;
             }
             else if (OperatingSystem.IsWindows())
             {
-                var windowsEdgeVersion = "158.0.4370.61";
+                var windowsEdgeVersion = "159.0.4402.55";
                 options.BrowserVersion = windowsEdgeVersion;
             }
             else if (!OperatingSystem.IsMacOS())
