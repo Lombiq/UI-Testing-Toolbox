@@ -25,7 +25,7 @@ public static class InputTestCases
         {
             async Task SetAndValidateAsync(By by, IConvertible number)
             {
-                var value = number.ToTechnicalString().ShouldNotBeNull();
+                var value = number.ToTechnicalString();
                 await context.ClickAndFillInWithRetriesAsync(by, value);
 
                 context.DoWithRetriesOrFail(() => context.Get(by).GetValue() == value);
