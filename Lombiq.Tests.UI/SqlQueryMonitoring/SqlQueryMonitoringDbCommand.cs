@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Data;
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -112,10 +112,10 @@ public sealed class SqlQueryMonitoringDbCommand : DbCommand
 
     private void RecordExecution(int? rowCount)
     {
-        var monitor = _httpContextAccessor.HttpContext?.RequestServices.GetService<ISqlQueryMonitoringContext>();
-        if (monitor == null) return;
-
-        monitor.RecordExecution(SqlQueryExecutionEntry.FromCommand(_dbCommand, rowCount));
+        if (_httpContextAccessor.GetService<ISqlQueryMonitoringContext>() is { } monitor)
+        {
+            monitor.RecordExecution(SqlQueryExecutionEntry.FromCommand(_dbCommand, rowCount));
+        }
     }
 
     private T? ExecuteAndRecord<T>(Func<T>? execute)
