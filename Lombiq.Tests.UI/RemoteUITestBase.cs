@@ -22,8 +22,7 @@ public abstract partial class RemoteUITestBase : UITestBase
     protected RemoteUITestBase(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
     {
-        InstanceFactory = (_, _) => new RemoteInstance(BaseUri ??
-            throw new InvalidOperationException($"{nameof(RemoteUITestBase)}.{nameof(BaseUri)} is not initialized."));
+        InstanceFactory = (_, _) => new RemoteInstance(BaseUri);
         AddTest(context => context.GoToAbsoluteUrlAsync(BaseUri));
     }
 
