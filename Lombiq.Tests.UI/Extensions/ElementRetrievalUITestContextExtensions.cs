@@ -116,18 +116,18 @@ public static class ElementRetrievalUITestContextExtensions
     /// cref="IWebDriver.Title"/> is <see langword="null"/> or whitespace. If the <see cref="shouldContain"/> is
     /// specified, then it's also thrown if the title doesn't contain it.
     /// </exception>
-    public static void ShouldHaveTitle(this UITestContext context, string? shouldContain = null)
+    /// <returns>The value of the document title.</returns>
+    public static string ShouldHaveTitle(this UITestContext context, string? shouldContain = null)
     {
-        context
-            .Driver
-            .ShouldNotBeNull()
-            .Title
-            .ShouldNotBeNullOrWhiteSpace("The page title is empty. Possible broken layout rendering.");
+        var title = context.Driver.ShouldNotBeNull().Title;
+        title.ShouldNotBeNullOrWhiteSpace("The page title is empty. Possible broken layout rendering.");
 
         if (!string.IsNullOrWhiteSpace(shouldContain))
         {
-            context.Driver.Title.ShouldContain(shouldContain);
+            title.ShouldContain(shouldContain);
         }
+
+        return title;
     }
 
     /// <summary>
