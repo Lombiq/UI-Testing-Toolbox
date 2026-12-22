@@ -113,7 +113,7 @@ public static class ElementRetrievalUITestContextExtensions
     /// </summary>
     /// <exception cref="ShouldAssertException">
     /// Thrown if the <see cref="UITestContext.Driver"/> is <see langword="null"/>, or if the <see
-    /// cref="IWebDriver.Title"/> is <see langword="null"/> or whitespace. If the <see cref="shouldContain"/> is
+    /// cref="IWebDriver.Title"/> is <see langword="null"/> or whitespace. If the <paramref name="shouldContain"/> is
     /// specified, then it's also thrown if the title doesn't contain it.
     /// </exception>
     /// <returns>The value of the document title.</returns>
