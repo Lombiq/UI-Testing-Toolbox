@@ -15,7 +15,7 @@ public abstract partial class RemoteUITestBase : UITestBase
 {
     protected RemoteUITestBase TestBuilder => this;
 
-    public virtual Uri? BaseUri { get; set; }
+    public abstract Uri BaseUri { get; set; }
 
     protected override WebApplicationInstanceFactory InstanceFactory { get; }
 

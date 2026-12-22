@@ -34,6 +34,10 @@ namespace Lombiq.Tests.UI.Samples.Tests;
 
 public class RemoteTests : RemoteUITestBase
 {
+    // This is an abstract property in the base class, so you have to always override it. Remote tests start by
+    // navigating to this URL. You can change this for individual tests with the TestBuilder.UseBaseUri() method.
+    public override Uri BaseUri { get; set; } = new("https://www.selenium.dev/");
+
     public RemoteTests(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
     {
