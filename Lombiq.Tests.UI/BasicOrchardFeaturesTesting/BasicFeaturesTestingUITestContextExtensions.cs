@@ -408,7 +408,7 @@ public static class BasicFeaturesTestingUITestContextExtensions
                 await context.ClickReliablyOnAsync(By.CssSelector(".btn.view"));
 
                 context.SwitchToLastWindow();
-                context.Driver.ShouldNotBeNull().Title.ShouldContain(pageTitle);
+                context.ShouldHaveTitle(pageTitle);
 
                 customPageHeaderCheckAsync ??= context =>
                 {

@@ -109,6 +109,28 @@ public static class ElementRetrievalUITestContextExtensions
             context.ExecuteLogged(nameof(Missing), by, [StackTraceHidden] () => context.CreateSearchContext().Missing(by)));
 
     /// <summary>
+    /// Verifies that the document title is not empty.
+    /// </summary>
+    /// <exception cref="ShouldAssertException">
+    /// Thrown if the <see cref="UITestContext.Driver"/> is <see langword="null"/>, or if the <see
+    /// cref="IWebDriver.Title"/> is <see langword="null"/> or whitespace. If the <see cref="shouldContain"/> is
+    /// specified, then it's also thrown if the title doesn't contain it.
+    /// </exception>
+    public static void ShouldHaveTitle(this UITestContext context, string? shouldContain = null)
+    {
+        context
+            .Driver
+            .ShouldNotBeNull()
+            .Title
+            .ShouldNotBeNullOrWhiteSpace("The page title is empty. Possible broken layout rendering.");
+
+        if (!string.IsNullOrWhiteSpace(shouldContain))
+        {
+            context.Driver.Title.ShouldContain(shouldContain);
+        }
+    }
+
+    /// <summary>
     /// Verifies that the current page doesn't show any validation error notifications, also retrying if it throws <see
     /// cref="StaleElementReferenceException" />.
     /// </summary>
