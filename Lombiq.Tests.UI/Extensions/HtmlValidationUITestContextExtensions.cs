@@ -79,9 +79,9 @@ public static class HtmlValidationUITestContextExtensions
         htmlValidationOptionsAdjuster?.Invoke(options);
         try
         {
-            return string.IsNullOrWhiteSpace(context.Driver?.PageSource)
+            return string.IsNullOrWhiteSpace(context.Driver.PageSource)
                 ? null
-                : await new HtmlValidator(options).ValidateAsync(context.Driver!.PageSource);
+                : await new HtmlValidator(options).ValidateAsync(context.Driver.PageSource);
         }
         catch (CliCommandException exception) when (exception.Message.Contains("'EACCES'"))
         {

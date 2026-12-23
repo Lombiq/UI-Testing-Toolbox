@@ -86,7 +86,7 @@ public static class WorkflowsFeatureTestingUITestContextExtensions
                 // This search sometimes takes a bit to load.
                 await context.DoWithRetriesOrFailAsync(
                     () => Task.FromResult(context
-                        .Driver?
+                        .Driver
                         .Url
                         .Replace("%20", " ")
                         .Replace('+', ' ')

@@ -58,8 +58,6 @@ public static class NavigationUITestContextExtensions
             {
                 if (onlyIfNotAlreadyThere && context.GetCurrentUri() == absoluteUri) return;
 
-                context.Driver.ShouldNotBeNull();
-
                 if (context.Configuration.BrowserConfiguration.Browser == Browser.None)
                 {
                     // Simplified navigation for HTTP client.
@@ -78,7 +76,7 @@ public static class NavigationUITestContextExtensions
             });
     }
 
-    public static Uri GetCurrentUri(this UITestContext context) => new(context.Driver?.Url ?? context.TestStartUri.AbsoluteUri);
+    public static Uri GetCurrentUri(this UITestContext context) => new(context.Driver.Url);
 
     public static string GetCurrentAbsolutePath(this UITestContext context) => context.GetCurrentUri().AbsolutePath;
 
@@ -270,25 +268,25 @@ public static class NavigationUITestContextExtensions
         context.ExecuteLogged(
             nameof(SwitchTo),
             targetDescription,
-            () => switchOperation(context.Driver.ShouldNotBeNull().SwitchTo()));
+            () => switchOperation(context.Driver.SwitchTo()));
 
     /// <summary>
     /// Switches control back to the most recent previous window/tab.
     /// </summary>
     public static void SwitchToLastWindow(this UITestContext context) =>
-        context.SwitchTo(locator => locator.Window(context.Driver.ShouldNotBeNull().WindowHandles[^1]), "last window");
+        context.SwitchTo(locator => locator.Window(context.Driver.WindowHandles[^1]), "last window");
 
     /// <summary>
     /// Switches control back to the oldest previous window/tab.
     /// </summary>
     public static void SwitchToFirstWindow(this UITestContext context) =>
-        context.SwitchTo(locator => locator.Window(context.Driver.ShouldNotBeNull().WindowHandles[0]), "first window");
+        context.SwitchTo(locator => locator.Window(context.Driver.WindowHandles[0]), "first window");
 
     /// <summary>
     /// Switches control back to the currently executing window/tab.
     /// </summary>
     public static void SwitchToCurrentWindow(this UITestContext context) =>
-        context.SwitchTo(locator => locator.Window(context.Driver.ShouldNotBeNull().CurrentWindowHandle), "current window");
+        context.SwitchTo(locator => locator.Window(context.Driver.CurrentWindowHandle), "current window");
 
     public static void SwitchToFrame0(this UITestContext context) =>
         context.SwitchTo(locator => locator.Frame(0), "frame 0");
@@ -303,8 +301,8 @@ public static class NavigationUITestContextExtensions
     public static bool WaitForPageLoad(this UITestContext context) =>
         context.ExecuteLogged(
             nameof(WaitForPageLoad),
-            context.Driver?.Url,
-            () => new WebDriverWait(context.Driver.ShouldNotBeNull(), TimeSpan.FromSeconds(10)).Until(
+            context.Driver.Url,
+            () => new WebDriverWait(context.Driver, TimeSpan.FromSeconds(10)).Until(
                 driver => driver.ExecuteScript("return document.readyState")?.Equals("complete") == true,
                 context.Configuration.TestCancellationToken));
 
@@ -473,7 +471,6 @@ public static class NavigationUITestContextExtensions
     /// </summary>
     public static void AcceptAlert(this UITestContext context)
     {
-        if (context.Driver == null) return;
         context.Driver.SwitchTo().Alert().Accept();
         context.Driver.SwitchTo().DefaultContent();
     }
@@ -483,7 +480,6 @@ public static class NavigationUITestContextExtensions
     /// </summary>
     public static void DismissAlert(this UITestContext context)
     {
-        if (context.Driver == null) return;
         context.Driver.SwitchTo().Alert().Dismiss();
         context.Driver.SwitchTo().DefaultContent();
     }
@@ -496,7 +492,7 @@ public static class NavigationUITestContextExtensions
     public static void ClickAndAcceptPrompt(this UITestContext context, By by, string? inputText = null)
     {
         // Using FindElement() here because ClickReliablyOnAsync() would throw an "Unexpected Alert Open" exception.
-        context.Driver.ShouldNotBeNull().FindElement(by).Click();
+        context.Driver.FindElement(by).Click();
 
         var alert = context.Driver.SwitchTo().Alert();
         if (inputText != null) alert.SendKeys(inputText);
@@ -515,7 +511,7 @@ public static class NavigationUITestContextExtensions
                 if (context.Configuration.BrowserConfiguration.Browser == Browser.None)
                 {
                     // Simplified navigation for HTTP client.
-                    await context.Driver.ShouldNotBeNull().Navigate().RefreshAsync();
+                    await context.Driver.Navigate().RefreshAsync();
                     return;
                 }
 
@@ -524,7 +520,7 @@ public static class NavigationUITestContextExtensions
                 await context.Configuration.Events.BeforeNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
 
-                await context.Scope.Driver.ShouldNotBeNull().Navigate().RefreshAsync();
+                await context.Scope.Driver.Navigate().RefreshAsync();
 
                 await context.Configuration.Events.AfterNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
@@ -541,7 +537,7 @@ public static class NavigationUITestContextExtensions
                 if (context.Configuration.BrowserConfiguration.Browser == Browser.None)
                 {
                     // Simplified navigation for HTTP client.
-                    await context.Driver.ShouldNotBeNull().Navigate().BackAsync();
+                    await context.Driver.Navigate().BackAsync();
                     return;
                 }
 
@@ -550,7 +546,7 @@ public static class NavigationUITestContextExtensions
                 await context.Configuration.Events.BeforeNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
 
-                await context.Scope.Driver.ShouldNotBeNull().Navigate().BackAsync();
+                await context.Driver.Navigate().BackAsync();
 
                 await context.Configuration.Events.AfterNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
@@ -560,7 +556,7 @@ public static class NavigationUITestContextExtensions
     /// Checks whether the current page is the Orchard setup page.
     /// </summary>
     public static bool IsSetupPage(this UITestContext context) =>
-        context.Driver?.Title == "Setup" &&
+        context.Driver.Title == "Setup" &&
         context.Driver.PageSource.Contains(
             @"<link type=""image/x-icon"" rel=""shortcut icon"" href=""/OrchardCore.Setup/favicon.ico"">");
 
@@ -573,7 +569,7 @@ public static class NavigationUITestContextExtensions
     /// <param name="sourceElementBy">The source element, that should be dragged and dropped.</param>
     /// <param name="destinationBy">The destination element, where the source element should be dropped.</param>
     public static void DragAndDrop(this UITestContext context, By sourceElementBy, By destinationBy) =>
-        new Actions(context.Driver.ShouldNotBeNull())
+        new Actions(context.Driver)
             .DragAndDrop(context.Get(sourceElementBy), context.Get(destinationBy))
             .Build()
             .Perform();
@@ -585,7 +581,7 @@ public static class NavigationUITestContextExtensions
     /// <param name="offsetX">The x offset in pixels.</param>
     /// <param name="offsetY">The y offset in pixels.</param>
     public static void DragAndDropToOffset(this UITestContext context, By sourceElementBy, int offsetX, int offsetY) =>
-        new Actions(context.Driver.ShouldNotBeNull())
+        new Actions(context.Driver)
             .DragAndDropToOffset(context.Get(sourceElementBy), offsetX, offsetY)
             .Build()
             .Perform();

@@ -1,7 +1,6 @@
 using Atata;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
-using Shouldly;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
@@ -23,7 +22,7 @@ public static class ScreenshotUITestContextExtensions
     /// Takes a screenshot of the current browser tab.
     /// </summary>
     public static Screenshot TakeScreenshot(this UITestContext context) =>
-        context.Driver.ShouldNotBeNull().AsScreenshotTaker().GetScreenshot();
+        context.Driver.AsScreenshotTaker().GetScreenshot();
 
     /// <summary>
     /// Takes a screenshot of the whole page, including content that needs to be scrolled down to.

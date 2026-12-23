@@ -39,7 +39,7 @@ to customize the name of the dump item.";
         if (context.Driver is not ITakesScreenshot)
         {
             throw new InvalidOperationException(
-                $"The current driver ({context.Driver?.GetType().FullName ?? "null"}) does not support taking screenshots.");
+                $"The current driver ({context.Driver.GetType().FullName ?? "null"}) does not support taking screenshots.");
         }
     }
 

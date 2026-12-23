@@ -384,7 +384,7 @@ public static class FormUITestContextExtensions
     {
         var element = context.Get(by.Unsafely());
 
-        return context.Driver.ShouldNotBeNull().TryFillElement(element, text);
+        return context.Driver.TryFillElement(element, text);
     }
 
     private static void WaitForMonacoEditor(UITestContext context, string editorId) =>

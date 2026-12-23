@@ -186,7 +186,7 @@ internal sealed class MonkeyTester
     }
 
     private void WaitForGremlinsIndicatorsToDisappear() =>
-        _context.Driver?.Missing(
+        _context.Driver.Missing(
             By.CssSelector("body>div[style^='z-index: 2000;']")
                 .Within(TimeSpan.FromSeconds(10))
                 .OfAnyVisibility());

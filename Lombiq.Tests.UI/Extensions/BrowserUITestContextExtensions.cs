@@ -14,7 +14,7 @@ public static class BrowserUITestContextExtensions
     public static CookieContainer GetCookieContainer(this UITestContext context)
     {
         var cookieContainer = new CookieContainer();
-        var allCookies = context.Driver?.Manage().Cookies.AllCookies ?? [];
+        var allCookies = context.Driver.Manage().Cookies.AllCookies ?? [];
         foreach (var seleniumCookie in allCookies)
         {
             var netCookie = new Cookie

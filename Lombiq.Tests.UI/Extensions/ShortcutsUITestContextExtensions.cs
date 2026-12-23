@@ -325,10 +325,10 @@ public static class ShortcutsUITestContextExtensions
         context.EnsureValidOrchardCoreTenantScope();
         await context.EnableFeatureDirectlyAsync(FeatureToggleTestBench);
         await context.GoToRelativeUrlAsync(FeatureToggleTestBenchUrl);
-        context.Scope.Driver.ShouldNotBeNull().PageSource.ShouldContain("The Feature Toggle Test Bench worked.");
+        context.Driver.PageSource.ShouldContain("The Feature Toggle Test Bench worked.");
         await context.DisableFeatureDirectlyAsync(FeatureToggleTestBench);
         await context.GoToRelativeUrlAsync(FeatureToggleTestBenchUrl, onlyIfNotAlreadyThere: false);
-        context.Scope.Driver.PageSource.ShouldNotContain("The Feature Toggle Test Bench worked.");
+        context.Driver.PageSource.ShouldNotContain("The Feature Toggle Test Bench worked.");
     }
 
     /// <summary>
@@ -658,7 +658,7 @@ public static class ShortcutsUITestContextExtensions
         await context.EnterInteractiveModeAsync(notificationHtml);
         await context.WaitInteractiveModeAsync();
 
-        if (context.Driver?.WindowHandles.Count > 1)
+        if (context.Driver.WindowHandles.Count > 1)
         {
             context.Driver.Close();
             context.DoWithRetriesOrFail(() => context.Driver.WindowHandles.Count == 1);
@@ -673,7 +673,6 @@ public static class ShortcutsUITestContextExtensions
     /// </summary>
     internal static Task EnterInteractiveModeAsync(this UITestContext context, string? notificationHtml)
     {
-        context.Driver.ShouldNotBeNull();
         context.Driver.SwitchTo().NewWindow(WindowType.Tab);
         context.Driver.SwitchTo().Window(context.Driver.WindowHandles[^1]);
 

@@ -17,7 +17,7 @@ public class PageChangeAssertionException : Exception, IAssertionException
             innerException)
     {
         Address = context.GetCurrentUri();
-        Title = context.Driver?.Title ?? string.Empty;
+        Title = context.Driver.Title;
     }
 
     public PageChangeAssertionException()

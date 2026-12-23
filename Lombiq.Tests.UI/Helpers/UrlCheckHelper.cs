@@ -53,7 +53,7 @@ public static class UrlCheckHelper
     /// </para>
     /// </remarks>
     public static bool IsValidatablePage(UITestContext context) =>
-        context.Driver?.Url is { } url &&
+        context.Driver.Url is { } url &&
         url.ContainsOrdinalIgnoreCase("://localhost:") &&
         !url.StartsWithOrdinalIgnoreCase(context.SmtpServiceRunningContext?.WebUIUri.ToString() ?? "dummy://") &&
         !url.ContainsOrdinalIgnoreCase("Lombiq.Tests.UI.Shortcuts") &&

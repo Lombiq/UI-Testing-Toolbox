@@ -465,7 +465,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             && _configuration.AccessibilityCheckingConfiguration.CreateReportOnFailure)
         {
             var accessibilityReportPath = Path.Combine(debugInformationPath, AccessibilityCheckingConstants.AccessibilityReportFileName);
-            _context?.Driver?.CreateAxeHtmlReport(accessibilityAssertionException.AxeResult, accessibilityReportPath);
+            _context?.Driver.CreateAxeHtmlReport(accessibilityAssertionException.AxeResult, accessibilityReportPath);
 
             if (_configuration.ReportTeamCityMetadata)
             {

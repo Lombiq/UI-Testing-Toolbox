@@ -61,7 +61,7 @@ public static class AccessibilityCheckingUITestContextExtensions
 
             var reportPath = Path.Combine(reportDirectoryPath, AccessibilityCheckingConstants.AccessibilityReportFileName);
 
-            context.Driver.ShouldNotBeNull().CreateAxeHtmlReport(axeResult, reportPath);
+            context.Driver.CreateAxeHtmlReport(axeResult, reportPath);
 
             context.AppendTestDumpKeepingDuplicates(reportPath);
         }

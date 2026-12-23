@@ -41,7 +41,6 @@ public static class MediaOperationsTestingUITestContextExtensions
 
                 // Closing the newly opened tab with the image, so the browser doesn't continue to switch the UI back
                 // and forth.
-                context.Driver.ShouldNotBeNull();
                 context.DoWithRetriesOrFail(
                     () => context.Driver.WindowHandles.Count > 1,
                     TimeSpan.FromSeconds(30));

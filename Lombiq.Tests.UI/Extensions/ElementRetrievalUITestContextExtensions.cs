@@ -119,7 +119,7 @@ public static class ElementRetrievalUITestContextExtensions
     /// <returns>The value of the document title.</returns>
     public static string ShouldHaveTitle(this UITestContext context, string? shouldContain = null)
     {
-        var title = context.Driver.ShouldNotBeNull().Title;
+        var title = context.Driver.Title;
         title.ShouldNotBeNullOrWhiteSpace("The page title is empty. Possible broken layout rendering.");
 
         if (!string.IsNullOrWhiteSpace(shouldContain))
@@ -220,7 +220,7 @@ public static class ElementRetrievalUITestContextExtensions
         }
 
         return new ExtendedSearchContext<IWebDriver>(
-                context.Driver.ShouldNotBeNull(),
+                context.Driver,
                 context.Configuration.TimeoutConfiguration.RetryTimeout,
                 context.Configuration.TimeoutConfiguration.RetryInterval);
     }
