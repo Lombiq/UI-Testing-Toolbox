@@ -77,7 +77,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets the Selenium web driver driving the app via a browser.
     /// </summary>
-    public IWebDriver? Driver => Scope.Driver;
+    public IWebDriver Driver => Scope.Driver ?? NullDriver.Instance;
 
     /// <summary>
     /// Gets the <see cref="Uri"/> used to resolve relative URLs during initialization.
@@ -379,8 +379,6 @@ public sealed class UITestContext : IAsyncDisposable
         // an alert is present and that's only possible by catching exceptions.
         try
         {
-            if (Driver == null) return false;
-
             Driver.SwitchTo().Alert();
             return true;
         }
