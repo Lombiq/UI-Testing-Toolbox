@@ -7,12 +7,12 @@ namespace Lombiq.Tests.UI.Models;
 public class TestDumpItem : ITestDumpItem
 {
     private readonly Func<Task<Stream>> _getStream;
-    private readonly Action _dispose;
+    private readonly Action? _dispose;
     private bool _disposed;
 
     public TestDumpItem(
         Func<Task<Stream>> getStream,
-        Action dispose = null)
+        Action? dispose = null)
     {
         _getStream = getStream ?? throw new ArgumentNullException(nameof(getStream));
         _dispose = dispose;

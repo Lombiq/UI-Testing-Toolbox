@@ -1,5 +1,3 @@
-#nullable enable
-
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Services;
 using System;
@@ -16,7 +14,7 @@ public abstract class TeamsNotifierCloudflareRemoteUITestBase : CloudflareRemote
     protected abstract override string CloudflareAccountId { get; }
 
     protected virtual bool RunIsForProduction => RemoteTestHelper.RunIsForProduction;
-    protected virtual string TestFailedTeamsWebhookUrl => TestConfigurationManager.GetConfiguration("TestFailedTeamsWebhookUrl");
+    protected virtual string? TestFailedTeamsWebhookUrl => TestConfigurationManager.GetConfiguration("TestFailedTeamsWebhookUrl");
 
     protected TeamsNotifierCloudflareRemoteUITestBase(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper) =>

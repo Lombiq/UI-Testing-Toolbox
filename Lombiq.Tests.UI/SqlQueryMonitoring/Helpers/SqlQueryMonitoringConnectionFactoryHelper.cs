@@ -5,12 +5,14 @@ namespace Lombiq.Tests.UI.SqlQueryMonitoring.Helpers;
 
 internal static class SqlQueryMonitoringConnectionFactoryHelper
 {
-    public static void EnsureWrapped(IStore store, IHttpContextAccessor httpContextAccessor)
+    public static void EnsureWrapped(IStore? store, IHttpContextAccessor httpContextAccessor)
     {
-        var connectionFactory = store?.Configuration?.ConnectionFactory;
+        if (store is null) return;
+
+        var connectionFactory = store.Configuration?.ConnectionFactory;
         if (connectionFactory is null or SqlQueryMonitoringConnectionFactory) return;
 
-        store.Configuration.ConnectionFactory =
+        store.Configuration?.ConnectionFactory =
             new SqlQueryMonitoringConnectionFactory(connectionFactory, httpContextAccessor);
     }
 }

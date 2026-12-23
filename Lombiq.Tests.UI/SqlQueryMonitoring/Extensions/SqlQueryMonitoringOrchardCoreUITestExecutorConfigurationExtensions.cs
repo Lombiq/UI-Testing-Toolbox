@@ -21,7 +21,7 @@ public static class SqlQueryMonitoringOrchardCoreUITestExecutorConfigurationExte
     /// </param>
     public static void SetUpSqlQueryMonitoringAssertionOnPageChange(
         this OrchardCoreUITestExecutorConfiguration configuration,
-        Func<SqlQueryMonitoringSummary, Task> assertSqlQueryMonitoringSummaryAsync = null)
+        Func<SqlQueryMonitoringSummary, Task>? assertSqlQueryMonitoringSummaryAsync = null)
     {
         if (!configuration.CustomConfiguration.TryAdd(AssertionOnPageChangeWasSetUpKey, value: true)) return;
 

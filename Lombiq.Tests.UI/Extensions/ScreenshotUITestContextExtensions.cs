@@ -101,7 +101,7 @@ public static class ScreenshotUITestContextExtensions
     /// <summary>
     /// Takes a screenshot of an element region only.
     /// </summary>
-    public static Image TakeElementScreenshot(this UITestContext context, IWebElement element)
+    public static Image TakeElementScreenshot(this UITestContext context, IWebElement? element)
     {
         context.ThrowIfCantTakeScreenshots();
         using var screenshot = context.TakeFullPageScreenshot();

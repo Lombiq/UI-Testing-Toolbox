@@ -1,3 +1,4 @@
+using Atata;
 using Lombiq.HelpfulLibraries.Common.Utilities;
 using Lombiq.Tests.UI.Constants;
 using Lombiq.Tests.UI.Exceptions;
@@ -15,6 +16,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using BrowserLogEntry = Lombiq.Tests.UI.Models.BrowserLogEntry;
 
 namespace Lombiq.Tests.UI.Services;
 
@@ -25,7 +27,7 @@ public sealed class UITestContext : IAsyncDisposable
     private readonly ConcurrentQueue<BrowserLogEntry> _cumulativeBrowserLog = [];
     private readonly ConcurrentQueue<ResponseData> _cumulativeResponseLog = [];
 
-    private IBiDi _biDirectionalDriver;
+    private IBiDi? _biDirectionalDriver;
 
     /// <summary>
     /// Gets the globally unique ID of this context. You can use this ID to refer to the current text execution in
@@ -41,7 +43,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets a value indicating whether there may be further retries for this test.
     /// </summary>
-    public bool IsFinalTry => RetryCount >= Configuration?.MaxRetryCount;
+    public bool IsFinalTry => RetryCount >= Configuration.MaxRetryCount;
 
     /// <summary>
     /// Gets data about the currently executing test.
@@ -57,7 +59,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// Gets the context for the currently used SQL Server instance and database, if SQL Server is the DB used for the
     /// test.
     /// </summary>
-    public SqlServerRunningContext SqlServerRunningContext { get; }
+    public SqlServerRunningContext? SqlServerRunningContext { get; }
 
     /// <summary>
     /// Gets the web application instance, e.g. an Orchard Core app currently running.
@@ -69,10 +71,12 @@ public sealed class UITestContext : IAsyncDisposable
     /// </summary>
     public AtataScope Scope { get; }
 
+    public ILogManager Log => Scope.AtataContext?.Log ?? NullLogManager.Instance;
+
     /// <summary>
     /// Gets the Selenium web driver driving the app via a browser.
     /// </summary>
-    public IWebDriver Driver => Scope.Driver;
+    public IWebDriver Driver => Scope.Driver ?? NullDriver.Instance;
 
     /// <summary>
     /// Gets the <see cref="Uri"/> used to resolve relative URLs during initialization.
@@ -103,17 +107,17 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets the context for the SMTP service running for the test, if it was requested.
     /// </summary>
-    public SmtpServiceRunningContext SmtpServiceRunningContext { get; }
+    public SmtpServiceRunningContext? SmtpServiceRunningContext { get; }
 
     /// <summary>
     /// Gets the context for the currently used Azure Blob Storage folder, if Blob Storage is used for the test.
     /// </summary>
-    public AzureBlobStorageRunningContext AzureBlobStorageRunningContext { get; }
+    public AzureBlobStorageRunningContext? AzureBlobStorageRunningContext { get; }
 
     /// <summary>
     /// Gets the context for the currently used Elasticsearch configuration, if Elasticsearch is used for the test.
     /// </summary>
-    public ElasticsearchRunningContext ElasticsearchRunningContext { get; }
+    public ElasticsearchRunningContext? ElasticsearchRunningContext { get; }
 
     /// <summary>
     /// Gets the service to manage <see href="https://www.zaproxy.org/">Zed Attack Proxy (ZAP)</see> instances for
@@ -162,7 +166,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <summary>
     /// Gets or sets the prefix used for all relative URLs. It should neither start nor end with a slash.
     /// </summary>
-    public string UrlPrefix { get; set; }
+    public string? UrlPrefix { get; set; }
 
     /// <summary>
     /// Gets or sets the current Orchard Core admin prefix. When running UI tests on a site that uses a custom admin
@@ -278,7 +282,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// <param name="urlPrefix">
     /// The URL prefix configured for the tenant. Any leading or trailing slashes are trimmed out.
     /// </param>
-    public void SwitchCurrentTenant(string tenantName, string urlPrefix)
+    public void SwitchCurrentTenant(string? tenantName, string urlPrefix)
     {
         TenantName = tenantName ?? ShellSettings.DefaultShellName;
         UrlPrefix = urlPrefix.Trim('/');
@@ -296,7 +300,7 @@ public sealed class UITestContext : IAsyncDisposable
     /// The new value of <see cref="Scope"/>.<see cref="AtataScope.BaseUri"/>/ Additionally, <see cref="UrlPrefix"/> is
     /// set to its <see cref="Uri.AbsolutePath"/> (without leading or trailing slashes).
     /// </param>
-    public void SwitchCurrentTenant(string tenantName, Uri baseUri)
+    public void SwitchCurrentTenant(string? tenantName, Uri baseUri)
     {
         TenantName = tenantName ?? ShellSettings.DefaultShellName;
         UrlPrefix = baseUri.AbsolutePath.Trim('/');
@@ -313,7 +317,7 @@ public sealed class UITestContext : IAsyncDisposable
 
         if (context.IsBrowserConfigured)
         {
-            context._biDirectionalDriver = await context.Scope.Driver.AsBiDiAsync(cancellationToken: token);
+            context._biDirectionalDriver = await context.Driver.AsBiDiAsync(cancellationToken: token);
 
             // We intentionally don't pass the UITestContext to these callbacks: The callbacks are called asynchronously
             // by the browser (and Selenium), and e.g. the current URL can change between when a JS exception was thrown
@@ -342,7 +346,7 @@ public sealed class UITestContext : IAsyncDisposable
     private static Action<TEntry> CreateLoggingHandler<TEntry, TLog>(
         IDictionary<string, Func<TEntry, bool>> filters,
         ConcurrentQueue<TLog> logs,
-        Func<TEntry, TLog> select = null)
+        Func<TEntry, TLog>? select = null)
         where TLog : class =>
         entry =>
         {
@@ -387,7 +391,7 @@ public sealed class UITestContext : IAsyncDisposable
     {
         if (_biDirectionalDriver != null) await _biDirectionalDriver.DisposeAsync();
 
-        Scope?.Dispose();
+        Scope.Dispose();
 
         TestDumpContainer.Values.ForEach(value => value.Dispose());
         TestDumpContainer.Clear();

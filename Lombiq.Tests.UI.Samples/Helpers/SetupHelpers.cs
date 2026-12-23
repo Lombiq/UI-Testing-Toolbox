@@ -94,7 +94,7 @@ public static class SetupHelpers
 
             if (validationErrors.Count == 0) throw;
 
-            var errors = "\n- " + validationErrors.Select(element => element.Text.Trim()).Join("\n- ");
+            var errors = "\n- " + validationErrors.Select(element => element.GetTextTrimmed()).Join("\n- ");
             throw new AssertionException($"Setup has failed with the following validation errors:{errors}", exception);
         }
     }

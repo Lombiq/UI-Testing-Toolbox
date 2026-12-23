@@ -99,7 +99,7 @@ public static class UITestExecutor
         OrchardCoreUITestExecutorConfiguration configuration)
     {
         var dumpConfiguration = configuration.TestDumpConfiguration;
-        var dumpFolderNameBase = testManifest.Name;
+        var dumpFolderNameBase = testManifest.Name ?? $"nameless-test-{Guid.NewGuid():D}";
         if (dumpConfiguration.UseShortNames)
         {
             if (dumpFolderNameBase.Contains('(', StringComparison.Ordinal))

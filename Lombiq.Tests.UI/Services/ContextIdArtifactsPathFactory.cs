@@ -1,5 +1,3 @@
-#nullable enable
-
 using Atata;
 using System;
 using Xunit;

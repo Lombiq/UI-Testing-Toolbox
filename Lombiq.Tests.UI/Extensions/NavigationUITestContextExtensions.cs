@@ -24,12 +24,12 @@ public static class NavigationUITestContextExtensions
     public static Task GoToHomePageAsync(this UITestContext context, bool onlyIfNotAlreadyThere = true) =>
         context.GoToRelativeUrlAsync("/", onlyIfNotAlreadyThere);
 
-    public static Task GoToRelativeUrlAsync(this UITestContext context, string relativeUrl, bool onlyIfNotAlreadyThere = true) =>
+    public static Task GoToRelativeUrlAsync(this UITestContext context, string? relativeUrl, bool onlyIfNotAlreadyThere = true) =>
         context.GoToAbsoluteUrlAsync(context.GetAbsoluteUri(relativeUrl), onlyIfNotAlreadyThere);
 
     public static Task GoToAdminRelativeUrlAsync(
         this UITestContext context,
-        string urlWithoutAdminPrefix = null,
+        string? urlWithoutAdminPrefix = null,
         bool onlyIfNotAlreadyThere = true)
     {
         urlWithoutAdminPrefix ??= string.Empty;
@@ -39,7 +39,7 @@ public static class NavigationUITestContextExtensions
 
     public static async Task SignInDirectlyAndGoToAdminRelativeUrlAsync(
         this UITestContext context,
-        string urlWithoutAdminPrefix = null,
+        string? urlWithoutAdminPrefix = null,
         bool onlyIfNotAlreadyThere = true,
         string email = DefaultUser.UserName)
     {
@@ -48,8 +48,10 @@ public static class NavigationUITestContextExtensions
         await GoToAdminRelativeUrlAsync(context, urlWithoutAdminPrefix, onlyIfNotAlreadyThere);
     }
 
-    public static Task GoToAbsoluteUrlAsync(this UITestContext context, Uri absoluteUri, bool onlyIfNotAlreadyThere = true) =>
-        context.ExecuteLoggedAsync(
+    public static Task GoToAbsoluteUrlAsync(this UITestContext context, Uri? absoluteUri, bool onlyIfNotAlreadyThere = true)
+    {
+        absoluteUri ??= context.Scope.BaseUri;
+        return context.ExecuteLoggedAsync(
             nameof(GoToAbsoluteUrlAsync),
             $"{absoluteUri} ({(onlyIfNotAlreadyThere ? "navigating also" : "not navigating")} if already there)",
             async () =>
@@ -67,23 +69,25 @@ public static class NavigationUITestContextExtensions
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
 
                 // Navigation can sometimes not happen on the first try.
-                await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(
-                    () => context.Driver.Navigate().GoToUrlAsync(absoluteUri));
+                await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(() => context.Driver.Navigate().GoToUrlAsync(absoluteUri));
 
                 await context.Configuration.Events.AfterNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
             });
+    }
 
-    public static Uri GetCurrentUri(this UITestContext context) => new(context.Driver?.Url ?? context.TestStartUri.AbsoluteUri);
+    public static Uri GetCurrentUri(this UITestContext context) => new(context.Driver.Url);
 
     public static string GetCurrentAbsolutePath(this UITestContext context) => context.GetCurrentUri().AbsolutePath;
 
     // A simple new(context.Scope.BaseUri, relativeUrl.TrimStart('/')) would work for most cases but not when using
     // tenants with a RequestUrlPrefix, because relativeUrl would then be relative to the host.
-    public static Uri GetAbsoluteUri(this UITestContext context, string relativeUrl) =>
-        new(context.Scope.BaseUri.OriginalString.TrimEnd('/') + "/" + relativeUrl.TrimStart('/'));
+    public static Uri GetAbsoluteUri(this UITestContext context, string? relativeUrl) =>
+        string.IsNullOrEmpty(relativeUrl)
+            ? new(context.Scope.BaseUri.AbsoluteUri)
+            : new($"{context.Scope.BaseUri.OriginalString.TrimEnd('/')}/{relativeUrl.TrimStart('/')}");
 
-    public static Uri GetAbsoluteAdminUri(this UITestContext context, string adminRelativeUrl)
+    public static Uri GetAbsoluteAdminUri(this UITestContext context, string? adminRelativeUrl)
     {
         adminRelativeUrl ??= string.Empty;
         var combinedUriString = context.AdminUrlPrefix + adminRelativeUrl.Trim();
@@ -144,7 +148,7 @@ public static class NavigationUITestContextExtensions
 
     public static async Task<Uri> GoToSetupAndSetupOrchardCoreAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters parameters = null,
+        OrchardCoreSetupParameters? parameters = null,
         bool shouldBeSuccess = true)
     {
         if (context.Configuration.SetupConfiguration.SetupWithHttpClient &&
@@ -163,15 +167,15 @@ public static class NavigationUITestContextExtensions
         await context.SetupOrchardCoreAsync(parameters);
         context.CheckExistence(OrchardCoreSetupParameters.FinishSetupSelector, !shouldBeSuccess);
 
-        return new(context.Driver.Url);
+        return context.GetCurrentUri();
     }
 
     public static async Task<Uri> SetupOrchardCoreWithHttpClientAsync(
         this UITestContext context,
-        OrchardCoreSetupParameters parameters = null,
+        OrchardCoreSetupParameters? parameters = null,
         bool shouldBeSuccess = true)
     {
-        static async Task<IElement> GetElementAsync(HttpResponseMessage response, string query, CancellationToken token)
+        static async Task<IElement?> GetElementAsync(HttpResponseMessage response, string query, CancellationToken token)
         {
             using (response)
             {
@@ -198,7 +202,7 @@ public static class NavigationUITestContextExtensions
                 cancellationToken))?
             .GetAttribute("value");
 
-        var formData = new Dictionary<string, string>
+        var formData = new Dictionary<string, string?>
         {
             ["SiteName"] = parameters.SiteName,
             ["RecipeName"] = parameters.RecipeId,
@@ -299,7 +303,7 @@ public static class NavigationUITestContextExtensions
             nameof(WaitForPageLoad),
             context.Driver.Url,
             () => new WebDriverWait(context.Driver, TimeSpan.FromSeconds(10)).Until(
-                driver => driver.ExecuteScript("return document.readyState").Equals("complete"),
+                driver => driver.ExecuteScript("return document.readyState")?.Equals("complete") == true,
                 context.Configuration.TestCancellationToken));
 
     public static Task SetTaxonomyFieldByIndexAsync(this UITestContext context, string taxonomyId, int index)
@@ -373,7 +377,7 @@ public static class NavigationUITestContextExtensions
     /// the element queried by <paramref name="by"/> exists.
     /// </summary>
     public static Task ClickReliablyOnIfExistsAsync(this UITestContext context, By by, int maxTries = 3) =>
-        context.Get(by.Safely()) is { } element
+        context.GetMaybe(by.Safely()) is { } element
         ? element.ClickReliablyAsync(context, by, maxTries)
         : Task.CompletedTask;
 
@@ -403,7 +407,7 @@ public static class NavigationUITestContextExtensions
         // In this special case we want to look for the page's navigation state instead.
         var isElementLinkToCurrentPage =
             element.TagName == TagNames.A &&
-            element.GetAttribute("href") == context.Driver.Url;
+            context.GetAbsoluteUri(element.GetAttribute("href")).AbsolutePath == context.GetCurrentUri().AbsolutePath;
 
         // Forms can implicitly direct to their own page, so waiting for navigation is more reliable.
         var isElementFormSubmitButton =
@@ -485,7 +489,7 @@ public static class NavigationUITestContextExtensions
     /// enters <paramref name="inputText"/> as keystrokes if it's not <see langword="null"/>, accepts the alert/prompt
     /// box, and switches control back to main document or first frame.
     /// </summary>
-    public static void ClickAndAcceptPrompt(this UITestContext context, By by, string inputText = null)
+    public static void ClickAndAcceptPrompt(this UITestContext context, By by, string? inputText = null)
     {
         // Using FindElement() here because ClickReliablyOnAsync() would throw an "Unexpected Alert Open" exception.
         context.Driver.FindElement(by).Click();
@@ -516,7 +520,7 @@ public static class NavigationUITestContextExtensions
                 await context.Configuration.Events.BeforeNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
 
-                await context.Scope.Driver.Navigate().RefreshAsync();
+                await context.Driver.Navigate().RefreshAsync();
 
                 await context.Configuration.Events.AfterNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
@@ -542,7 +546,7 @@ public static class NavigationUITestContextExtensions
                 await context.Configuration.Events.BeforeNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
 
-                await context.Scope.Driver.Navigate().BackAsync();
+                await context.Driver.Navigate().BackAsync();
 
                 await context.Configuration.Events.AfterNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
@@ -565,7 +569,8 @@ public static class NavigationUITestContextExtensions
     /// <param name="sourceElementBy">The source element, that should be dragged and dropped.</param>
     /// <param name="destinationBy">The destination element, where the source element should be dropped.</param>
     public static void DragAndDrop(this UITestContext context, By sourceElementBy, By destinationBy) =>
-        new Actions(context.Driver).DragAndDrop(context.Get(sourceElementBy), context.Get(destinationBy))
+        new Actions(context.Driver)
+            .DragAndDrop(context.Get(sourceElementBy), context.Get(destinationBy))
             .Build()
             .Perform();
 
@@ -576,7 +581,8 @@ public static class NavigationUITestContextExtensions
     /// <param name="offsetX">The x offset in pixels.</param>
     /// <param name="offsetY">The y offset in pixels.</param>
     public static void DragAndDropToOffset(this UITestContext context, By sourceElementBy, int offsetX, int offsetY) =>
-        new Actions(context.Driver).DragAndDropToOffset(context.Get(sourceElementBy), offsetX, offsetY)
+        new Actions(context.Driver)
+            .DragAndDropToOffset(context.Get(sourceElementBy), offsetX, offsetY)
             .Build()
             .Perform();
 
@@ -640,7 +646,7 @@ public static class NavigationUITestContextExtensions
     public static Task SelectFromBootstrapDropdownReliablyAsync(
         this UITestContext context,
         IWebElement dropdownButton,
-        By byLocalMenuItem)
+        By? byLocalMenuItem)
     {
         var byDropdownMenu = By.XPath("./following-sibling::*[contains(@class, 'dropdown-menu')]");
 
@@ -649,11 +655,16 @@ public static class NavigationUITestContextExtensions
             {
                 await dropdownButton.ClickReliablyAsync(context);
 
-                var dropdownMenu = dropdownButton.Get(byDropdownMenu);
+                var dropdownMenu = dropdownButton.Get(byDropdownMenu)!;
 
-                if (byLocalMenuItem == null) return true;
+                if (byLocalMenuItem != null)
+                {
+                    await dropdownMenu
+                        .Get(byLocalMenuItem)
+                        .ShouldNotBeNull()
+                        .ClickReliablyAsync(context);
+                }
 
-                await dropdownMenu.Get(byLocalMenuItem).ClickReliablyAsync(context);
                 return true;
             },
             cancellationToken: context.Configuration.TestCancellationToken);

@@ -21,7 +21,7 @@ public static class EmailUITestContextExtensions
     {
         ThrowIfSmtpServiceIsNotRunning(context);
 
-        await context.GoToAbsoluteUrlAsync(context.SmtpServiceRunningContext.WebUIUri);
+        await context.GoToAbsoluteUrlAsync(context.SmtpServiceRunningContext.ShouldNotBeNull().WebUIUri);
 
         // The emails sometimes are reloading after a few seconds, so we are waiting for the loading indicator to
         // appear, then to disappear.
@@ -30,7 +30,7 @@ public static class EmailUITestContextExtensions
         // We are waiting for this exact element to appear, only with one class, that indicates that the loading is
         // happening. The loading is not always happening that's why we do it with Safely(), making sure that the
         // element either did not exist, or we waited for it to appear.
-        context.Get(By.XPath($"//div[@class='{LoadingMaskClass}']").Safely());
+        context.Exists(By.XPath($"//div[@class='{LoadingMaskClass}']").Safely());
 
         // We are checking for the loading element that contains this class, since the element gets extra classes when
         // fading away. Also checking for the element with the "loading-number" attribute, to make sure loading is
@@ -53,7 +53,7 @@ public static class EmailUITestContextExtensions
         await context.ClickReliablyOnSmtpInboxRowAndSwitchToFrame0WithRetriesAsync(emailTitle);
 
         var currentlySelectedEmail = context.Get(By.CssSelector(".emailContent p"));
-        while (!currentlySelectedEmail.Text.Contains(textToFind, StringComparison.InvariantCultureIgnoreCase))
+        while (!currentlySelectedEmail.GetTextTrimmed().Contains(textToFind, StringComparison.InvariantCultureIgnoreCase))
         {
             context.SwitchToFirstWindow();
             await context.ClickReliablyOnAsync(By.CssSelector(".unread").Within(TimeSpan.FromMinutes(2)));
@@ -157,7 +157,7 @@ public static class EmailUITestContextExtensions
         if (save)
         {
             await context.ClickReliablyOnAsync(By.ClassName("save"));
-            context.Get(By.ClassName("validation-summary-errors").Safely())?.Text?.Trim().ShouldBeNullOrEmpty();
+            context.GetText(By.ClassName("validation-summary-errors").Safely()).ShouldBeNullOrEmpty();
 
             // "SMTP" is wired in so that we don't have to reference the 'OrchardCore.Email.Smtp' package just to use
             // 'SmtpEmailProvider.TechnicalName'.
@@ -192,9 +192,7 @@ public static class EmailUITestContextExtensions
             }
             catch (NoSuchFrameException exception)
             {
-                context
-                    .Scope.AtataContext.Log
-                    .Info("Switching to frame 0 failed, smtp4dev page probably reloaded. (attempt " +
+                context.Log.Info("Switching to frame 0 failed, smtp4dev page probably reloaded. (attempt " +
                     $"{retryCount.ToTechnicalString()} out of {maxRetries.ToTechnicalString()}): {exception.Message}");
 
                 if (retryCount == maxRetries) throw;
@@ -214,6 +212,7 @@ public static class EmailUITestContextExtensions
     {
         ThrowIfSmtpServiceIsNotRunning(context);
 
+        context.SmtpServiceRunningContext.ShouldNotBeNull();
         var client = new SmtpClient();
         await client.ConnectAsync(
             context.SmtpServiceRunningContext.Host,

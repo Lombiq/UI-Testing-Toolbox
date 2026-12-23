@@ -144,13 +144,13 @@ public static class ReliabilityHelper
     /// happening on the first try or during retries, <see langword="false"/> otherwise. The second element is the
     /// <see cref="Exception"/> that was thrown by the process during the last attempt, if any.
     /// </returns>
-    public static async Task<(bool IsSuccess, Exception Exception)> DoWithRetriesAndCatchesAsync(
+    public static async Task<(bool IsSuccess, Exception? Exception)> DoWithRetriesAndCatchesAsync(
         Func<Task<bool>> processAsync,
         TimeSpan? timeout = null,
         TimeSpan? interval = null,
         CancellationToken cancellationToken = default)
     {
-        Exception exception = null;
+        Exception? exception = null;
 
         var isSuccess = (await DoWithRetriesInternalAsync(
                 async () =>

@@ -128,15 +128,15 @@ public static class ShortcutsUITestContextExtensions
     /// If creating the user with the given parameters was not successful.
     /// </exception>
     /// <returns>The <see cref="IUser"/> instance of the user just created.</returns>
-    public static async Task<IUser> CreateUserAsync(
+    public static async Task<IUser?> CreateUserAsync(
         this UITestContext context,
         string userName = TestUser.UserName,
         string password = TestUser.Password,
         string email = TestUser.Email,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true)
     {
-        IUser user = null;
+        IUser? user = null;
 
         await UsingScopeAsync(
             context,
@@ -179,7 +179,7 @@ public static class ShortcutsUITestContextExtensions
         this UITestContext context,
         string userName,
         string roleName,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -213,7 +213,7 @@ public static class ShortcutsUITestContextExtensions
         this UITestContext context,
         string permissionName,
         string roleName,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -250,7 +250,7 @@ public static class ShortcutsUITestContextExtensions
     public static Task EnableFeatureDirectlyAsync(
         this UITestContext context,
         string featureId,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -280,7 +280,7 @@ public static class ShortcutsUITestContextExtensions
     public static Task DisableFeatureDirectlyAsync(
         this UITestContext context,
         string featureId,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -289,9 +289,9 @@ public static class ShortcutsUITestContextExtensions
                 var shellFeatureManager = serviceProvider.GetRequiredService<IShellFeaturesManager>();
                 var extensionManager = serviceProvider.GetRequiredService<IExtensionManager>();
 
-                var feature = extensionManager.GetFeature(featureId);
-
-                return shellFeatureManager.DisableFeaturesAsync([feature], force: true);
+                return extensionManager.GetFeature(featureId) is { } feature
+                    ? shellFeatureManager.DisableFeaturesAsync([feature], force: true)
+                    : Task.CompletedTask;
             },
             tenant,
             activateShell);
@@ -303,7 +303,7 @@ public static class ShortcutsUITestContextExtensions
         this UITestContext context,
         string themeId,
         bool isAdmin = false,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true)
     {
         await context.EnableFeatureDirectlyAsync(themeId, tenant, activateShell);
@@ -325,10 +325,10 @@ public static class ShortcutsUITestContextExtensions
         context.EnsureValidOrchardCoreTenantScope();
         await context.EnableFeatureDirectlyAsync(FeatureToggleTestBench);
         await context.GoToRelativeUrlAsync(FeatureToggleTestBenchUrl);
-        context.Scope.Driver.PageSource.ShouldContain("The Feature Toggle Test Bench worked.");
+        context.Driver.PageSource.ShouldContain("The Feature Toggle Test Bench worked.");
         await context.DisableFeatureDirectlyAsync(FeatureToggleTestBench);
         await context.GoToRelativeUrlAsync(FeatureToggleTestBenchUrl, onlyIfNotAlreadyThere: false);
-        context.Scope.Driver.PageSource.ShouldNotContain("The Feature Toggle Test Bench worked.");
+        context.Driver.PageSource.ShouldNotContain("The Feature Toggle Test Bench worked.");
     }
 
     /// <summary>
@@ -375,7 +375,7 @@ public static class ShortcutsUITestContextExtensions
     public static Task ExecuteRecipeDirectlyAsync(
         this UITestContext context,
         string recipeName,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -465,7 +465,7 @@ public static class ShortcutsUITestContextExtensions
     public static Task SetThemeDirectlyAsync(
         this UITestContext context,
         string id,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true) =>
         UsingScopeAsync(
             context,
@@ -506,8 +506,8 @@ public static class ShortcutsUITestContextExtensions
         this UITestContext context,
         string name,
         string urlPrefix,
-        OrchardCoreSetupParameters setupParameters,
-        string featureProfile = null,
+        OrchardCoreSetupParameters? setupParameters,
+        string? featureProfile = null,
         bool enableTenantsFeature = true)
     {
         if (enableTenantsFeature)
@@ -548,9 +548,11 @@ public static class ShortcutsUITestContextExtensions
             {
                 var setupService = serviceProvider.GetRequiredService<ISetupService>();
 
-                var setupRecipes = await setupService.GetSetupRecipesAsync();
-                var recipeDescriptor = setupRecipes.First(recipe => recipe.Name == setupParameters.RecipeId);
                 var shellSettings = serviceProvider.GetRequiredService<IShellHost>().GetSettings(name);
+                var setupRecipes = await setupService.GetSetupRecipesAsync();
+                var recipeDescriptor = string.IsNullOrEmpty(setupParameters.RecipeId)
+                    ? setupRecipes.First()
+                    : setupRecipes.First(recipe => recipe.Name == setupParameters.RecipeId);
 
                 var setupContext = new SetupContext
                 {
@@ -558,7 +560,7 @@ public static class ShortcutsUITestContextExtensions
                     EnabledFeatures = null,
                     Errors = new Dictionary<string, string>(),
                     Recipe = recipeDescriptor,
-                    Properties = new Dictionary<string, object>
+                    Properties = new Dictionary<string, object?>
                     {
                         { SetupConstants.SiteName, setupParameters.SiteName },
                         { SetupConstants.AdminUsername, setupParameters.UserName },
@@ -584,15 +586,15 @@ public static class ShortcutsUITestContextExtensions
     /// <exception cref="WorkflowTypeNotFoundException">
     /// If no <see cref="WorkflowType"/> found with the given <paramref name="workflowTypeId"/>.
     /// </exception>
-    public static async Task<string> GenerateHttpEventUrlAsync(
+    public static async Task<string?> GenerateHttpEventUrlAsync(
         this UITestContext context,
         string workflowTypeId,
         string activityId,
         int tokenLifeSpan = 0,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true)
     {
-        string eventUrl = null;
+        string? eventUrl = null;
         await UsingScopeAsync(
             context,
             async serviceProvider =>
@@ -620,13 +622,13 @@ public static class ShortcutsUITestContextExtensions
     /// <summary>
     /// Retrieves the options of the given type from the current tenant's shell scope.
     /// </summary>
-    public static async Task<IOptions<T>> GetTenantOptionsAsync<T>(
+    public static async Task<IOptions<T>?> GetTenantOptionsAsync<T>(
         this UITestContext context,
-        string tenant = null,
+        string? tenant = null,
         bool activateShell = true)
         where T : class
     {
-        IOptions<T> options = null;
+        IOptions<T>? options = null;
         await UsingScopeAsync(
             context,
             serviceProvider =>
@@ -648,7 +650,7 @@ public static class ShortcutsUITestContextExtensions
     /// If not <see langword="null"/> or empty, an additional information notification is displayed with the provided
     /// HTML content.
     /// </param>
-    public static async Task SwitchToInteractiveAsync(this UITestContext context, string notificationHtml = null)
+    public static async Task SwitchToInteractiveAsync(this UITestContext context, string? notificationHtml = null)
     {
         context.EnsureValidOrchardCoreTenantScope();
 
@@ -669,7 +671,7 @@ public static class ShortcutsUITestContextExtensions
     /// page. Visiting this page enables the interactive mode flag so it can be awaited with the <see
     /// cref="WaitInteractiveModeAsync"/> extension method.
     /// </summary>
-    internal static Task EnterInteractiveModeAsync(this UITestContext context, string notificationHtml)
+    internal static Task EnterInteractiveModeAsync(this UITestContext context, string? notificationHtml)
     {
         context.Driver.SwitchTo().NewWindow(WindowType.Tab);
         context.Driver.SwitchTo().Window(context.Driver.WindowHandles[^1]);
@@ -712,7 +714,7 @@ public static class ShortcutsUITestContextExtensions
     private static Task UsingScopeAsync(
         UITestContext context,
         Func<IServiceProvider, Task> execute,
-        string tenant,
+        string? tenant,
         bool activateShell)
     {
         tenant ??= context.TenantName;
@@ -739,7 +741,7 @@ public static class ShortcutsUITestContextExtensions
     /// Executes JSON Import in the admin menu with a single <c>settings</c> step containing the provided <paramref
     /// name="settingsContent"/> which may include multiple named site settings.
     /// </summary>
-    public static Task ExecuteJsonRecipeSiteSettingsAsync(this UITestContext context, IDictionary<string, object> settingsContent)
+    public static Task ExecuteJsonRecipeSiteSettingsAsync(this UITestContext context, IDictionary<string, object?> settingsContent)
     {
         settingsContent["name"] = "settings";
         return context.ExecuteJsonRecipeAsync(settingsContent);
@@ -750,7 +752,7 @@ public static class ShortcutsUITestContextExtensions
     /// name="setting"/>.
     /// </summary>
     public static Task ExecuteJsonRecipeSiteSettingAsync<T>(this UITestContext context, T setting) =>
-        context.ExecuteJsonRecipeSiteSettingsAsync(new Dictionary<string, object> { [typeof(T).Name] = setting });
+        context.ExecuteJsonRecipeSiteSettingsAsync(new Dictionary<string, object?> { [typeof(T).Name] = setting });
 
     /// <summary>
     /// Enabled the "Shift Time - Shortcuts - Lombiq UI Testing Toolbox" feature directly.

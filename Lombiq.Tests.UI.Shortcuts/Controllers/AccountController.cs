@@ -20,7 +20,7 @@ public sealed class AccountController : Controller
     }
 
     [AllowAnonymous]
-    public async Task<IActionResult> SignInDirectly(string userName)
+    public async Task<IActionResult> SignInDirectly(string? userName = null)
     {
         if (string.IsNullOrWhiteSpace(userName)) userName = "admin";
         if (await _userManager.FindByNameAsync(userName) is not { } user) return NotFound();

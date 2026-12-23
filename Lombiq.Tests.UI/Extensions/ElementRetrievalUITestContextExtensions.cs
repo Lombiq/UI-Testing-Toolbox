@@ -33,16 +33,29 @@ public static class ElementRetrievalUITestContextExtensions
     /// Retrieves the matching element with retries within the configured timeout, also retrying if it throws <see
     /// cref="StaleElementReferenceException" />.
     /// </summary>
+    /// <remarks><para>
+    /// This method always throws if there were no results found. Use <see cref="GetMaybe"/> instead, if your <paramref
+    /// name="by"/> may return <see langword="null"/>.
+    /// </para></remarks>
     public static IWebElement Get(this UITestContext context, By by) =>
         context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
             context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)));
+
+    /// <summary>
+    /// Retrieves the matching element with retries within the configured timeout, also retrying if it throws <see
+    /// cref="StaleElementReferenceException" />.
+    /// </summary>
+    public static IWebElement? GetMaybe(this UITestContext context, By by) =>
+        context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
+                context.ExecuteLogged<IWebElement?>(nameof(Get), by, [StackTraceHidden] () =>
+                    context.CreateSearchContext().FindElement(by))); // Note: FindElement actually can return null.
 
     /// <summary>
     /// Retrieves the matching element's trimmed text content with retries within the configured timeout, also retrying
     /// if it throws <see cref="StaleElementReferenceException" />.
     /// </summary>
     public static string GetText(this UITestContext context, By by) =>
-        context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () => context.Get(by)?.GetTextTrimmed());
+        context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () => context.GetMaybe(by)?.GetTextTrimmed() ?? string.Empty);
 
     /// <summary>
     /// Retrieves all the matching elements with retries within the configured timeout, also retrying if it throws <see
@@ -62,7 +75,7 @@ public static class ElementRetrievalUITestContextExtensions
     public static ReadOnlyCollection<IWebElement> GetAllWhenOneExists(this UITestContext context, By by) =>
         context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
         {
-            context.Exists(by);
+            context.Exists(by).ShouldBeTrue();
             return context.GetAll(by);
         });
 
@@ -96,6 +109,28 @@ public static class ElementRetrievalUITestContextExtensions
             context.ExecuteLogged(nameof(Missing), by, [StackTraceHidden] () => context.CreateSearchContext().Missing(by)));
 
     /// <summary>
+    /// Verifies that the document title is not empty.
+    /// </summary>
+    /// <exception cref="ShouldAssertException">
+    /// Thrown if the <see cref="UITestContext.Driver"/> is <see langword="null"/>, or if the <see
+    /// cref="IWebDriver.Title"/> is <see langword="null"/> or whitespace. If the <paramref name="shouldContain"/> is
+    /// specified, then it's also thrown if the title doesn't contain it.
+    /// </exception>
+    /// <returns>The value of the document title.</returns>
+    public static string ShouldHaveTitle(this UITestContext context, string? shouldContain = null)
+    {
+        var title = context.Driver.Title;
+        title.ShouldNotBeNullOrWhiteSpace("The page title is empty. Possible broken layout rendering.");
+
+        if (!string.IsNullOrWhiteSpace(shouldContain))
+        {
+            title.ShouldContain(shouldContain);
+        }
+
+        return title;
+    }
+
+    /// <summary>
     /// Verifies that the current page doesn't show any validation error notifications, also retrying if it throws <see
     /// cref="StaleElementReferenceException" />.
     /// </summary>
@@ -108,7 +143,7 @@ public static class ElementRetrievalUITestContextExtensions
     /// </summary>
     /// <param name="matchText">If not <see langword="null"/> or empty, the element should contain its value.</param>
     /// <param name="within">If not <see langword="null"/>, the element will be searched for that long.</param>
-    public static void ShouldBeSuccess(this UITestContext context, string matchText = null, TimeSpan? within = null)
+    public static void ShouldBeSuccess(this UITestContext context, string? matchText = null, TimeSpan? within = null)
     {
         context.Missing(By.CssSelector(".message-warning"));
         context.Missing(By.CssSelector(".message-error"));
@@ -121,13 +156,18 @@ public static class ElementRetrievalUITestContextExtensions
     /// </summary>
     /// <param name="matchText">If not <see langword="null"/> or empty, the element should contain its value.</param>
     /// <param name="within">If not <see langword="null"/>, the element will be searched for that long.</param>
-    public static void SuccessMessageExists(this UITestContext context, string matchText = null, TimeSpan? within = null)
+    public static void SuccessMessageExists(this UITestContext context, string? matchText = null, TimeSpan? within = null)
     {
         var by = By.CssSelector(".message-success");
         if (within is { } timeSpan) by = by.Within(timeSpan);
 
-        var element = context.Get(by);
-        if (!string.IsNullOrEmpty(matchText)) element.GetTextTrimmed().ShouldContain(matchText);
+        var element = context.GetMaybe(by);
+        if (!string.IsNullOrEmpty(matchText))
+        {
+            var text = element?.GetTextTrimmed();
+            text.ShouldNotBeNullOrEmpty();
+            text.ShouldContain(matchText);
+        }
     }
 
     /// <summary>
@@ -144,10 +184,10 @@ public static class ElementRetrievalUITestContextExtensions
     /// item is converted to string, using invariant culture where possible. Also retries if it throws <see
     /// cref="StaleElementReferenceException" />.
     /// </summary>
-    public static void VerifyElementTexts(this UITestContext context, By by, params object[] toMatch)
+    public static void VerifyElementTexts(this UITestContext context, By by, params object?[] toMatch)
     {
         // Ensure content is loaded first.
-        context.DoWithRetriesOrFail(() => !string.IsNullOrEmpty(context.Get(by).Text.Trim()));
+        context.DoWithRetriesOrFail(() => !string.IsNullOrEmpty(context.GetText(by)));
 
         var dontCare = toMatch
             .Select((item, index) => item == null ? index : -1)
@@ -157,19 +197,19 @@ public static class ElementRetrievalUITestContextExtensions
 #pragma warning disable MA0185 // doesn't apply: item is an arbitrary object that can hold culture-sensitive data at runtime.
             .Select(item => item == null ? null : string.Create(CultureInfo.InvariantCulture, $"{item}"))
 #pragma warning restore MA0185
-            .Select(item => item?.Trim())
+            .Select(item => item?.Trim() ?? string.Empty)
             .ToArray();
 
         context
             .GetAll(by)
-            .Select((element, index) => dontCare.Contains(index) ? null : element.GetTextTrimmed())
+            .Select((element, index) => dontCare.Contains(index) ? string.Empty : element.GetTextTrimmed())
             .ToArray()
             .ShouldBe(target);
     }
 
     /// <inheritdoc cref="VerifyElementTexts(UITestContext, By, object[])"/>
-    public static void VerifyElementTexts(this UITestContext context, By by, IEnumerable<object> toMatch) =>
-        VerifyElementTexts(context, by, toMatch is object[] array ? array : toMatch.ToArray());
+    public static void VerifyElementTexts(this UITestContext context, By by, IEnumerable<object?> toMatch) =>
+        VerifyElementTexts(context, by, toMatch is object?[] array ? array : toMatch.ToArray());
 
     private static IExtendedSearchContext CreateSearchContext(this UITestContext context)
     {

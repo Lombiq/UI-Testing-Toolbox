@@ -1,5 +1,3 @@
-#nullable enable
-
 using Deque.AxeCore.Commons;
 using Lombiq.Tests.UI.Services;
 using Shouldly;

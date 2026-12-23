@@ -19,7 +19,7 @@ public static class TypedRouteUITestContextExtensions
     public static Task GoToAsync<TController>(
         this UITestContext context,
         Expression<Action<TController>> actionExpression,
-        params (string Key, object Value)[] additionalArguments)
+        params (string Key, object? Value)[] additionalArguments)
         where TController : ControllerBase =>
         context.GoToRelativeUrlAsync(context.GetRelativeUrlOfAction(actionExpression, additionalArguments));
 
@@ -30,7 +30,7 @@ public static class TypedRouteUITestContextExtensions
     public static Task GoToAsync<TController>(
         this UITestContext context,
         Expression<Func<TController, Task>> actionExpressionAsync,
-        params (string Key, object Value)[] additionalArguments)
+        params (string Key, object? Value)[] additionalArguments)
         where TController : ControllerBase =>
         context.GoToRelativeUrlAsync(context.GetRelativeUrlOfAction(actionExpressionAsync, additionalArguments));
 
@@ -42,7 +42,7 @@ public static class TypedRouteUITestContextExtensions
     public static string GetRelativeUrlOfAction<TController>(
         this UITestContext context,
         Expression<Action<TController>> actionExpression,
-        params (string Key, object Value)[] additionalArguments)
+        params (string Key, object? Value)[] additionalArguments)
         where TController : ControllerBase
     {
         using var serviceProvider = CreateServiceProvider(context);
@@ -61,7 +61,7 @@ public static class TypedRouteUITestContextExtensions
     public static string GetRelativeUrlOfAction<TController>(
         this UITestContext context,
         Expression<Func<TController, Task>> actionExpressionAsync,
-        params (string Key, object Value)[] additionalArguments)
+        params (string Key, object? Value)[] additionalArguments)
         where TController : ControllerBase
     {
         using var serviceProvider = CreateServiceProvider(context);
@@ -80,7 +80,7 @@ public static class TypedRouteUITestContextExtensions
     public static Uri GetAbsoluteUrlOfAction<TController>(
         this UITestContext context,
         Expression<Action<TController>> actionExpression,
-        params (string Key, object Value)[] additionalArguments)
+        params (string Key, object? Value)[] additionalArguments)
         where TController : ControllerBase =>
         context.GetAbsoluteUri(context.GetRelativeUrlOfAction(actionExpression, additionalArguments));
 
@@ -91,7 +91,7 @@ public static class TypedRouteUITestContextExtensions
     public static Uri GetAbsoluteUrlOfAction<TController>(
         this UITestContext context,
         Expression<Func<TController, Task>> actionExpressionAsync,
-        params (string Key, object Value)[] additionalArguments)
+        params (string Key, object? Value)[] additionalArguments)
         where TController : ControllerBase =>
         context.GetAbsoluteUri(context.GetRelativeUrlOfAction(actionExpressionAsync, additionalArguments));
 

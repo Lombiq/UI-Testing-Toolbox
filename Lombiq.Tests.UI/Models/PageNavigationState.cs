@@ -13,12 +13,12 @@ namespace Lombiq.Tests.UI.Models;
 /// </summary>
 public class PageNavigationState : IWebContentState
 {
-    private readonly IWebElement _root;
+    private readonly IWebElement? _root;
 
-    public PageNavigationState(IWebElement root) => _root = root;
+    public PageNavigationState(IWebElement? root) => _root = root;
 
     public PageNavigationState(UITestContext context)
-        : this(context.Get(By.TagName("html").OfAnyVisibility().Safely()))
+        : this(context.GetMaybe(By.TagName("html").OfAnyVisibility().Safely()))
     {
     }
 

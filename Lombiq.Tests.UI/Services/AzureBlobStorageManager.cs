@@ -42,8 +42,8 @@ public sealed class AzureBlobStorageManager : IAsyncDisposable
     [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "False positive.")]
     private readonly CancellationTokenSource _cancellationTokenSource = new();
     private int _folderId;
-    private string _basePath;
-    private BlobContainerClient _blobContainer;
+    private string? _basePath;
+    private BlobContainerClient _blobContainer = null!; // Initialized in SetupBlobStorageAsync.
     private bool _isDisposed;
 
     static AzureBlobStorageManager()
@@ -52,7 +52,7 @@ public sealed class AzureBlobStorageManager : IAsyncDisposable
         _portLeaseManager = new PortLeaseManager(14000 + agentIndexTimesHundred, 14099 + agentIndexTimesHundred);
     }
 
-    public AzureBlobStorageManager(AzureBlobStorageConfiguration configuration) => _configuration = configuration;
+    private AzureBlobStorageManager(AzureBlobStorageConfiguration configuration) => _configuration = configuration;
 
     public async Task<AzureBlobStorageRunningContext> SetupBlobStorageAsync()
     {
@@ -77,7 +77,7 @@ public sealed class AzureBlobStorageManager : IAsyncDisposable
             {
                 var blobUrl = blobClient.Name[(blobClient.Name.IndexOf('/', StringComparison.OrdinalIgnoreCase) + 1)..];
 
-                var blobDirectoryPath = Path.GetDirectoryName(blobUrl);
+                var blobDirectoryPath = Path.GetDirectoryName(blobUrl) ?? string.Empty;
                 var tenantDirectoryName = blobDirectoryPath.Contains(Path.DirectorySeparatorChar)
                     ? blobDirectoryPath[..blobDirectoryPath.IndexOf(Path.DirectorySeparatorChar)]
                     : blobDirectoryPath;
@@ -158,4 +158,12 @@ public sealed class AzureBlobStorageManager : IAsyncDisposable
 
     private static string SitesDirectoryPath(string snapshotDirectoryPath) =>
         Path.Combine(Path.GetFullPath(snapshotDirectoryPath), "App_Data", "Sites");
+
+    public static async Task<(AzureBlobStorageManager Manager, AzureBlobStorageRunningContext Context)> CreateAsync(
+        OrchardCoreUITestExecutorConfiguration configuration)
+    {
+        var manager = new AzureBlobStorageManager(configuration.AzureBlobStorageConfiguration);
+        var context = await manager.SetupBlobStorageAsync();
+        return (manager, context);
+    }
 }

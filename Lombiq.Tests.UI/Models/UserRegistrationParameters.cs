@@ -1,5 +1,3 @@
-#nullable enable
-
 using Atata;
 using Lombiq.Tests.UI.Constants;
 using Lombiq.Tests.UI.Extensions;
@@ -32,7 +30,7 @@ public record UserRegistrationParameters(
         }
 
         if (checkPrivacyConsent &&
-            context.Get(By.Id("RegisterUserForm_RegistrationCheckbox").Safely()) is { } privacyPolicyAgreement)
+            context.GetMaybe(By.Id("RegisterUserForm_RegistrationCheckbox").Safely()) is { } privacyPolicyAgreement)
         {
             privacyPolicyAgreement.Click();
         }

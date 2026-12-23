@@ -1,4 +1,3 @@
-#nullable enable
 using AngleSharp.Html.Parser;
 using OpenQA.Selenium;
 using System;

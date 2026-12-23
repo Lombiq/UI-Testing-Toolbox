@@ -14,6 +14,6 @@ public class FakeViewCompilerProvider : IViewCompilerProvider
     public IViewCompiler GetCompiler() =>
         _services
             .GetServices<IViewCompilerProvider>()
-            .FirstOrDefault()
+            .First()
             .GetCompiler();
 }

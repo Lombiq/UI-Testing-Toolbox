@@ -49,7 +49,7 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
     /// don't recommend hard-coding the token.
     /// </para>
     /// </remarks>
-    protected virtual string CloudflareApiToken => TestConfigurationManager.GetConfiguration("CloudflareApiToken");
+    protected virtual string? CloudflareApiToken => TestConfigurationManager.GetConfiguration("CloudflareApiToken");
 
     protected CloudflareRemoteUITestBase(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper) =>
@@ -69,7 +69,7 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
         "AsyncFixer01:Unnecessary async/await usage",
         Justification = "Explicit awaits are necessary here, to reliably access the stack trace, as needed by the UITestManifest.")]
     [SuppressMessage("Style", "IDE0200:Remove unnecessary lambda expression", Justification = "Same.")]
-    public override async Task RunAsync()
+    public override Task RunAsync()
     {
         if (string.IsNullOrEmpty(CloudflareApiToken))
         {
@@ -77,17 +77,15 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
                 "No Cloudflare API token is set, thus skipping the IP Access Rule setup. Note that Cloudflare might " +
                 "reject automated requests with HTTP 403s.");
 
-            await base.RunAsync();
+            return base.RunAsync();
         }
-        else
-        {
-            await CloudflareHelper.ExecuteWrappedInIpAccessRuleManagementAsync(
-                async () => await base.RunAsync(),
-                CloudflareAccountId,
-                CloudflareApiToken,
-                _testOutputHelper,
-                TestContext.Current.CancellationToken);
-        }
+
+        return CloudflareHelper.ExecuteWrappedInIpAccessRuleManagementAsync(
+            async () => await base.RunAsync(),
+            CloudflareAccountId,
+            CloudflareApiToken,
+            _testOutputHelper,
+            TestContext.Current.CancellationToken);
     }
 
     private Task OnAssertCloudflareErrorPageAsync(UITestContext context)

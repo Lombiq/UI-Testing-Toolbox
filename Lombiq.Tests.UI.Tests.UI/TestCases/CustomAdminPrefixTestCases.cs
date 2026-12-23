@@ -32,7 +32,7 @@ public static class CustomAdminPrefixTestCases
                 // snapshot with other tests if this one ends up running first. This is necessary because the
                 // AdminUrlPrefix is saved to the DB by the OrchardCore.AdminMenu feature, like for the admin menu's
                 // Blog item; we don't want the other tests to use that.
-                var originalSetupOperation = configuration.SetupConfiguration.SetupOperation;
+                var originalSetupOperation = configuration.SetupConfiguration.SetupOperation!;
                 configuration.SetupConfiguration.SetupOperation = context => originalSetupOperation(context);
 
                 return Task.CompletedTask;

@@ -13,10 +13,10 @@ public class TimeShiftController : Controller
 
     public TimeShiftController(IClock clock) => _clock = clock;
 
-    public IActionResult Set(double days, double seconds) =>
+    public IActionResult Set(double days = 0, double seconds = 0) =>
         SetInner(_ => TimeSpan.FromDays(days) + TimeSpan.FromSeconds(seconds));
 
-    public IActionResult Add(double days, double seconds) =>
+    public IActionResult Add(double days = 0, double seconds = 0) =>
         SetInner(current => current + TimeSpan.FromDays(days) + TimeSpan.FromSeconds(seconds));
 
     private IActionResult SetInner(Func<TimeSpan, TimeSpan> edit) =>
