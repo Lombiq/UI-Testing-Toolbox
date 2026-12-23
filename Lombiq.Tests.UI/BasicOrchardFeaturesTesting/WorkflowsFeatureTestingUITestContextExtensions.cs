@@ -90,7 +90,7 @@ public static class WorkflowsFeatureTestingUITestContextExtensions
                         .Url
                         .Replace("%20", " ")
                         .Replace('+', ' ')
-                        .Contains("Options.Search=" + testWorkflowName) == true),
+                        .Contains("Options.Search=" + testWorkflowName)),
                     TimeSpan.FromMinutes(1));
 
                 await context.ClickReliablyOnAsync(By.XPath("//a[text()='Test workflow']/following-sibling::a[contains(@href, 'Instances')]"));

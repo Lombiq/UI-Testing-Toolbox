@@ -6,7 +6,6 @@ using Lombiq.Tests.UI.Exceptions;
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Models;
 using Lombiq.Tests.UI.Services;
-using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.IO;
