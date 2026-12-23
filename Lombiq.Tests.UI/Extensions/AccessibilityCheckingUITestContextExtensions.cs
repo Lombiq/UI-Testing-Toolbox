@@ -96,7 +96,7 @@ public static class AccessibilityCheckingUITestContextExtensions
         this UITestContext context,
         Action<AxeBuilder>? axeBuilderConfigurator = null)
     {
-        var axeBuilder = new AxeBuilder(context.Scope.Driver);
+        var axeBuilder = new AxeBuilder(context.Driver);
         context.Configuration.AccessibilityCheckingConfiguration.AxeBuilderConfigurator.Invoke(axeBuilder);
         axeBuilderConfigurator?.Invoke(axeBuilder);
         return axeBuilder.Analyze();

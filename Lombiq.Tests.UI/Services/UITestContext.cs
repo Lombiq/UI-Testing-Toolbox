@@ -317,7 +317,7 @@ public sealed class UITestContext : IAsyncDisposable
 
         if (context.IsBrowserConfigured)
         {
-            context._biDirectionalDriver = await context.Scope.Driver.AsBiDiAsync(cancellationToken: token);
+            context._biDirectionalDriver = await context.Driver.AsBiDiAsync(cancellationToken: token);
 
             // We intentionally don't pass the UITestContext to these callbacks: The callbacks are called asynchronously
             // by the browser (and Selenium), and e.g. the current URL can change between when a JS exception was thrown
