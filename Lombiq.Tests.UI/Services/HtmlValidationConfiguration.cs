@@ -44,7 +44,7 @@ public class HtmlValidationConfiguration
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".htmlvalidate.json") is { } rootConfiguration && File.Exists(rootConfiguration)
             ? rootConfiguration
             : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "default.htmlvalidate.json"),
-        HtmlValidatePackageVersion = "11.24.0",
+        HtmlValidatePackageVersion = "11.27.0",
     };
 
     /// <summary>
