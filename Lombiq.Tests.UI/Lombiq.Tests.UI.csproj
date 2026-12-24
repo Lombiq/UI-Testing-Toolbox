@@ -56,7 +56,7 @@
     <PackageReference Include="OrchardCore.Recipes.Core" Version="$(OrchardCoreVersion)" />
     <PackageReference Include="OrchardCore.Workflows" Version="$(OrchardCoreVersion)" />
     <PackageReference Include="Sarif.Sdk" Version="5.10.0" />
-    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   
 
