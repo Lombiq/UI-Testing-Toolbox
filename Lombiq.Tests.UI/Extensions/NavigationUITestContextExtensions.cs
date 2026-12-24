@@ -374,8 +374,8 @@ public static class NavigationUITestContextExtensions
     /// </summary>
     public static Task ClickReliablyOnIfExistsAsync(this UITestContext context, By by, int maxTries = 3) =>
         context.Get(by.Safely()) is { } element
-        ? element.ClickReliablyAsync(context, by, maxTries)
-        : Task.CompletedTask;
+            ? element.ClickReliablyAsync(context, by, maxTries)
+            : Task.CompletedTask;
 
     /// <summary>
     /// Reliably clicks on the link identified by the given text with <see

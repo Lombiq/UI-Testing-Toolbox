@@ -68,12 +68,12 @@ public static class WebDriverFactory
             // root too.
             if (OperatingSystem.IsLinux())
             {
-                var linuxEdgeVersion = "159.0.4402.55";
+                var linuxEdgeVersion = "159.0.4402.72";
                 options.BrowserVersion = linuxEdgeVersion;
             }
             else if (OperatingSystem.IsWindows())
             {
-                var windowsEdgeVersion = "159.0.4402.55";
+                var windowsEdgeVersion = "159.0.4402.78";
                 options.BrowserVersion = windowsEdgeVersion;
             }
             else if (!OperatingSystem.IsMacOS())
@@ -149,10 +149,7 @@ public static class WebDriverFactory
         return driverOptions;
     }
 
-    private static TDriverOptions SetCommonChromiumOptions<TDriverOptions>(
-        this TDriverOptions options,
-        BrowserConfiguration configuration)
-        where TDriverOptions : ChromiumOptions
+    private static void SetCommonChromiumOptions(this ChromiumOptions options, BrowserConfiguration configuration)
     {
         // For a list of all switches see https://peter.sh/experiments/chromium-command-line-switches/. Also see
         // https://github.com/GoogleChrome/chrome-launcher/blob/main/docs/chrome-flags-for-tools.md for recommended
@@ -353,8 +350,6 @@ public static class WebDriverFactory
         // Set the download path to inside the context-specific temp directory to avoid clashes from parallel tests, and
         // to make it available for test dumps.
         options.AddUserProfilePreference("download.default_directory", PrepareDownloadDirectory(configuration));
-
-        return options;
     }
 
     private static TDriver SetCommonTimeouts<TDriver>(this TDriver driver, TimeSpan pageLoadTimeout)

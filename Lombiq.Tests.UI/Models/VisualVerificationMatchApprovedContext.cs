@@ -32,18 +32,18 @@ public partial class VisualVerificationMatchApprovedContext
         BrowserName = context.Driver.As<IHasCapabilities>().Capabilities.GetCapability("browserName") as string;
 
         BaselineImageFileName = configuration.BaselineFileNameFormatter(configuration, this);
-        BaselineImageResourceName = $"{testFrame.MethodInfo.DeclaringType!.Namespace}.{BaselineImageFileName}.png";
+        BaselineImageResourceName = $"{testFrame.MethodInfo.DeclaringType.Namespace}.{BaselineImageFileName}.png";
 
         var testSourceDirectoryPath = Path.GetDirectoryName(testFrame.GetFileName());
         if (!string.IsNullOrEmpty(testSourceDirectoryPath))
         {
-            BaselineImagePath = Path.Combine(testSourceDirectoryPath!, $"{BaselineImageFileName}.png");
+            BaselineImagePath = Path.Combine(testSourceDirectoryPath, $"{BaselineImageFileName}.png");
         }
     }
 
     private static string GetModuleName(EnhancedStackFrame frame)
     {
-        var currentMethod = frame.MethodInfo.DeclaringType!;
+        var currentMethod = frame.MethodInfo.DeclaringType;
         string moduleName;
 
         // This is required to retrieve the class from the inheritance chain where the method was declared but not
@@ -68,7 +68,7 @@ public partial class VisualVerificationMatchApprovedContext
     // Because of the inheritance, the method name gets some decoration in stack trace.
     private static string GetMethodName(EnhancedStackFrame frame)
     {
-        var methodName = frame.MethodInfo.Name!;
+        var methodName = frame.MethodInfo.Name;
         var inheritedMethod = InheritedMethod;
         if (inheritedMethod.IsMatch(methodName))
         {

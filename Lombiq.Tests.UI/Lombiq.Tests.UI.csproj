@@ -38,7 +38,7 @@
 
   <ItemGroup>
     <PackageReference Include="AngleSharp.XPath" Version="2.0.10" />
-    <PackageReference Include="Atata" Version="4.0.1" />
+    <PackageReference Include="Atata" Version="4.1.0" />
     <PackageReference Include="Atata.Bootstrap" Version="4.0.0" />
     <PackageReference Include="Atata.HtmlValidation" Version="4.0.0" />
     <PackageReference Include="Atata.WebDriverExtras" Version="4.1.0" />
@@ -55,8 +55,8 @@
     <PackageReference Include="OrchardCore.Logging.NLog" Version="$(OrchardCoreVersion)" />
     <PackageReference Include="OrchardCore.Recipes.Core" Version="$(OrchardCoreVersion)" />
     <PackageReference Include="OrchardCore.Workflows" Version="$(OrchardCoreVersion)" />
-    <PackageReference Include="Sarif.Sdk" Version="5.9.0" />
-    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+    <PackageReference Include="Sarif.Sdk" Version="5.10.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   
 
