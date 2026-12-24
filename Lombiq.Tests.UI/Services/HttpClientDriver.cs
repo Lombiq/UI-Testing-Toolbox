@@ -19,7 +19,9 @@ public sealed class HttpClientDriver : IWebDriver, IExtendedSearchContext
 
     public string Url
     {
-        get => _url;
+        get =>
+            _url;
+
         set
         {
             _url = value;

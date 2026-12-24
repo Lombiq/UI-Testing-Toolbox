@@ -31,7 +31,9 @@ public sealed class AtataScope : IDisposable
 
     public Uri BaseUri
     {
-        get => _baseUri;
+        get =>
+            _baseUri;
+
         set
         {
             ArgumentNullException.ThrowIfNull(value);

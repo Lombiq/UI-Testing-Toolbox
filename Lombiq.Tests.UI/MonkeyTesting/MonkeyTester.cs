@@ -87,8 +87,8 @@ internal sealed class MonkeyTester
         {
             Log.Info(
                 !pageTestInfo.HasTimeToTest
-                ? $"Available monkey testing time for \"{pageTestInfo.SanitizedUrl}\" is up and thus testing is complete."
-                : $"Navigated to \"{pageTestInfo.Url}\" that should not be tested.");
+                    ? $"Available monkey testing time for \"{pageTestInfo.SanitizedUrl}\" is up and thus testing is complete."
+                    : $"Navigated to \"{pageTestInfo.Url}\" that should not be tested.");
         }
 
         return canTest;
