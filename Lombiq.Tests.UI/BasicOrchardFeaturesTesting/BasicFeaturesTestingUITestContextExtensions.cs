@@ -262,10 +262,11 @@ public static class BasicFeaturesTestingUITestContextExtensions
             {
                 await context.GoToDashboardAsync();
 
-                await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(() =>
-                    context.SelectFromBootstrapDropdownReliablyAsync(
+                await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(
+                    () => context.SelectFromBootstrapDropdownReliablyAsync(
                         context.Get(By.Id("navbarDropdown")),
-                        By.XPath("//button[contains(@class, 'dropdown-item') and contains(., 'Log off')]")));
+                        By.XPath("//button[contains(@class, 'dropdown-item') and contains(., 'Log off')]")),
+                    getCustomMessage: _ => "Couldn't log out within the time limit.");
 
                 (await context.GetCurrentUserNameAsync()).ShouldBeNullOrEmpty();
             });

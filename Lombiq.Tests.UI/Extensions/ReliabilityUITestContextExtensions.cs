@@ -73,7 +73,8 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Func<Task> processAsync,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null)
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null)
     {
         var navigationState = context.AsPageNavigationState();
 
@@ -94,7 +95,8 @@ public static class ReliabilityUITestContextExtensions
                 return navigationState.CheckIfNavigationHasOccurred();
             },
             timeout,
-            interval);
+            interval,
+            getCustomMessage);
     }
 
     /// <summary>

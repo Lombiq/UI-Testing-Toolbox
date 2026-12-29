@@ -69,7 +69,9 @@ public static class NavigationUITestContextExtensions
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
 
                 // Navigation can sometimes not happen on the first try.
-                await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(() => context.Driver.Navigate().GoToUrlAsync(absoluteUri));
+                await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(
+                    () => context.Driver.Navigate().GoToUrlAsync(absoluteUri),
+                    getCustomMessage: _ => $"Failed to go to {absoluteUri} within the time limit.");
 
                 await context.Configuration.Events.AfterNavigation
                     .InvokeAsync<NavigationEventHandler>(eventHandler => eventHandler(context, absoluteUri));
@@ -405,9 +407,10 @@ public static class NavigationUITestContextExtensions
 
         // If selected HTML element is <a> and it points to the current page, then waiting for URL change will time out.
         // In this special case we want to look for the page's navigation state instead.
+        var href = element.GetAttribute("href");
         var isElementLinkToCurrentPage =
             element.TagName == TagNames.A &&
-            context.GetAbsoluteUri(element.GetAttribute("href")).AbsolutePath == context.GetCurrentUri().AbsolutePath;
+            context.GetAbsoluteUri(href).AbsolutePath == context.GetCurrentUri().AbsolutePath;
 
         // Forms can implicitly direct to their own page, so waiting for navigation is more reliable.
         var isElementFormSubmitButton =
@@ -420,13 +423,15 @@ public static class NavigationUITestContextExtensions
 
         if (isElementLinkToCurrentPage || isElementFormSubmitButton)
         {
-            await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(clickOnlyOnceAsync, timeout, interval);
+            await context.DoWithRetriesUntilNavigationHasOccurredOrFailAsync(clickOnlyOnceAsync, timeout, interval, _ =>
+                $"Couldn't click on {by} (href: {href}) or it didn't result in navigation within the time limit " +
+                $"(current URL: {context.GetCurrentUri()}).");
         }
         else
         {
             await context.DoWithRetriesUntilUrlChangeOrFailAsync(clickOnlyOnceAsync, timeout, interval, _ =>
-                $"Couldn't click on {by} or it didn't result in a URL change within the time limit (current URL: " +
-                $"{context.GetCurrentUri()}).");
+                $"Couldn't click on {by} (href: {href}) or it didn't result in a URL change within the time limit " +
+                $"(current URL: {context.GetCurrentUri()}).");
         }
 
         context.WaitForPageLoad();
