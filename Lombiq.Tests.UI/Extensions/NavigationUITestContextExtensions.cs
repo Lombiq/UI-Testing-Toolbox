@@ -424,7 +424,9 @@ public static class NavigationUITestContextExtensions
         }
         else
         {
-            await context.DoWithRetriesUntilUrlChangeOrFailAsync(clickOnlyOnceAsync, timeout, interval);
+            await context.DoWithRetriesUntilUrlChangeOrFailAsync(clickOnlyOnceAsync, timeout, interval, _ =>
+                $"Couldn't click on {by} or it didn't result in a URL change within the time limit (current URL: " +
+                $"{context.GetCurrentUri()}).");
         }
 
         context.WaitForPageLoad();

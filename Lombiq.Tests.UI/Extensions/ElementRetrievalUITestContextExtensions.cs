@@ -187,7 +187,9 @@ public static class ElementRetrievalUITestContextExtensions
     public static void VerifyElementTexts(this UITestContext context, By by, params object?[] toMatch)
     {
         // Ensure content is loaded first.
-        context.DoWithRetriesOrFail(() => !string.IsNullOrEmpty(context.GetText(by)));
+        context.DoWithRetriesOrFail(
+            () => !string.IsNullOrEmpty(context.GetText(by)),
+            getCustomMessage: _ => $"Couldn't find element matching {by}, or it's inner text is empty.");
 
         var dontCare = toMatch
             .Select((item, index) => item == null ? index : -1)

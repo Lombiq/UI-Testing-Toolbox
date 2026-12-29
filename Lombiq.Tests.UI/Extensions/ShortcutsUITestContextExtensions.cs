@@ -660,8 +660,14 @@ public static class ShortcutsUITestContextExtensions
 
         if (context.Driver.WindowHandles.Count > 1)
         {
-            context.Driver.Close();
-            context.DoWithRetriesOrFail(() => context.Driver.WindowHandles.Count == 1);
+            context.DoWithRetriesOrFail(
+                () =>
+                {
+                    context.SwitchToLastWindow();
+                    context.Driver.Close();
+                    return context.Driver.WindowHandles.Count == 1;
+                },
+                getCustomMessage: _ => "Couldn't close all additional browser windows within the time limit.");
             context.SwitchToFirstWindow();
         }
     }

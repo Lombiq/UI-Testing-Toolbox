@@ -77,7 +77,8 @@ public static class MediaOperationsTestingUITestContextExtensions
                     () => Task.FromResult(context.Exists(By
                         .XPath("//div[contains(@class, 'alert-info') and contains(.,'This folder is empty')]")
                         .Safely())),
-                    timeout: TimeSpan.FromMinutes(2));
+                    timeout: TimeSpan.FromMinutes(2),
+                    getCustomMessage: _ => "The folder wasn't created within the time limit.");
 
                 context.UploadSamplePngByIdOfAnyVisibility("fileupload");
                 context.UploadSamplePdfByIdOfAnyVisibility("fileupload");

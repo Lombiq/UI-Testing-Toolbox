@@ -150,7 +150,8 @@ public static class NavigationWebElementExtensions
         context.DoWithRetriesUntilUrlChangeOrFailAsync(
             () => element.ClickReliablyAsync(context),
             timeout,
-            interval);
+            interval,
+            _ => $"Clicking on the element didn't cause a URL change (current URL: {context.GetCurrentUri()}).");
 
     /// <summary>
     /// Clicks the given element with a JavaScript <c>click()</c>. This can work when <see

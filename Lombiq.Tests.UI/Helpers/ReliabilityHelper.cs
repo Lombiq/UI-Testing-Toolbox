@@ -65,8 +65,11 @@ public static class ReliabilityHelper
         Func<bool> process,
         TimeSpan? timeout = null,
         TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null,
         CancellationToken cancellationToken = default) =>
-        ThrowTimeoutExceptionIfNotSuccess(DoWithRetriesInternal(process, timeout, interval, cancellationToken));
+        ThrowTimeoutExceptionIfNotSuccess(
+            DoWithRetriesInternal(process, timeout, interval, cancellationToken),
+            getCustomMessage);
 
     /// <summary>
     /// Executes the async process repeatedly while it's not successful, with the given timeout and retry intervals. If
@@ -92,8 +95,11 @@ public static class ReliabilityHelper
         Func<Task<bool>> processAsync,
         TimeSpan? timeout = null,
         TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null,
         CancellationToken cancellationToken = default) =>
-        ThrowTimeoutExceptionIfNotSuccess(await DoWithRetriesInternalAsync(processAsync, timeout, interval, cancellationToken));
+        ThrowTimeoutExceptionIfNotSuccess(
+            await DoWithRetriesInternalAsync(processAsync, timeout, interval, cancellationToken),
+            getCustomMessage);
 
     /// <summary>
     /// Executes the process repeatedly while it's not successful, with the given timeout and retry intervals.
@@ -203,8 +209,9 @@ public static class ReliabilityHelper
         Func<Task<bool>> processAsync,
         TimeSpan? timeout = null,
         TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null,
         CancellationToken cancellationToken = default) =>
-            DoWithRetriesOrFailAsync(_retryIfStaleProcess(processAsync), timeout, interval, cancellationToken);
+            DoWithRetriesOrFailAsync(_retryIfStaleProcess(processAsync), timeout, interval, getCustomMessage, cancellationToken);
 
     /// <summary>
     /// Executes the process and retries if an element becomes stale (<see cref="StaleElementReferenceException"/>).
@@ -264,8 +271,9 @@ public static class ReliabilityHelper
         Func<Task<bool>> processAsync,
         TimeSpan? timeout = null,
         TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null,
         CancellationToken cancellationToken = default) =>
-            DoWithRetriesOrFailAsync(_retryIfNotStaleProcess(processAsync), timeout, interval, cancellationToken);
+            DoWithRetriesOrFailAsync(_retryIfNotStaleProcess(processAsync), timeout, interval, getCustomMessage, cancellationToken);
 
     /// <summary>
     /// Executes the process and retries if no element is stale (<see cref="StaleElementReferenceException"/>).
@@ -352,12 +360,18 @@ public static class ReliabilityHelper
         return (await wait.UntilAsync(_ => processAsync(), cancellationToken), wait);
     }
 
-    private static void ThrowTimeoutExceptionIfNotSuccess((bool IsSuccess, IWait<object> Wait) retriesResult)
+    private static void ThrowTimeoutExceptionIfNotSuccess(
+        (bool IsSuccess, IWait<object> Wait) retriesResult,
+        Func<IWait<object>, string?>? getCustomMessage = null)
     {
         if (retriesResult.IsSuccess) return;
 
+        var customMessage = getCustomMessage?.Invoke(retriesResult.Wait)?.Trim() is { Length: > 0 } customMessageResult
+            ? $" Additional Information:\n{customMessageResult}"
+            : string.Empty;
+
         throw new TimeoutException(
             $"The process didn't succeed with retries before timing out (timeout: {retriesResult.Wait.Timeout}, " +
-            $"polling interval: {retriesResult.Wait.PollingInterval}.");
+            $"polling interval: {retriesResult.Wait.PollingInterval}).{customMessage}");
     }
 }

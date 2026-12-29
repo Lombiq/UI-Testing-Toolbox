@@ -75,7 +75,9 @@ public static class FormUITestContextExtensions
                         .GetValue() == expectedHtml);
                 },
                 timeout,
-                interval));
+                interval,
+                _ => $"Couldn't fill in the Trumbowyg editor {by} with the text \"{text}\" or it " +
+                    $"didn't match the expected HTML \"{expectedHtml}\"."));
     }
 
     public static async Task ClickAndFillInWithScriptAsync(
@@ -195,7 +197,8 @@ public static class FormUITestContextExtensions
                             : value == text);
                 },
                 timeout,
-                interval));
+                interval,
+                _ => $"Couldn't fill in the editor {by} with the text \"{text}\"."));
     }
 
     /// <summary>
@@ -223,7 +226,8 @@ public static class FormUITestContextExtensions
             () => context.RetryIfStaleOrFailAsync(
                 () => Task.FromResult(!string.IsNullOrEmpty(TryFillElement(context, by, text).GetValue())),
                 timeout,
-                interval));
+                interval,
+                _ => $"Couldn't fill in the editor {by} with the text \"{text}\" or the final result is blank."));
 
     /// <summary>
     /// Fills a CodeMirror editor with the given text, and retries if the value doesn't stick.
@@ -254,7 +258,8 @@ public static class FormUITestContextExtensions
                 return Task.FromResult(codeMirrorEditor.GetTextAreaOfAnyVisibility().GetValue() == text);
             },
             timeout,
-            interval));
+            interval,
+            _ => $"Couldn't fill in the CodeMirror editor {by} with the text \"{text}\"."));
 
     private static IWebElement GetTextAreaOfAnyVisibility(this IWebElement element) =>
         element.Get(By.CssSelector("textarea").OfAnyVisibility()).ShouldNotBeNull();
@@ -304,7 +309,8 @@ public static class FormUITestContextExtensions
                 return Task.FromResult(title != defaultTitle);
             },
             timeout,
-            interval);
+            interval,
+            getCustomMessage: _ => "Couldn't get the selected tab text within the time limit.");
 
         return title;
     }

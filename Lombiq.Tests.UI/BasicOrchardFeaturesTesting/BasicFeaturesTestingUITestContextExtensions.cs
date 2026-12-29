@@ -295,7 +295,9 @@ public static class BasicFeaturesTestingUITestContextExtensions
                 await parameters.RegisterAsync(context, navigate: false);
 
                 var registerUrl = context.GetAbsoluteUri(UserRegistrationParameters.DefaultUrl).AbsoluteUri;
-                context.DoWithRetriesOrFail(() => !registerUrl.EqualsOrdinalIgnoreCase(context.GetCurrentUri().AbsoluteUri));
+                context.DoWithRetriesOrFail(
+                    () => !registerUrl.EqualsOrdinalIgnoreCase(context.GetCurrentUri().AbsoluteUri),
+                    getCustomMessage: _ => $"Didn't leave the registration URL ({registerUrl}) within the time limit.");
 
                 (await context.GetCurrentUserNameAsync()).ShouldBe(parameters.UserName);
                 await context.SignOutDirectlyAsync();
