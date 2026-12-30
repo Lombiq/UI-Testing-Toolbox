@@ -34,12 +34,16 @@ public static class ElementRetrievalUITestContextExtensions
     /// cref="StaleElementReferenceException" />.
     /// </summary>
     /// <remarks><para>
-    /// This method always throws if there were no results found. Use <see cref="GetMaybe"/> instead, if your <paramref
-    /// name="by"/> may return <see langword="null"/>.
+    /// This method always throws if there were no results found. (In theory <see cref="IWebElement.FindElement"/>
+    /// should never return <see langword="null" />, although some drivers still do so we are throwing <see
+    /// cref="ShouldAssertException"/> when that happens.) Use <see cref="GetMaybe"/> instead, if your <paramref
+    /// name="by"/> is allowed to return <see langword="null"/>.
     /// </para></remarks>
     public static IWebElement Get(this UITestContext context, By by) =>
-        context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
-            context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)));
+        context
+            .RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
+                context.ExecuteLogged(nameof(Get), by, [StackTraceHidden] () => context.CreateSearchContext().FindElement(by)))
+            .ShouldNotBeNull($"Couldn't find element for {by}");
 
     /// <summary>
     /// Retrieves the matching element with retries within the configured timeout, also retrying if it throws <see
@@ -47,7 +51,7 @@ public static class ElementRetrievalUITestContextExtensions
     /// </summary>
     public static IWebElement? GetMaybe(this UITestContext context, By by) =>
         context.RetrieveWithRetriesIfStaleOrFail([StackTraceHidden] () =>
-                context.ExecuteLogged<IWebElement?>(nameof(Get), by, [StackTraceHidden] () =>
+                context.ExecuteLogged<IWebElement?>(nameof(GetMaybe), by, [StackTraceHidden] () =>
                     context.CreateSearchContext().FindElement(by))); // Note: FindElement actually can return null.
 
     /// <summary>
