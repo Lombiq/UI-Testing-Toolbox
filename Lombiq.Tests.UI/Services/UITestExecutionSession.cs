@@ -298,7 +298,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             }
         }
 
-        _testOutputHelper.WriteLineTimestampedAndDebug($"The test failed with the following exception: {ex}");
+        _testOutputHelper.WriteLineTimestampedAndDebug($"The \"{_context?.TestManifest.Name}\" test failed with the following exception: {ex}");
 
         return ex;
     }
@@ -352,7 +352,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         catch (Exception dumpException)
         {
             _testOutputHelper.WriteLineTimestampedAndDebug(
-                $"Creating the test dump of the test failed with the following exception: {dumpException}");
+                $"Creating the test dump of the test \"{_context?.TestManifest.Name}\" failed with the following exception: {dumpException}");
         }
         finally
         {
