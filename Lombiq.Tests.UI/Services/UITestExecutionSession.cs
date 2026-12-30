@@ -1010,6 +1010,10 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         var screenshotsPath = _context.ScreenshotsDirectoryPath;
         FileSystemHelper.EnsureDirectoryExists(screenshotsPath);
 
+        static void LogException(ITestOutputHelper testOutputHelper, int count, Exception exception) =>
+            testOutputHelper.WriteLineTimestampedAndDebug(
+                $"Taking the screenshot #{count.ToTechnicalString()} failed with the following exception: {exception}");
+
         try
         {
             context
@@ -1018,12 +1022,17 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
 
             _testOutputHelper.WriteLineTimestampedAndDebug("Took screenshot #{0}.", _screenshotCount);
         }
-        catch (FormatException ex) when (ex.Message.Contains("The input is not a valid Base-64 string"))
+        catch (FormatException exception) when (exception.Message.Contains("The input is not a valid Base-64 string"))
         {
             // Random "The input is not a valid Base-64 string as it contains a non-base 64 character, more than two
             // padding characters, or an illegal character among the padding characters." exceptions can happen.
-            _testOutputHelper.WriteLineTimestampedAndDebug(
-                $"Taking the screenshot #{_screenshotCount.ToTechnicalString()} failed with the following exception: {ex}");
+            LogException(_testOutputHelper, _screenshotCount, exception);
+        }
+        catch (WebDriverTimeoutException exception)
+        {
+            // Sometimes the screenshot taker randomly gets stuck, but it's better to just continue without the
+            // screenshot than to throw an uninformative exception.
+            LogException(_testOutputHelper, _screenshotCount, exception);
         }
 
         _screenshotCount++;
