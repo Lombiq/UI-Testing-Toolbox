@@ -278,13 +278,8 @@ public sealed class SqlServerManager : IAsyncDisposable
     private Task<string> DockerExecuteAndGetOutputAsync(string containerName, params object[] command) =>
         _docker.ExecuteAndGetOutputAsync(_cancellationTokenSource.Token, CreateArguments(containerName, command));
 
-    private static object[] CreateArguments(string containerName, params object[] command)
-    {
-        var arguments = new List<object> { "exec", "-u", 0, containerName };
-        arguments.AddRange(command);
-
-        return [.. arguments];
-    }
+    private static object[] CreateArguments(string containerName, params object[] command) =>
+        ["exec", "-u", 0, containerName, .. command];
 
     public async ValueTask DisposeAsync()
     {
@@ -359,7 +354,7 @@ public sealed class SqlServerManager : IAsyncDisposable
         {
             // Extract "~" home character when working with Unix path from Unix host.
             '~' => Path.Combine(
-                Environment.GetEnvironmentVariable("HOME"),
+                Environment.GetEnvironmentVariable("HOME") ?? throw new InvalidOperationException("The $HOME environment variable is missing."),
                 snapshotDirectoryPath[2..],
                 DbSnapshotName),
             // Ensure proper Unix path in Windows host.
