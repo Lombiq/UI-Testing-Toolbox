@@ -359,7 +359,7 @@ public sealed class SqlServerManager : IAsyncDisposable
         {
             // Extract "~" home character when working with Unix path from Unix host.
             '~' => Path.Combine(
-                Environment.GetEnvironmentVariable("HOME")!,
+                Environment.GetEnvironmentVariable("HOME"),
                 snapshotDirectoryPath[2..],
                 DbSnapshotName),
             // Ensure proper Unix path in Windows host.

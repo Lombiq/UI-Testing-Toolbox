@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrchardCore.ContentManagement.Records;
 using OrchardCore.Data;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using YesSql;
 
@@ -81,6 +82,10 @@ public sealed class SqlQueryMonitoringScenarioController : Controller
     /// <summary>
     /// Executes a direct ADO.NET query through <see cref="IDbConnectionAccessor"/> to cover low-level SQL access.
     /// </summary>
+    [SuppressMessage(
+        "Security",
+        "S2077:SQL queries should not be dynamically formatted",
+        Justification = "The test query only uses a table identifier from trusted internal metadata and configuration.")]
     public async Task<IActionResult> DirectConnectionQuery()
     {
         await using var connection = _dbConnectionAccessor.CreateConnection();
