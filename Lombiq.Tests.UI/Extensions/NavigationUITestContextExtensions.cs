@@ -87,9 +87,10 @@ public static class NavigationUITestContextExtensions
     public static Uri GetAbsoluteUri(this UITestContext context, string? relativeUrl)
     {
         if (string.IsNullOrEmpty(relativeUrl)) return new(context.Scope.BaseUri.AbsoluteUri);
-        return Uri.TryCreate(relativeUrl, UriKind.Absolute, out var absoluteUri) && absoluteUri.IsAbsoluteUri
-            ? absoluteUri
-            : new($"{context.Scope.BaseUri.OriginalString.TrimEnd('/')}/{relativeUrl.TrimStart('/')}");
+        return Uri.TryCreate(relativeUrl, UriKind.Absolute, out var absoluteUri) &&
+            absoluteUri is { IsAbsoluteUri: true, Scheme: not "file" }
+                ? absoluteUri
+                : new($"{context.Scope.BaseUri.OriginalString.TrimEnd('/')}/{relativeUrl.TrimStart('/')}");
     }
 
     public static Uri GetAbsoluteAdminUri(this UITestContext context, string? adminRelativeUrl)
