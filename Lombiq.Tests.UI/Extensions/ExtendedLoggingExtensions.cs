@@ -90,12 +90,12 @@ public static class ExtendedLoggingExtensions
         context.ExecuteSection(GetLogSection(operationName), function);
 
     [StackTraceHidden]
-    private static LogSection GetLogSection(string operationName, IWebElement element) =>
-        new(GetSectionMessage(operationName, element.ToDetailedString()));
+    private static LogSection GetLogSection(string operationName, IWebElement? element) =>
+        new(GetSectionMessage(operationName, element?.ToDetailedString() ?? "null"));
 
     [StackTraceHidden]
-    private static LogSection GetLogSection(string operationName, By by) =>
-        new(GetSectionMessage(operationName, by.ToString()));
+    private static LogSection GetLogSection(string operationName, By? by) =>
+        new(GetSectionMessage(operationName, by?.ToString()));
 
     [StackTraceHidden]
     private static LogSection GetLogSection(string operationName, string? objectOfOperation) =>

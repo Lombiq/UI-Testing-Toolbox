@@ -2,6 +2,7 @@ using Lombiq.Tests.UI.Exceptions;
 using Lombiq.Tests.UI.Extensions;
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Services;
+using Lombiq.Tests.UI.Services.GitHub;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Xunit;
@@ -62,6 +63,14 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
             // get misleading errors, such as an Axe error because Cloudflare's third party error page doesn't satisfy
             // our accessibility configuration.
             configuration.Events.AfterPageChange = OnAssertCloudflareErrorPageAsync + configuration.Events.AfterPageChange;
+
+            // This is a workaround just for local testing. Needed because Cloudflare's flood protection causes images
+            // to fail to load on longer tests.
+            if (!GitHubHelper.IsGitHubEnvironment)
+            {
+                configuration.ResponseLogFilters["Ignore 'too many requests' HTTP error"] =
+                    args => args.Response.Status != 429;
+            }
         });
 
     [SuppressMessage(
