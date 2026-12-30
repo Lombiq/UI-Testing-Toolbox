@@ -34,10 +34,10 @@ public static class ElementRetrievalUITestContextExtensions
     /// cref="StaleElementReferenceException" />.
     /// </summary>
     /// <remarks><para>
-    /// This method always throws if there were no results found. (In theory <see cref="IWebElement.FindElement"/>
-    /// should never return <see langword="null" />, although some drivers still do so we are throwing <see
-    /// cref="ShouldAssertException"/> when that happens.) Use <see cref="GetMaybe"/> instead, if your <paramref
-    /// name="by"/> is allowed to return <see langword="null"/>.
+    /// This method always throws if there were no results found. (In theory <c>FindElement</c>. should never return
+    /// <see langword="null" />, although some drivers still do so we are throwing <see cref="ShouldAssertException"/>
+    /// when that happens.) Use <see cref="GetMaybe"/> instead, if your <paramref name="by"/> is allowed to return <see
+    /// langword="null"/>.
     /// </para></remarks>
     public static IWebElement Get(this UITestContext context, By by) =>
         context
