@@ -84,10 +84,13 @@ public static class NavigationUITestContextExtensions
 
     // A simple new(context.Scope.BaseUri, relativeUrl.TrimStart('/')) would work for most cases but not when using
     // tenants with a RequestUrlPrefix, because relativeUrl would then be relative to the host.
-    public static Uri GetAbsoluteUri(this UITestContext context, string? relativeUrl) =>
-        string.IsNullOrEmpty(relativeUrl)
-            ? new(context.Scope.BaseUri.AbsoluteUri)
+    public static Uri GetAbsoluteUri(this UITestContext context, string? relativeUrl)
+    {
+        if (string.IsNullOrEmpty(relativeUrl)) return new(context.Scope.BaseUri.AbsoluteUri);
+        return Uri.TryCreate(relativeUrl, UriKind.Absolute, out var absoluteUri) && absoluteUri.IsAbsoluteUri
+            ? absoluteUri
             : new($"{context.Scope.BaseUri.OriginalString.TrimEnd('/')}/{relativeUrl.TrimStart('/')}");
+    }
 
     public static Uri GetAbsoluteAdminUri(this UITestContext context, string? adminRelativeUrl)
     {
