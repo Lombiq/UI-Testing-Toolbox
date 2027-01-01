@@ -15,27 +15,27 @@ public class UITestExecutionEvents
     /// <summary>
     /// Gets or sets the event raised before an explicit navigation to an URL happens.
     /// </summary>
-    public NavigationEventHandler BeforeNavigation { get; set; }
+    public NavigationEventHandler? BeforeNavigation { get; set; }
 
     /// <summary>
     /// Gets or sets the event raised after an explicit navigation to an URL happens.
     /// </summary>
-    public NavigationEventHandler AfterNavigation { get; set; }
+    public NavigationEventHandler? AfterNavigation { get; set; }
 
     /// <summary>
     /// Gets or sets the event raised before clicking an element.
     /// </summary>
-    public ClickEventHandler BeforeClick { get; set; }
+    public ClickEventHandler? BeforeClick { get; set; }
 
     /// <summary>
     /// Gets or sets the event raised after clicking an element.
     /// </summary>
-    public ClickEventHandler AfterClick { get; set; }
+    public ClickEventHandler? AfterClick { get; set; }
 
     /// <summary>
     /// Gets or sets the event raised after the current page changes.
     /// </summary>
-    public PageChangeEventHandler AfterPageChange { get; set; }
+    public PageChangeEventHandler? AfterPageChange { get; set; }
 
     internal UITestExecutionEvents()
     {

@@ -2,6 +2,7 @@ using Lombiq.Tests.UI.Exceptions;
 using Lombiq.Tests.UI.Extensions;
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Services;
+using Lombiq.Tests.UI.Services.GitHub;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Xunit;
@@ -49,7 +50,7 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
     /// don't recommend hard-coding the token.
     /// </para>
     /// </remarks>
-    protected virtual string CloudflareApiToken => TestConfigurationManager.GetConfiguration("CloudflareApiToken");
+    protected virtual string? CloudflareApiToken => TestConfigurationManager.GetConfiguration("CloudflareApiToken");
 
     protected CloudflareRemoteUITestBase(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper) =>
@@ -62,6 +63,14 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
             // get misleading errors, such as an Axe error because Cloudflare's third party error page doesn't satisfy
             // our accessibility configuration.
             configuration.Events.AfterPageChange = OnAssertCloudflareErrorPageAsync + configuration.Events.AfterPageChange;
+
+            // This is a workaround just for local testing. Needed because Cloudflare's flood protection causes images
+            // to fail to load on longer tests.
+            if (!GitHubHelper.IsGitHubEnvironment)
+            {
+                configuration.ResponseLogFilters["Ignore 'too many requests' HTTP error"] =
+                    args => args.Response.Status != 429;
+            }
         });
 
     [SuppressMessage(
@@ -69,7 +78,7 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
         "AsyncFixer01:Unnecessary async/await usage",
         Justification = "Explicit awaits are necessary here, to reliably access the stack trace, as needed by the UITestManifest.")]
     [SuppressMessage("Style", "IDE0200:Remove unnecessary lambda expression", Justification = "Same.")]
-    public override async Task RunAsync()
+    public override Task RunAsync()
     {
         if (string.IsNullOrEmpty(CloudflareApiToken))
         {
@@ -77,17 +86,15 @@ public abstract class CloudflareRemoteUITestBase : RemoteUITestBase
                 "No Cloudflare API token is set, thus skipping the IP Access Rule setup. Note that Cloudflare might " +
                 "reject automated requests with HTTP 403s.");
 
-            await base.RunAsync();
+            return base.RunAsync();
         }
-        else
-        {
-            await CloudflareHelper.ExecuteWrappedInIpAccessRuleManagementAsync(
-                async () => await base.RunAsync(),
-                CloudflareAccountId,
-                CloudflareApiToken,
-                _testOutputHelper,
-                TestContext.Current.CancellationToken);
-        }
+
+        return CloudflareHelper.ExecuteWrappedInIpAccessRuleManagementAsync(
+            async () => await base.RunAsync(),
+            CloudflareAccountId,
+            CloudflareApiToken,
+            _testOutputHelper,
+            TestContext.Current.CancellationToken);
     }
 
     private Task OnAssertCloudflareErrorPageAsync(UITestContext context)

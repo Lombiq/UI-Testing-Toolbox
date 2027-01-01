@@ -2,6 +2,7 @@ using Atata;
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Png;
 using System;
@@ -41,11 +42,13 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Func<bool> process,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null) =>
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null) =>
         ReliabilityHelper.DoWithRetriesOrFail(
             process,
             timeout ?? context.Configuration.TimeoutConfiguration.RetryTimeout,
             interval ?? context.Configuration.TimeoutConfiguration.RetryInterval,
+            getCustomMessage,
             context.Configuration.TestCancellationToken);
 
     /// <summary>
@@ -70,7 +73,8 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Func<Task> processAsync,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null)
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null)
     {
         var navigationState = context.AsPageNavigationState();
 
@@ -91,7 +95,8 @@ public static class ReliabilityUITestContextExtensions
                 return navigationState.CheckIfNavigationHasOccurred();
             },
             timeout,
-            interval);
+            interval,
+            getCustomMessage);
     }
 
     /// <summary>
@@ -116,7 +121,8 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Func<Task> processAsync,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null)
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null)
     {
         var originalUri = context.GetCurrentUri();
 
@@ -137,7 +143,8 @@ public static class ReliabilityUITestContextExtensions
                 return context.GetCurrentUri() != originalUri;
             },
             timeout,
-            interval);
+            interval,
+            getCustomMessage);
     }
 
     /// <summary>
@@ -163,11 +170,13 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Func<Task<bool>> processAsync,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null) =>
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null) =>
         ReliabilityHelper.DoWithRetriesOrFailAsync(
             processAsync,
             timeout ?? context.Configuration.TimeoutConfiguration.RetryTimeout,
             interval ?? context.Configuration.TimeoutConfiguration.RetryInterval,
+            getCustomMessage,
             context.Configuration.TestCancellationToken);
 
     /// <summary>
@@ -200,11 +209,13 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Func<Task<bool>> processAsync,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null) =>
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null) =>
         ReliabilityHelper.RetryIfStaleOrFailAsync(
             processAsync,
             timeout ?? context.Configuration.TimeoutConfiguration.RetryTimeout,
             interval ?? context.Configuration.TimeoutConfiguration.RetryInterval,
+            getCustomMessage,
             context.Configuration.TestCancellationToken);
 
     /// <summary>
@@ -233,11 +244,13 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Func<Task<bool>> processAsync,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null) =>
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null) =>
         ReliabilityHelper.RetryIfNotStaleOrFailAsync(
             processAsync,
             timeout ?? context.Configuration.TimeoutConfiguration.RetryTimeout,
             interval ?? context.Configuration.TimeoutConfiguration.RetryInterval,
+            getCustomMessage,
             context.Configuration.TestCancellationToken);
 
     /// <summary>
@@ -268,25 +281,32 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Func<T> process,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null)
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null)
     {
-        T result = default;
+        // The default value is only needed to satisfy the compiler, it's always overwritten by DoWithRetriesOrFail by
+        // the time the method returns.
+        T? result = default;
 
-        context.DoWithRetriesOrFail([StackTraceHidden] () =>
-        {
-            try
+        context.DoWithRetriesOrFail(
+            [StackTraceHidden] () =>
             {
-                result = process();
-            }
-            catch (WebDriverException ex) when (ex.IsStaleElementLikeException())
-            {
-                return false;
-            }
+                try
+                {
+                    result = process();
+                }
+                catch (WebDriverException ex) when (ex.IsStaleElementLikeException())
+                {
+                    return false;
+                }
 
-            return true;
-        });
+                return true;
+            },
+            timeout,
+            interval,
+            getCustomMessage);
 
-        return result;
+        return result!;
     }
 
     /// <summary>
@@ -313,20 +333,25 @@ public static class ReliabilityUITestContextExtensions
         this UITestContext context,
         Action process,
         TimeSpan? timeout = null,
-        TimeSpan? interval = null) =>
-        context.DoWithRetriesOrFail(() =>
-        {
-            try
+        TimeSpan? interval = null,
+        Func<IWait<object>, string?>? getCustomMessage = null) =>
+        context.DoWithRetriesOrFail(
+            () =>
             {
-                process();
-            }
-            catch (WebDriverException ex) when (ex.IsStaleElementLikeException())
-            {
-                return false;
-            }
+                try
+                {
+                    process();
+                }
+                catch (WebDriverException ex) when (ex.IsStaleElementLikeException())
+                {
+                    return false;
+                }
 
-            return true;
-        });
+                return true;
+            },
+            timeout,
+            interval,
+            getCustomMessage);
 
     /// <summary>
     /// Tries to execute an operation until the given element exists.
@@ -342,7 +367,8 @@ public static class ReliabilityUITestContextExtensions
         By elementToWaitFor,
         TimeSpan? timeout = null,
         TimeSpan? interval = null,
-        TimeSpan? existsTimeout = null) =>
+        TimeSpan? existsTimeout = null,
+        Func<IWait<object>, string?>? getCustomMessage = null) =>
         context.DoWithRetriesOrFailAsync(
             async () =>
             {
@@ -353,7 +379,8 @@ public static class ReliabilityUITestContextExtensions
                 return ExistsWithin(context, elementToWaitFor, existsTimeout.Value, interval);
             },
             timeout,
-            interval);
+            interval,
+            getCustomMessage ?? (_ => $"The process failed to cause the element \"{elementToWaitFor}\" to exist."));
 
     /// <summary>
     /// Tries to execute an operation until the given element goes missing.
@@ -369,7 +396,8 @@ public static class ReliabilityUITestContextExtensions
         By elementToWaitForGoMissing,
         TimeSpan? timeout = null,
         TimeSpan? interval = null,
-        TimeSpan? existsTimeout = null) =>
+        TimeSpan? existsTimeout = null,
+        Func<IWait<object>, string?>? getCustomMessage = null) =>
         context.DoWithRetriesOrFailAsync(
             async () =>
             {
@@ -380,7 +408,8 @@ public static class ReliabilityUITestContextExtensions
                 return MissingWithin(context, elementToWaitForGoMissing, existsTimeout.Value, interval);
             },
             timeout,
-            interval);
+            interval,
+            getCustomMessage ?? (_ => $"The process failed to cause the element \"{elementToWaitForGoMissing}\" to go missing."));
 
     /// <summary>
     /// Waits until the element to be ready, to avoid animation related issues.
@@ -389,17 +418,17 @@ public static class ReliabilityUITestContextExtensions
     /// <param name="timeout">Timeout of the operation.</param>
     /// <param name="interval">Time between retries.</param>
     /// <returns>Hash calculated from captured screen shot of element region.</returns>
-    public static string WaitElementToNotChange(
+    public static string? WaitElementToNotChange(
         this UITestContext context,
         By elementToWait,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
-        string lastHash = null;
+        string? lastHash = null;
         context.DoWithRetriesOrFail(
             () =>
             {
-                var element = context.Get(elementToWait);
+                var element = context.GetMaybe(elementToWait);
                 var hash = context.ComputeElementImageHash(element);
 
                 var ready = hash == lastHash;
@@ -409,7 +438,8 @@ public static class ReliabilityUITestContextExtensions
                 return ready;
             },
             timeout,
-            interval);
+            interval,
+            _ => $"Element {elementToWait} didn't stop changing within the time limit.");
 
         return lastHash;
     }
@@ -446,7 +476,8 @@ public static class ReliabilityUITestContextExtensions
                 return ready;
             },
             timeout,
-            interval);
+            interval,
+            _ => "The scrolling didn't finish within the time limit.");
     }
 
     // The timeout for this existence check needs to be significantly smaller than the timeout of the whole retry logic,
@@ -472,7 +503,7 @@ public static class ReliabilityUITestContextExtensions
             existsTimeout,
             interval ?? context.Configuration.TimeoutConfiguration.RetryInterval));
 
-    private static string ComputeElementImageHash(this UITestContext context, IWebElement element)
+    private static string ComputeElementImageHash(this UITestContext context, IWebElement? element)
     {
         if (context.Driver is not ITakesScreenshot) return string.Empty;
 

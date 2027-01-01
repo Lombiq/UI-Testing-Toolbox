@@ -3,6 +3,7 @@ using Atata;
 using Lombiq.Tests.UI.Helpers;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
+using Shouldly;
 using System;
 using System.Globalization;
 using System.Text.Json;
@@ -52,7 +53,7 @@ public static class FormUITestContextExtensions
         this UITestContext context,
         By by,
         string text,
-        string expectedHtml = null,
+        string? expectedHtml = null,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
@@ -74,7 +75,9 @@ public static class FormUITestContextExtensions
                         .GetValue() == expectedHtml);
                 },
                 timeout,
-                interval));
+                interval,
+                _ => $"Couldn't fill in the Trumbowyg editor {by} with the text \"{text}\" or it " +
+                    $"didn't match the expected HTML \"{expectedHtml}\"."));
     }
 
     public static async Task ClickAndFillInWithScriptAsync(
@@ -142,7 +145,7 @@ public static class FormUITestContextExtensions
             return monaco.editor.getEditors().find((element) =>
                 element.getContainerDomNode().id == {JsonSerializer.Serialize(editorId)}).getValue();";
 
-        return context.ExecuteScript(script) as string;
+        return context.ExecuteScript(script) as string ?? string.Empty;
     }
 
     public static void ClickAndClear(this UITestContext context, By by) =>
@@ -172,7 +175,7 @@ public static class FormUITestContextExtensions
     public static Task FillInWithRetriesAsync(
         this UITestContext context,
         By by,
-        string text,
+        string? text,
         TimeSpan? timeout = null,
         TimeSpan? interval = null)
     {
@@ -194,7 +197,8 @@ public static class FormUITestContextExtensions
                             : value == text);
                 },
                 timeout,
-                interval));
+                interval,
+                _ => $"Couldn't fill in the editor {by} with the text \"{text}\"."));
     }
 
     /// <summary>
@@ -222,7 +226,8 @@ public static class FormUITestContextExtensions
             () => context.RetryIfStaleOrFailAsync(
                 () => Task.FromResult(!string.IsNullOrEmpty(TryFillElement(context, by, text).GetValue())),
                 timeout,
-                interval));
+                interval,
+                _ => $"Couldn't fill in the editor {by} with the text \"{text}\" or the final result is blank."));
 
     /// <summary>
     /// Fills a CodeMirror editor with the given text, and retries if the value doesn't stick.
@@ -245,16 +250,19 @@ public static class FormUITestContextExtensions
                 var codeMirrorEditor = context.Get(by);
 
                 // Clicking the first line of code inside CodeMirror to bring it in focus.
-                codeMirrorEditor.Get(By.ClassName("CodeMirror-line")).Click();
+                codeMirrorEditor.Get(By.ClassName("CodeMirror-line")).ShouldNotBeNull().Click();
 
                 // Sending keystrokes to textarea once CodeMirror is in focus.
-                IWebElement GetTextArea() => codeMirrorEditor.Get(By.CssSelector("textarea").OfAnyVisibility());
-                GetTextArea().SendKeys(text);
+                codeMirrorEditor.GetTextAreaOfAnyVisibility().SendKeys(text);
 
-                return Task.FromResult(GetTextArea().GetValue() == text);
+                return Task.FromResult(codeMirrorEditor.GetTextAreaOfAnyVisibility().GetValue() == text);
             },
             timeout,
-            interval));
+            interval,
+            _ => $"Couldn't fill in the CodeMirror editor {by} with the text \"{text}\"."));
+
+    private static IWebElement GetTextAreaOfAnyVisibility(this IWebElement element) =>
+        element.Get(By.CssSelector("textarea").OfAnyVisibility()).ShouldNotBeNull();
 
     /// <summary>
     /// Fills a form field with the given text using JavaScript.
@@ -297,11 +305,12 @@ public static class FormUITestContextExtensions
         await context.DoWithRetriesOrFailAsync(
             () =>
             {
-                title = context.Get(By.CssSelector(".nav-item.nav-link.active")).GetTextTrimmed();
+                title = context.GetText(By.CssSelector(".nav-item.nav-link.active"));
                 return Task.FromResult(title != defaultTitle);
             },
             timeout,
-            interval);
+            interval,
+            getCustomMessage: _ => "Couldn't get the selected tab text within the time limit.");
 
         return title;
     }
@@ -309,7 +318,7 @@ public static class FormUITestContextExtensions
     public static async Task SetDropdownByValueAsync(this UITestContext context, By selectBy, string value)
     {
         await context.ClickReliablyOnAsync(selectBy);
-        context.Get(selectBy).Get(By.CssSelector($"option[value = '{value}']")).Click();
+        context.Get(selectBy).Get(By.CssSelector($"option[value = '{value}']"))!.Click();
     }
 
     public static Task SetDropdownAsync<T>(this UITestContext context, string selectId, T value)
@@ -325,7 +334,7 @@ public static class FormUITestContextExtensions
     public static async Task SetDropdownByTextAsync(this UITestContext context, By selectBy, string value)
     {
         await context.ClickReliablyOnAsync(selectBy);
-        context.Get(selectBy).Get(ByHelper.TextContains(value, "option")).Click();
+        context.Get(selectBy).Get(ByHelper.TextContains(value, "option"))!.Click();
     }
 
     /// <summary>
@@ -336,11 +345,10 @@ public static class FormUITestContextExtensions
             string.Create(CultureInfo.InvariantCulture, $"document.getElementById('{id}').value = '{value:yyyy-MM-dd}';") +
             $"document.getElementById('{id}').dispatchEvent(new Event('change'));");
 
-    public static DateTime GetDatePicker(this UITestContext context, string id) =>
-        DateTime.ParseExact(
-            context.Get(By.Id(id)).GetAttribute("value"),
-            "yyyy-MM-dd",
-            CultureInfo.InvariantCulture);
+    public static DateTime? GetDatePicker(this UITestContext context, string id) =>
+        context.Get(By.Id(id)).GetAttribute("value") is { } value
+            ? DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture)
+            : null;
 
     /// <summary>
     /// Finds the first submit button (excluding any "Log off" buttons) and clicks on it reliably.
@@ -375,7 +383,7 @@ public static class FormUITestContextExtensions
     /// Opens the dropdown belonging to the "Add New" button. If <paramref name="byLocalMenuItem"/> is not <see
     /// langword="null"/> it will click on that element within the dropdown context as well.
     /// </summary>
-    public static Task SelectAddNewDropdownAsync(this UITestContext context, By byLocalMenuItem = null) =>
+    public static Task SelectAddNewDropdownAsync(this UITestContext context, By? byLocalMenuItem = null) =>
         context.SelectFromBootstrapDropdownReliablyAsync(GetAddNewButton(context), byLocalMenuItem);
 
     private static IWebElement TryFillElement(UITestContext context, By by, string text)

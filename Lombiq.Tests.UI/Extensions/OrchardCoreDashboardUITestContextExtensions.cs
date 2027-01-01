@@ -59,7 +59,7 @@ public static class OrchardCoreDashboardUITestContextExtensions
             timeout ?? TimeSpan.FromMinutes(2),
             interval ?? TimeSpan.FromSeconds(30));
 
-    public static Task GoToContentItemListAsync(this UITestContext context, string filterContentType = null)
+    public static Task GoToContentItemListAsync(this UITestContext context, string? filterContentType = null)
     {
         var query = string.IsNullOrEmpty(filterContentType)
             ? string.Empty
@@ -130,7 +130,7 @@ public static class OrchardCoreDashboardUITestContextExtensions
         }
     }
 
-    public static Task GoToUsersAsync(this UITestContext context, string query = null) =>
+    public static Task GoToUsersAsync(this UITestContext context, string? query = null) =>
         context.GoToAdminRelativeUrlAsync(
             string.IsNullOrWhiteSpace(query) ? "/Users/Index" : $"/Users/Index?q={WebUtility.UrlEncode(query)}");
 

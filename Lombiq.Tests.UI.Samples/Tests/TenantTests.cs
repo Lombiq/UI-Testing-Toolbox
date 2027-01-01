@@ -45,8 +45,7 @@ public class TenantTests : UITestBase
 
                 // Verify successful setup with custom site name.
                 context
-                    .Get(By.ClassName("navbar-brand"))
-                    .Text
+                    .GetText(By.ClassName("navbar-brand"))
                     .ShouldBe(TestTenantDisplayName);
 
                 await context.SignInDirectlyAsync(tenantAdminName);

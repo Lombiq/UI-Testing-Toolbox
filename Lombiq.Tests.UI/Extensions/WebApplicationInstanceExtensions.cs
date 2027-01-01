@@ -144,13 +144,14 @@ public static class WebApplicationInstanceExtensions
     /// <summary>
     /// Get service of type <typeparamref name="TService"/>.
     /// </summary>
-    /// <typeparam name="TService">The type of service service to get.</typeparam>
+    /// <typeparam name="TService">The type of service to get.</typeparam>
     /// <returns>An instance of the service of type <typeparamref name="TService"/>.</returns>
     /// <exception cref="InvalidOperationException">
     /// There is no service of type <typeparamref name="TService"/>.
     /// </exception>
-    public static TService GetRequiredService<TService>(this IWebApplicationInstance webApplicationInstance) =>
-        webApplicationInstance.Services.GetRequiredService<TService>();
+    public static TService GetRequiredService<TService>(this IWebApplicationInstance webApplicationInstance)
+        where TService : notnull =>
+        webApplicationInstance.Services.ShouldNotBeNull().GetRequiredService<TService>();
 
     /// <summary>
     /// Restarts, i.e. pauses and resumes, the web application instance.

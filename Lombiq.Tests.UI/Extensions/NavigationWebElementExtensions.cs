@@ -34,7 +34,7 @@ public static class NavigationWebElementExtensions
     /// cref="WebDriverExceptionExtensions.IsStaleElementLikeException"/>, it is used to re-query the page and get a
     /// fresh <paramref name="element"/>.
     /// </param>
-    public static Task ClickReliablyAsync(this IWebElement element, UITestContext context, By originalSelector, int maxTries = 3) =>
+    public static Task ClickReliablyAsync(this IWebElement element, UITestContext context, By? originalSelector, int maxTries = 3) =>
         context.ExecuteLoggedAsync(
             nameof(ClickReliablyAsync),
             element,
@@ -102,7 +102,7 @@ public static class NavigationWebElementExtensions
                     "Stale element exception with the message \"{0}\", retrying the click.",
                     exception.Message);
 
-                return errorContext.OriginalSelector is { } by && context.Get(by.Safely()) is { } element
+                return errorContext.OriginalSelector is { } by && context.GetMaybe(by.Safely()) is { } element
                         ? errorContext with { Element = element }
                         : errorContext;
 
@@ -150,7 +150,8 @@ public static class NavigationWebElementExtensions
         context.DoWithRetriesUntilUrlChangeOrFailAsync(
             () => element.ClickReliablyAsync(context),
             timeout,
-            interval);
+            interval,
+            _ => $"Clicking on the element didn't cause a URL change (current URL: {context.GetCurrentUri()}).");
 
     /// <summary>
     /// Clicks the given element with a JavaScript <c>click()</c>. This can work when <see

@@ -12,8 +12,7 @@ public static class UITestContextExtensions
     {
         // Is the title correct?
         context
-            .Get(By.ClassName("navbar-brand"))
-            .Text
+            .GetText(By.ClassName("navbar-brand"))
             .ShouldBe("Lombiq's OSOCE - UI Testing");
 
         // Are we logged out?

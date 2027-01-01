@@ -47,7 +47,7 @@ public class NoBrowserTests : UITestBase
             // Navigation methods manipulate the "IWebDriver.Url", so they are all usable as well. However, you can't
             // interact with forms such as login, so you have to use the "SignInDirectly" extension methods.
             await context.SignInDirectlyAndGoToDashboardAsync();
-            context.Get(By.TagName("h4")).GetTextTrimmed().ShouldBe("Welcome to Orchard Core");
+            context.GetText(By.TagName("h4")).ShouldBe("Welcome to Orchard Core");
         });
 }
 

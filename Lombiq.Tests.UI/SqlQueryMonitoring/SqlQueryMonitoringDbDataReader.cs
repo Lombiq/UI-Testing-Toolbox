@@ -15,12 +15,12 @@ namespace Lombiq.Tests.UI.SqlQueryMonitoring;
 public sealed class SqlQueryMonitoringDbDataReader : DbDataReader, IEnumerable<DbDataRecord>
 {
     private readonly DbDataReader _dbDataReader;
-    private readonly Action<int> _onCompleted;
+    private readonly Action<int>? _onCompleted;
 
     private int _rowCount;
     private bool _completed;
 
-    public SqlQueryMonitoringDbDataReader(DbDataReader dbDataReader, Action<int> onCompleted)
+    public SqlQueryMonitoringDbDataReader(DbDataReader dbDataReader, Action<int>? onCompleted)
     {
         _dbDataReader = dbDataReader;
         _onCompleted = onCompleted;
@@ -54,7 +54,7 @@ public sealed class SqlQueryMonitoringDbDataReader : DbDataReader, IEnumerable<D
     public override Task<bool> NextResultAsync(CancellationToken cancellationToken) =>
         _dbDataReader.NextResultAsync(cancellationToken);
 
-    public override DataTable GetSchemaTable() => _dbDataReader.GetSchemaTable();
+    public override DataTable? GetSchemaTable() => _dbDataReader.GetSchemaTable();
     public override string GetName(int ordinal) => _dbDataReader.GetName(ordinal);
     public override string GetDataTypeName(int ordinal) => _dbDataReader.GetDataTypeName(ordinal);
     public override Type GetFieldType(int ordinal) => _dbDataReader.GetFieldType(ordinal);
@@ -63,10 +63,10 @@ public sealed class SqlQueryMonitoringDbDataReader : DbDataReader, IEnumerable<D
     public override int GetOrdinal(string name) => _dbDataReader.GetOrdinal(name);
     public override bool GetBoolean(int ordinal) => _dbDataReader.GetBoolean(ordinal);
     public override byte GetByte(int ordinal) => _dbDataReader.GetByte(ordinal);
-    public override long GetBytes(int ordinal, long dataOffset, byte[] buffer, int bufferOffset, int length) =>
+    public override long GetBytes(int ordinal, long dataOffset, byte[]? buffer, int bufferOffset, int length) =>
         _dbDataReader.GetBytes(ordinal, dataOffset, buffer, bufferOffset, length);
     public override char GetChar(int ordinal) => _dbDataReader.GetChar(ordinal);
-    public override long GetChars(int ordinal, long dataOffset, char[] buffer, int bufferOffset, int length) =>
+    public override long GetChars(int ordinal, long dataOffset, char[]? buffer, int bufferOffset, int length) =>
         _dbDataReader.GetChars(ordinal, dataOffset, buffer, bufferOffset, length);
     public override Guid GetGuid(int ordinal) => _dbDataReader.GetGuid(ordinal);
     public override short GetInt16(int ordinal) => _dbDataReader.GetInt16(ordinal);

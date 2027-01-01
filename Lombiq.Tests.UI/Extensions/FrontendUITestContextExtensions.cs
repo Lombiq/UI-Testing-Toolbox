@@ -2,6 +2,7 @@ using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Remote;
 using OrchardCore.Environment.Shell.Scope;
+using Shouldly;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -31,7 +32,7 @@ public static class FrontendUITestContextExtensions
     public static void SwitchToBackend(this UITestContext context) =>
         context.SwitchCurrentTenant(
             tenantName: null,
-            context.Configuration.GetFrontendAndBackendUris().BackendUri);
+            context.Configuration.GetFrontendAndBackendUris().BackendUri.ShouldNotBeNull());
 
     /// <summary>
     /// Navigates to the frontend <see cref="Uri"/> returned by <see
@@ -43,7 +44,7 @@ public static class FrontendUITestContextExtensions
     public static void SwitchToFrontend(this UITestContext context) =>
         context.SwitchCurrentTenant(
             FrontendPseudoTenantName,
-            context.Configuration.GetFrontendAndBackendUris().FrontendUri);
+            context.Configuration.GetFrontendAndBackendUris().FrontendUri.ShouldNotBeNull());
 
     public static string GetDriverPath(this UITestContext context)
     {
@@ -54,9 +55,9 @@ public static class FrontendUITestContextExtensions
                 $"command executor of type {nameof(DriverServiceCommandExecutor)}.");
         }
 
-        var service = (DriverService)typeof(DriverServiceCommandExecutor)
+        var service = typeof(DriverServiceCommandExecutor)
             .GetField("service", BindingFlags.Instance | BindingFlags.NonPublic)?
-            .GetValue(executor) ?? throw new InvalidOperationException("Couldn't get driver service.");
+            .GetValue(executor) as DriverService ?? throw new InvalidOperationException("Couldn't get driver service.");
 
         return Path.Join(service.DriverServicePath, service.DriverServiceExecutableName);
     }

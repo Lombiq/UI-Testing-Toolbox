@@ -6,6 +6,7 @@ using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Chromium;
 using OpenQA.Selenium.Edge;
 using OpenQA.Selenium.Firefox;
+using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -392,7 +393,7 @@ public static class WebDriverFactory
     {
         var downloadPath = OrchardCoreUITestExecutorConfiguration.GetTempDirectoryPathWithFallback(
             configuration.TempDirectoryPath,
-            configuration.UITestContextId,
+            configuration.UITestContextId.ShouldNotBeNull(),
             DirectoryPaths.Downloads);
         FileSystemHelper.EnsureDirectoryExists(downloadPath);
         return downloadPath;
@@ -400,7 +401,7 @@ public static class WebDriverFactory
 
     private sealed class ChromeConfiguration
     {
-        public ChromeOptions Options { get; init; }
-        public ChromeDriverService Service { get; set; }
+        public ChromeOptions? Options { get; init; }
+        public ChromeDriverService? Service { get; set; }
     }
 }

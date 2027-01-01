@@ -91,7 +91,8 @@ public static class WorkflowsFeatureTestingUITestContextExtensions
                         .Replace("%20", " ")
                         .Replace('+', ' ')
                         .Contains("Options.Search=" + testWorkflowName)),
-                    TimeSpan.FromMinutes(1));
+                    TimeSpan.FromMinutes(1),
+                    getCustomMessage: _ => $"The search \"{testWorkflowName}\" didn't load within the time limit.");
 
                 await context.ClickReliablyOnAsync(By.XPath("//a[text()='Test workflow']/following-sibling::a[contains(@href, 'Instances')]"));
                 context.Exists(By.XPath("//span[@class = 'badge text-bg-success']"));

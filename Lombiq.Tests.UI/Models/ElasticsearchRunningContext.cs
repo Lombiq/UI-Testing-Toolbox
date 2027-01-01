@@ -43,7 +43,7 @@ public record ElasticsearchRunningContext(string Prefix)
     {
         try
         {
-            if (context?.Application?.Services != null)
+            if (context.Application.Services != null)
             {
                 await context.Application.UsingScopeServiceProviderAsync(provider =>
                     WithPrefixElasticsearchIndexCleanupFinallyAsync(provider, context, LowLevelIndexName));
@@ -51,7 +51,7 @@ public record ElasticsearchRunningContext(string Prefix)
         }
         catch (Exception inner)
         {
-            context?.Scope?.AtataContext?.Log?.Error(inner.ToString());
+            context.Log.Error(inner.ToString());
         }
     }
 
@@ -75,7 +75,7 @@ public record ElasticsearchRunningContext(string Prefix)
 
         if (!await CheckIfIndexExistsAsync(client, index))
         {
-            context.Scope?.AtataContext?.Log?.Warn("No Elasticsearch indexes were found.");
+            context.Log.Warn("No Elasticsearch indexes were found.");
             return;
         }
 

@@ -18,7 +18,6 @@ internal static class OrchardCoreUITestBaseCounter
     public static SemaphoreSlim SnapshotCopySemaphoreSlim = new(1, 1);
     public static bool AppFolderCreated { get; set; }
 }
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
 public abstract partial class OrchardCoreUITestBase<TEntryPoint> : UITestBase
      where TEntryPoint : class
@@ -50,7 +49,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint> : UITestBase
     /// </param>
     protected OrchardCoreUITestBase<TEntryPoint> AddMultiSizeTest(
         MultiSizeTestAsync standardBrowserSizeTestAsync,
-        MultiSizeTestAsync mobileBrowserSizeTestAsync = null)
+        MultiSizeTestAsync? mobileBrowserSizeTestAsync = null)
     {
         ArgumentNullException.ThrowIfNull(standardBrowserSizeTestAsync);
         mobileBrowserSizeTestAsync ??= standardBrowserSizeTestAsync;
@@ -76,7 +75,7 @@ public abstract partial class OrchardCoreUITestBase<TEntryPoint> : UITestBase
     /// <param name="customSnapshotFolderPath">
     /// The directory containing the SQLite file. If it's <see langword="null"/>, then the App_Data folder is used.
     /// </param>
-    protected async Task UseExistingDatabaseAndRunAsync(string customSnapshotFolderPath = null)
+    protected async Task UseExistingDatabaseAndRunAsync(string? customSnapshotFolderPath = null)
     {
         var token = TestContext.Current.CancellationToken;
         await OrchardCoreUITestBaseCounter.SnapshotCopySemaphoreSlim.WaitAsync(token);

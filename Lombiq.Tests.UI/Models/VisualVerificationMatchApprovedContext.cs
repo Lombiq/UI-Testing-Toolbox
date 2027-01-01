@@ -11,7 +11,7 @@ public partial class VisualVerificationMatchApprovedContext
 {
     public string ModuleName { get; }
     public string MethodName { get; }
-    public string BrowserName { get; }
+    public string? BrowserName { get; }
     public string BaselineImageFileName { get; }
     public string BaselineImageResourceName { get; }
 
@@ -20,7 +20,7 @@ public partial class VisualVerificationMatchApprovedContext
     /// from source but binaries; load the image from embedded resources then instead, see <see
     /// cref="BaselineImageResourceName"/>.
     /// </summary>
-    public string BaselineImagePath { get; }
+    public string? BaselineImagePath { get; }
 
     public VisualVerificationMatchApprovedContext(
         UITestContext context,
@@ -32,7 +32,7 @@ public partial class VisualVerificationMatchApprovedContext
         BrowserName = context.Driver.As<IHasCapabilities>().Capabilities.GetCapability("browserName") as string;
 
         BaselineImageFileName = configuration.BaselineFileNameFormatter(configuration, this);
-        BaselineImageResourceName = $"{testFrame.MethodInfo.DeclaringType.Namespace}.{BaselineImageFileName}.png";
+        BaselineImageResourceName = $"{testFrame.MethodInfo.DeclaringType?.Namespace}.{BaselineImageFileName}.png";
 
         var testSourceDirectoryPath = Path.GetDirectoryName(testFrame.GetFileName());
         if (!string.IsNullOrEmpty(testSourceDirectoryPath))
@@ -43,7 +43,7 @@ public partial class VisualVerificationMatchApprovedContext
 
     private static string GetModuleName(EnhancedStackFrame frame)
     {
-        var currentMethod = frame.MethodInfo.DeclaringType;
+        var currentMethod = frame.MethodInfo.DeclaringType!;
         string moduleName;
 
         // This is required to retrieve the class from the inheritance chain where the method was declared but not
@@ -68,7 +68,7 @@ public partial class VisualVerificationMatchApprovedContext
     // Because of the inheritance, the method name gets some decoration in stack trace.
     private static string GetMethodName(EnhancedStackFrame frame)
     {
-        var methodName = frame.MethodInfo.Name;
+        var methodName = frame.MethodInfo.Name!;
         var inheritedMethod = InheritedMethod;
         if (inheritedMethod.IsMatch(methodName))
         {

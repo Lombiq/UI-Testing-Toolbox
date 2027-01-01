@@ -121,9 +121,8 @@ public static class SqlQueryMonitoringTestCases
             () => context.AssertSqlQueryMonitoringIncludingFollowUpRequestsAsync(),
             exception =>
             {
-                exception.SqlQueryMonitoringSummary.RequestPath.ShouldContain(pagePath);
-                exception.SqlQueryMonitoringSummary.RequestPath.ShouldContain("combined");
-                exception.ShouldNotBeNull();
+                exception.SqlQueryMonitoringSummary.ShouldNotBeNull().RequestPath.ShouldContain(pagePath);
+                exception.SqlQueryMonitoringSummary.ShouldNotBeNull().RequestPath.ShouldContain("combined");
                 exception.Message.ShouldContain(
                     SqlQueryMonitoringConfiguration.DuplicateCommandFailureCategory);
                 exception.Message.ShouldContain("Command text executed");
@@ -139,11 +138,7 @@ public static class SqlQueryMonitoringTestCases
 
                 await AssertInvalidOperationExceptionIsThrownAsync(
                     () => context.AssertSqlQueryMonitoringAsync(),
-                    exception =>
-                    {
-                        exception.ShouldNotBeNull();
-                        exception.Message.ShouldContain("No SQL query monitoring summary was captured.");
-                    },
+                    exception => exception.Message.ShouldContain("No SQL query monitoring summary was captured."),
                     ExpectedAssertionFailureMessage);
             })
         .AddConfiguration(configuration =>
@@ -159,7 +154,6 @@ public static class SqlQueryMonitoringTestCases
             () => context.AssertSqlQueryMonitoringAsync(),
             exception =>
             {
-                exception.ShouldNotBeNull();
                 exception.Message.ShouldContain(
                     $"[{SqlQueryMonitoringConfiguration.DuplicateCommandFailureCategory}]");
                 exception.Message.ShouldContain(
@@ -180,7 +174,6 @@ public static class SqlQueryMonitoringTestCases
             () => context.AssertSqlQueryMonitoringAsync(),
             exception =>
             {
-                exception.ShouldNotBeNull();
                 exception.Message.ShouldContain(
                     $"[{SqlQueryMonitoringConfiguration.DuplicateCommandWithParametersFailureCategory}]");
                 exception.Message.ShouldContain(
@@ -201,7 +194,6 @@ public static class SqlQueryMonitoringTestCases
             () => context.AssertSqlQueryMonitoringAsync(),
             exception =>
             {
-                exception.ShouldNotBeNull();
                 exception.Message.ShouldContain(
                     $"[{SqlQueryMonitoringConfiguration.ResultSetRowCountFailureCategory}]");
                 exception.Message.ShouldContain(
@@ -229,7 +221,6 @@ public static class SqlQueryMonitoringTestCases
             () => context.AssertSqlQueryMonitoringAsync(),
             exception =>
             {
-                exception.ShouldNotBeNull();
                 exception.Message.ShouldContain(
                     SqlQueryMonitoringConfiguration.DuplicateCommandFailureCategory);
                 exception.Message.ShouldContain(

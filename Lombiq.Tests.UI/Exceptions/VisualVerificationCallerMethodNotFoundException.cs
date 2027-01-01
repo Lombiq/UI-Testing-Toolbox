@@ -9,7 +9,7 @@ public class VisualVerificationCallerMethodNotFoundException : Exception
     {
     }
 
-    public VisualVerificationCallerMethodNotFoundException(string message, Exception innerException)
+    public VisualVerificationCallerMethodNotFoundException(string message, Exception? innerException)
         : base(message, innerException)
     {
     }
@@ -19,7 +19,7 @@ public class VisualVerificationCallerMethodNotFoundException : Exception
     {
     }
 
-    public VisualVerificationCallerMethodNotFoundException(Exception innerException)
+    public VisualVerificationCallerMethodNotFoundException(Exception? innerException)
         : this("Caller method not found", innerException)
     {
     }

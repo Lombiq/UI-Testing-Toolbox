@@ -11,9 +11,9 @@ namespace Lombiq.Tests.UI.Models;
 public record BrowserLogEntry(
     Level Level,
     Source Source,
-    string Text,
+    string? Text,
     DateTimeOffset Timestamp,
-    StackTrace StackTrace)
+    StackTrace? StackTrace)
 {
     internal BrowserLogEntry(EntryAddedEventArgs entry)
         : this(entry.Level, entry.Source, entry.Text, entry.Timestamp, entry.StackTrace)
@@ -26,7 +26,7 @@ public record BrowserLogEntry(
     public bool IsNonSuccessBrowserLogEntry() =>
         OrchardCoreUITestExecutorConfiguration.IsNonSuccessBrowserLogEntry(this);
 
-    private static string FormatStackTrace(StackTrace stackTrace)
+    private static string FormatStackTrace(StackTrace? stackTrace)
     {
         if (stackTrace == null) return string.Empty;
 

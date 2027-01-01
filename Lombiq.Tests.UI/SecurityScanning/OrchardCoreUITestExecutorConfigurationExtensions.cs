@@ -76,7 +76,7 @@ public static class OrchardCoreUITestExecutorConfigurationExtensions
                 logEntry =>
                     logEntry.Level >= LogLevel.Error &&
                     !permitted.Any(pattern =>
-                        Regex.IsMatch(logEntry.ToString(), pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled)),
+                        Regex.IsMatch(logEntry.ToString() ?? string.Empty, pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled)),
                 TestContext.Current.CancellationToken)
             : Task.CompletedTask;
     }
@@ -87,6 +87,6 @@ public static class OrchardCoreUITestExecutorConfigurationExtensions
         var permitted = _permittedErrorLinePatterns.Concat(additionalPermittedErrorLinePatterns).ToList();
 
         return logEntry => !permitted.Any(pattern =>
-            Regex.IsMatch(logEntry.ToString(), pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled));
+            Regex.IsMatch(logEntry.ToString() ?? string.Empty, pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled));
     }
 }

@@ -1,5 +1,3 @@
-#nullable enable
-
 using Atata.HtmlValidation;
 using Cysharp.Text;
 using Lombiq.HelpfulLibraries.Common.Utilities;
@@ -12,11 +10,11 @@ using Lombiq.Tests.UI.Models;
 using Lombiq.Tests.UI.SecurityScanning;
 using Lombiq.Tests.UI.Services.GitHub;
 using Lombiq.Tests.UI.SqlQueryMonitoring.Extensions;
-using Microsoft.VisualBasic.FileIO;
 using Mono.Unix;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Internal.Logging;
 using OrchardCore.Email;
+using Shouldly;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -300,7 +298,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             }
         }
 
-        _testOutputHelper.WriteLineTimestampedAndDebug($"The test failed with the following exception: {ex}");
+        _testOutputHelper.WriteLineTimestampedAndDebug($"The \"{_context?.TestManifest.Name}\" test failed with the following exception: {ex}");
 
         return ex;
     }
@@ -354,7 +352,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         catch (Exception dumpException)
         {
             _testOutputHelper.WriteLineTimestampedAndDebug(
-                $"Creating the test dump of the test failed with the following exception: {dumpException}");
+                $"Creating the test dump of the test \"{_context?.TestManifest.Name}\" failed with the following exception: {dumpException}");
         }
         finally
         {
@@ -467,7 +465,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             && _configuration.AccessibilityCheckingConfiguration.CreateReportOnFailure)
         {
             var accessibilityReportPath = Path.Combine(debugInformationPath, AccessibilityCheckingConstants.AccessibilityReportFileName);
-            _context?.Driver?.CreateAxeHtmlReport(accessibilityAssertionException.AxeResult, accessibilityReportPath);
+            _context?.Driver.CreateAxeHtmlReport(accessibilityAssertionException.AxeResult, accessibilityReportPath);
 
             if (_configuration.ReportTeamCityMetadata)
             {
@@ -479,7 +477,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         if (ex is HtmlValidationAssertionException htmlValidationAssertionException
             && _configuration.HtmlValidationConfiguration.CreateReportOnFailure)
         {
-            var resultFilePath = htmlValidationAssertionException.HtmlValidationResult.ResultFilePath;
+            var resultFilePath = htmlValidationAssertionException.HtmlValidationResult?.ResultFilePath;
             if (!string.IsNullOrEmpty(resultFilePath))
             {
                 var htmlValidationReportPath = Path.Combine(debugInformationPath, "HtmlValidationReport.txt");
@@ -540,6 +538,10 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
     private async Task SetupAsync()
     {
         var setupConfiguration = _configuration.SetupConfiguration;
+        if (setupConfiguration.SetupOperation == null)
+        {
+            throw new InvalidOperationException("A setup operation must be configured before running setup.");
+        }
 
         var snapshotSubdirectory = "SQLite";
         if (_configuration.UseSqlServer)
@@ -841,8 +843,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
 
     private async Task<AzureBlobStorageRunningContext> SetUpAzureBlobStorageAsync()
     {
-        _azureBlobStorageManager = new AzureBlobStorageManager(_configuration.AzureBlobStorageConfiguration);
-        var azureBlobStorageContext = await _azureBlobStorageManager.SetupBlobStorageAsync();
+        (_azureBlobStorageManager, var azureBlobStorageContext) = await AzureBlobStorageManager.CreateAsync(_configuration);
 
         async Task AzureBlobStorageManagerBeforeAppStartHandlerAsync(
             OrchardCoreAppStartContext context,
@@ -879,7 +880,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
 
     private async Task<SmtpServiceRunningContext> StartSmtpServiceAsync()
     {
-        _smtpService = new SmtpService(_configuration.SmtpServiceConfiguration);
+        _smtpService = new SmtpService();
         var smtpContext = await _smtpService.StartAsync();
         _configuration.SmtpServiceConfiguration.Context = smtpContext;
 
@@ -938,9 +939,9 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             await CreateScreenshotsDumpAsync(debugInformationPath);
         }
 
-        if (_dumpConfiguration.CaptureDownloads && Directory.Exists(_context.DownloadsDirectoryPath))
+        if (_dumpConfiguration.CaptureDownloads)
         {
-            FileSystem.CopyDirectory(
+            DirectoryHelper.CopyDirectoryIfExists(
                 _context.DownloadsDirectoryPath,
                 Path.Combine(debugInformationPath, DirectoryPaths.Downloads));
         }
@@ -950,7 +951,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
             _context.RefreshCurrentAtataContext();
             _context.Scope.DriverSession?.TakePageSnapshot("TestDumpPageSnapshot");
 
-            var file = _context.Scope.AtataContext.Artifacts.Files.Value
+            var file = _context.Scope.AtataContext.ShouldNotBeNull().Artifacts.Files.Value
                 .Single(file => file.Name.Value.Contains("TestDumpPageSnapshot"));
 
             var snapshotDumpPath = Path.Combine(debugInformationPath, "PageSource" + Path.GetExtension(file.Name.Value));
@@ -1009,6 +1010,10 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         var screenshotsPath = _context.ScreenshotsDirectoryPath;
         FileSystemHelper.EnsureDirectoryExists(screenshotsPath);
 
+        static void LogException(ITestOutputHelper testOutputHelper, int count, Exception exception) =>
+            testOutputHelper.WriteLineTimestampedAndDebug(
+                $"Taking the screenshot #{count.ToTechnicalString()} failed with the following exception: {exception}");
+
         try
         {
             context
@@ -1017,12 +1022,17 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
 
             _testOutputHelper.WriteLineTimestampedAndDebug("Took screenshot #{0}.", _screenshotCount);
         }
-        catch (FormatException ex) when (ex.Message.Contains("The input is not a valid Base-64 string"))
+        catch (FormatException exception) when (exception.Message.Contains("The input is not a valid Base-64 string"))
         {
             // Random "The input is not a valid Base-64 string as it contains a non-base 64 character, more than two
             // padding characters, or an illegal character among the padding characters." exceptions can happen.
-            _testOutputHelper.WriteLineTimestampedAndDebug(
-                $"Taking the screenshot #{_screenshotCount.ToTechnicalString()} failed with the following exception: {ex}");
+            LogException(_testOutputHelper, _screenshotCount, exception);
+        }
+        catch (WebDriverTimeoutException exception)
+        {
+            // Sometimes the screenshot taker randomly gets stuck, but it's better to just continue without the
+            // screenshot than to throw an uninformative exception.
+            LogException(_testOutputHelper, _screenshotCount, exception);
         }
 
         _screenshotCount++;
@@ -1040,7 +1050,7 @@ internal sealed class UITestExecutionSession : IAsyncDisposable
         if (Directory.Exists(screenshotsSourcePath))
         {
             var screenshotsDestinationPath = Path.Combine(debugInformationPath, DirectoryPaths.Screenshots);
-            FileSystem.CopyDirectory(screenshotsSourcePath, screenshotsDestinationPath);
+            DirectoryHelper.CopyDirectoryIfExists(screenshotsSourcePath, screenshotsDestinationPath);
 
             if (_configuration.ReportTeamCityMetadata)
             {

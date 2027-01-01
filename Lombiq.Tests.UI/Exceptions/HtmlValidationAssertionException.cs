@@ -6,8 +6,8 @@ namespace Lombiq.Tests.UI.Exceptions;
 
 public class HtmlValidationAssertionException : Exception, IAssertionException
 {
-    public HtmlValidationResult HtmlValidationResult { get; }
-    public HtmlValidationConfiguration HtmlValidationConfiguration { get; }
+    public HtmlValidationResult? HtmlValidationResult { get; }
+    public HtmlValidationConfiguration? HtmlValidationConfiguration { get; }
 
     public HtmlValidationAssertionException(
         HtmlValidationResult htmlValidationResult,

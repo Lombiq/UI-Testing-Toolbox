@@ -31,9 +31,9 @@ public class SecurityScanConfiguration
     private readonly List<(string Url, int Id, string RuleName, string Justification)> _falsePositives = [];
     private readonly List<Func<YamlDocument, Task>> _zapPlanModifiers = [];
 
-    public Uri StartUri { get; private set; }
+    public Uri? StartUri { get; private set; }
     public bool AjaxSpiderIsUsed { get; private set; }
-    public string SignInUserName { get; private set; }
+    public string? SignInUserName { get; private set; }
     public bool AdminIsExcluded { get; private set; }
     public bool UnusedDatabaseTechnologiesAreExcluded { get; private set; } = true;
 
@@ -244,7 +244,7 @@ public class SecurityScanConfiguration
         string urlRegex,
         int ruleId,
         string ruleName,
-        string justification)
+        string? justification)
     {
         if (string.IsNullOrWhiteSpace(justification?.Trim()))
         {
@@ -366,6 +366,8 @@ public class SecurityScanConfiguration
 
     internal async Task ApplyToPlanAsync(YamlDocument yamlDocument, UITestContext context)
     {
+        if (StartUri == null) throw new InvalidOperationException($"{nameof(StartUri)} is not initialized.");
+
         yamlDocument.SetStartUrl(StartUri);
 
         var openApiJob = yamlDocument.GetJobByType("openapi");

@@ -17,7 +17,7 @@ public sealed class ErrorController : Controller
     public IActionResult Index() => throw new InvalidOperationException(ExceptionMessage);
 
     [AllowAnonymous]
-    public IActionResult HealthCheck(string status, string description)
+    public IActionResult HealthCheck(string? status = null, string? description = null)
     {
         // This service depends on the "OrchardCore.HealthChecks" module, so if it's not registered then we can act like
         // this action doesn't exist.

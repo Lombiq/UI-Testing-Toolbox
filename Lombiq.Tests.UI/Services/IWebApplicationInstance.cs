@@ -20,7 +20,7 @@ public interface IWebApplicationInstance : IAsyncDisposable
     /// Gets the <see cref="IServiceProvider"/> created by the server associated with this
     /// <see cref="IWebApplicationInstance"/>.
     /// </summary>
-    IServiceProvider Services { get; }
+    IServiceProvider? Services { get; }
 
     /// <summary>
     /// Launches the web application.

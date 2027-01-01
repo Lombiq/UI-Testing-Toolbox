@@ -1,4 +1,3 @@
-#nullable enable
 using AngleSharp.Dom;
 using AngleSharp.XPath;
 using Atata;

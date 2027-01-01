@@ -4,6 +4,7 @@ using Lombiq.Tests.UI.SqlQueryMonitoring.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -25,7 +26,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
     /// </param>
     public static async Task AssertSqlQueryMonitoringAsync(
         this UITestContext context,
-        Func<SqlQueryMonitoringSummary, Task> assertSummaryAsync = null)
+        Func<SqlQueryMonitoringSummary, Task>? assertSummaryAsync = null)
     {
         var summary = await context.GetCurrentRequestSqlQueryMonitoringSummaryAsync();
         await AssertSqlQueryMonitoringSummaryAsync(context, summary, assertSummaryAsync);
@@ -37,7 +38,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
     /// </summary>
     public static async Task AssertSqlQueryMonitoringIncludingFollowUpRequestsAsync(
         this UITestContext context,
-        Func<SqlQueryMonitoringSummary, Task> assertSummaryAsync = null)
+        Func<SqlQueryMonitoringSummary, Task>? assertSummaryAsync = null)
     {
         var summary = await context.GetLatestSqlQueryMonitoringSummaryAsync();
         var store = await context.GetSqlQueryMonitoringStoreAsync()
@@ -68,8 +69,8 @@ public static class SqlQueryMonitoringUITestContextExtensions
     public static async Task AssertSqlQueryMonitoringForRequestAsync(
         this UITestContext context,
         string requestPathOrUrl,
-        string requestMethod = null,
-        Func<SqlQueryMonitoringSummary, Task> assertSummaryAsync = null)
+        string? requestMethod = null,
+        Func<SqlQueryMonitoringSummary, Task>? assertSummaryAsync = null)
     {
         var (expectedPathAndQuery, expectedPath) = ParseExpectedRequestPath(requestPathOrUrl);
         var summary = await context.GetLatestSqlQueryMonitoringSummaryAsync(
@@ -82,14 +83,13 @@ public static class SqlQueryMonitoringUITestContextExtensions
     private static Task AssertSqlQueryMonitoringSummaryAsync(
         UITestContext context,
         SqlQueryMonitoringSummary summary,
-        Func<SqlQueryMonitoringSummary, Task> assertSummaryAsync)
+        Func<SqlQueryMonitoringSummary, Task>? assertSummaryAsync)
     {
         var configuration = context.Configuration.SqlQueryMonitoringConfiguration;
         SqlQueryMonitoringHelpers.WriteSqlQueryMonitoringCounters(context.Configuration.TestOutputHelper, summary, configuration);
 
-        var assertTask = (assertSummaryAsync ?? configuration.AssertSqlQueryMonitoringSummaryAsync)?
+        return (assertSummaryAsync ?? configuration.AssertSqlQueryMonitoringSummaryAsync)
             .Invoke(summary);
-        return assertTask ?? Task.CompletedTask;
     }
 
     private static async Task<SqlQueryMonitoringSummary> GetCurrentRequestSqlQueryMonitoringSummaryAsync(this UITestContext context)
@@ -130,7 +130,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
         this UITestContext context,
         string expectedPathAndQuery,
         string expectedPath,
-        string requestMethod)
+        string? requestMethod)
     {
         var sqlMonitoringConfiguration = context.Configuration.SqlQueryMonitoringConfiguration;
         var store = await context.GetSqlQueryMonitoringStoreAsync()
@@ -164,10 +164,10 @@ public static class SqlQueryMonitoringUITestContextExtensions
             "finished and that SQL query monitoring is enabled.");
     }
 
-    private static async Task<ISqlQueryMonitoringStore> GetSqlQueryMonitoringStoreAsync(
+    private static async Task<ISqlQueryMonitoringStore?> GetSqlQueryMonitoringStoreAsync(
         this UITestContext context)
     {
-        ISqlQueryMonitoringStore store = null;
+        ISqlQueryMonitoringStore? store = null;
 
         await context.Application.UsingScopeServiceProviderAsync(
             serviceProvider =>
@@ -199,9 +199,8 @@ public static class SqlQueryMonitoringUITestContextExtensions
         {
             var capturedFollowUpSummary = false;
 
-            var summariesWithExecutions = additionalSummaries?.Where(summary => summary.Executions.Count > 0).ToList();
-
-            if (summariesWithExecutions != null && summariesWithExecutions.Count != 0)
+            var summariesWithExecutions = additionalSummaries.Where(summary => summary.Executions.Count > 0).ToList();
+            if (summariesWithExecutions.Count > 0)
             {
                 capturedFollowUpSummary = AddSummaries(summariesWithExecutions, summaries);
             }
@@ -247,8 +246,8 @@ public static class SqlQueryMonitoringUITestContextExtensions
         ISqlQueryMonitoringStore store,
         string expectedPathAndQuery,
         string expectedPath,
-        string expectedMethod,
-        out SqlQueryMonitoringSummary summary) =>
+        string? expectedMethod,
+        [NotNullWhen(true)] out SqlQueryMonitoringSummary? summary) =>
         store.TryGetMostRecentMatching(
             candidate =>
                 RequestPathMatches(candidate?.RequestPath, expectedPathAndQuery, expectedPath) &&
@@ -262,12 +261,11 @@ public static class SqlQueryMonitoringUITestContextExtensions
         DateTime minimumCompletedUtc,
         out IList<SqlQueryMonitoringSummary> summary) =>
         store.TryGetMostRecentMatches(
-            candidate =>
-                candidate?.CompletedUtc >= minimumCompletedUtc,
+            candidate => candidate?.CompletedUtc >= minimumCompletedUtc,
             out summary);
 
     private static bool RequestPathMatches(
-        string requestPath,
+        string? requestPath,
         string expectedPathAndQuery,
         string expectedPath)
     {
@@ -293,7 +291,7 @@ public static class SqlQueryMonitoringUITestContextExtensions
         return requestPathWithoutQuery.EqualsOrdinalIgnoreCase(expectedPath);
     }
 
-    private static bool RequestMethodMatches(string requestMethod, string expectedMethod) =>
+    private static bool RequestMethodMatches(string? requestMethod, string? expectedMethod) =>
         string.IsNullOrWhiteSpace(expectedMethod) ||
         string.Equals(requestMethod, expectedMethod, StringComparison.OrdinalIgnoreCase);
 

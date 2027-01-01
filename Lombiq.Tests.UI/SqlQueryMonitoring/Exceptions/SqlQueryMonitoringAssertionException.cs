@@ -6,8 +6,8 @@ namespace Lombiq.Tests.UI.SqlQueryMonitoring.Exceptions;
 
 public class SqlQueryMonitoringAssertionException : Exception, IAssertionException
 {
-    public SqlQueryMonitoringSummary SqlQueryMonitoringSummary { get; }
-    public SqlQueryMonitoringConfiguration SqlQueryMonitoringConfiguration { get; }
+    public SqlQueryMonitoringSummary? SqlQueryMonitoringSummary { get; }
+    public SqlQueryMonitoringConfiguration? SqlQueryMonitoringConfiguration { get; }
 
     public SqlQueryMonitoringAssertionException(
         SqlQueryMonitoringSummary summary,

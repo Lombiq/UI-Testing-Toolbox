@@ -14,7 +14,7 @@ public partial class RemoteUITestBase
     protected virtual Task ExecuteTestAsync(
         Uri baseUri,
         Action<UITestContext> testAsync,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAsync(baseUri, testAsync.AsCompletedTask(), changeConfiguration.AsCompletedTask());
 
     /// <summary>
@@ -24,7 +24,7 @@ public partial class RemoteUITestBase
     protected virtual Task ExecuteTestAsync(
         Uri baseUri,
         Func<UITestContext, Task> testAsync,
-        Action<OrchardCoreUITestExecutorConfiguration> changeConfiguration = null) =>
+        Action<OrchardCoreUITestExecutorConfiguration>? changeConfiguration = null) =>
         ExecuteTestAsync(baseUri, testAsync, changeConfiguration.AsCompletedTask());
 
     /// <summary>
